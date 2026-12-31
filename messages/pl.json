@@ -1117,6 +1117,7 @@
         "creating": "Tworzenie...",
         "cancel": "Anuluj",
         "conflictWarning": "Uwaga: pojazd jest już zarezerwowany w tym okresie (rezerwacja {bookingNumber}). Wybierz inny pojazd lub termin.",
+        "requestHoldWarning": "Na te daty i ten pojazd czeka prośba o rezerwację od {name}. Jeśli utworzysz rezerwację w tym terminie, tej prośby nie będzie można już zatwierdzić.",
         "errors": {
           "notAdmin": "Odmowa dostępu: tylko administratorzy mogą tworzyć rezerwacje",
           "noCompany": "Dane firmy nie zostały wczytane",
@@ -1527,7 +1528,8 @@
       "customerLoadFailed": "Nie udało się wczytać danych klienta",
       "reminderMarkFailed": "Nie udało się oznaczyć przypomnienia",
       "overlap": "Pojazd jest już zarezerwowany w tym czasie (rezerwacja {bookingNumber}). Wybierz inne daty lub inny pojazd.",
-      "deleteHasRecords": "Ta rezerwacja ma podpisaną umowę lub ukończoną checklistę, które muszą zostać zachowane jako dokumentacja. Zamiast usuwać rezerwację, anuluj ją."
+      "deleteHasRecords": "Ta rezerwacja ma podpisaną umowę lub ukończoną checklistę, które muszą zostać zachowane jako dokumentacja. Zamiast usuwać rezerwację, anuluj ją.",
+      "deleteHasMoney": "Ta rezerwacja ma otrzymane płatności lub zgłoszenia gościa, które trzeba zachować jako dowód. Zamiast usuwać, anuluj rezerwację."
     },
     "warning": {
       "vehicleConflict": "Uwaga: pojazd jest już zarezerwowany w tym okresie (rezerwacja {bookingNumber}). Wybierz inny pojazd lub termin.",
@@ -1579,6 +1581,11 @@
       "groupMoney": "Pieniądze",
       "groupGuest": "Od gościa",
       "stickyBackToTop": "Wróć na początek rezerwacji"
+    },
+    "afterChange": {
+      "priceCleared": "Zatwierdzona cena prośby ({price}) dotyczyła poprzednich dat lub pojazdu, więc nie ustala już sumy. Wpisz uzgodnioną cenę, jeśli chcesz ją zachować.",
+      "checkPayments": "Ta rezerwacja ma otwarte wezwania do zapłaty. Ich kwoty i terminy nie zmieniają się same: sprawdź je w sekcji Płatności.",
+      "extrasFailed": "Nie udało się przeliczyć dodatków dla nowych dat. Otwórz Dodatki i zapisz je ponownie."
     }
   },
   "staffTeamMember": {

@@ -1117,6 +1117,7 @@
         "creating": "Wird erstellt...",
         "cancel": "Abbrechen",
         "conflictWarning": "Warnung: Das Fahrzeug ist in diesem Zeitraum bereits gebucht (Buchung {bookingNumber}). Bitte wählen Sie ein anderes Fahrzeug oder andere Daten.",
+        "requestHoldWarning": "Für diese Daten und dieses Fahrzeug wartet eine Buchungsanfrage von {name}. Wenn Sie darüber buchen, kann diese Anfrage nicht mehr bestätigt werden.",
         "errors": {
           "notAdmin": "Zugriff verweigert: Nur Administratoren können Buchungen erstellen",
           "noCompany": "Unternehmensinformationen nicht geladen",
@@ -1527,7 +1528,8 @@
       "customerLoadFailed": "Kundendatensatz konnte nicht geladen werden",
       "reminderMarkFailed": "Erinnerung konnte nicht markiert werden",
       "overlap": "Das Fahrzeug ist zu dieser Zeit bereits gebucht (Buchung {bookingNumber}). Wählen Sie andere Daten oder ein anderes Fahrzeug.",
-      "deleteHasRecords": "Diese Buchung hat einen unterschriebenen Vertrag oder eine abgeschlossene Checkliste, die als Nachweis aufbewahrt werden müssen. Stornieren Sie die Buchung, statt sie zu löschen."
+      "deleteHasRecords": "Diese Buchung hat einen unterschriebenen Vertrag oder eine abgeschlossene Checkliste, die als Nachweis aufbewahrt werden müssen. Stornieren Sie die Buchung, statt sie zu löschen.",
+      "deleteHasMoney": "Diese Buchung hat eingegangene Zahlungen oder Gastberichte, die als Nachweis aufbewahrt werden müssen. Stornieren Sie die Buchung, statt sie zu löschen."
     },
     "warning": {
       "vehicleConflict": "Warnung: Fahrzeug ist bereits für diesen Zeitraum gebucht (Buchung {bookingNumber}). Bitte wählen Sie ein anderes Fahrzeug oder andere Termine.",
@@ -1579,6 +1581,11 @@
       "groupMoney": "Geld",
       "groupGuest": "Vom Gast",
       "stickyBackToTop": "Zurück zum Anfang der Buchung"
+    },
+    "afterChange": {
+      "priceCleared": "Der bestätigte Anfragepreis ({price}) galt für die alten Daten oder das alte Fahrzeug und bestimmt die Summe nicht mehr. Geben Sie einen vereinbarten Preis ein, wenn Sie ihn behalten möchten.",
+      "checkPayments": "Diese Buchung hat offene Zahlungsanforderungen. Beträge und Fälligkeiten ändern sich nicht von selbst: Prüfen Sie sie unter Zahlungen.",
+      "extrasFailed": "Die Extras konnten für die neuen Daten nicht neu berechnet werden. Öffnen Sie Extras und speichern Sie sie erneut."
     }
   },
   "staffTeamMember": {

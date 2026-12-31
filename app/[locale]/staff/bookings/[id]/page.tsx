@@ -963,6 +963,7 @@ export default function BookingDetailPage() {
 
   // Opened from the Operations To do list (…#booking-money etc.): go to that box once the sections
   // are ordered by the stage (they move when it arrives), or after 3 s if it never does. Once only.
+  const [afterChangeNotes, setAfterChangeNotes] = useState<string[]>([]);
   const hashJumped = useRef(false);
   useEffect(() => {
     const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
@@ -1131,6 +1132,10 @@ export default function BookingDetailPage() {
         return;
       }
 
+      // 237: what was made for the old dates or van follows the change (Kevin 2026-12-31).
+      const notes = await followBookingChange(pickupAtToSave, savedStatus);
+      setAfterChangeNotes(notes);
+
       setSameDayConflictWarning("");
       await fetchBooking();
       setSaved(true);
@@ -1140,6 +1145,53 @@ export default function BookingDetailPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  // 237: after dates, van or un-cancel are saved: extras re-priced (and equipment re-reserved),
+  // an approved request price made for the old dates stops setting the total, open payment
+  // requests flagged for a check. Returns the notes to show; never blocks the save.
+  const followBookingChange = async (pickupAtSaved: string, statusSaved: string): Promise<string[]> => {
+    if (!booking) return [];
+    const ms = (v: string | null | undefined) => (v ? Date.parse(v) : NaN);
+    const datesChanged = ms(toISOString(pickupAtSaved)) !== ms(booking.pickup_at) || ms(toISOString(formData.return_at)) !== ms(booking.return_at);
+    const vanChanged = (formData.vehicle_id || null) !== (booking.vehicle_id || null);
+    const uncancelled = booking.status === 'cancelled' && statusSaved !== 'cancelled' && statusSaved !== 'draft';
+    const out: string[] = [];
+    // The automatic e-mails use the check-in e-mail first: a new booking e-mail goes there too.
+    const newEmail = formData.customer_email.trim();
+    if (newEmail && newEmail.toLowerCase() !== (booking.customer_email ?? '').trim().toLowerCase()) {
+      await supabase.from('booking_renters').update({ email: newEmail })
+        .eq('booking_id', id).eq('company_id', booking.company_id);
+    }
+    if (!datesChanged && !vanChanged && !uncancelled) return out;
+    if (datesChanged || vanChanged) {
+      const req = (booking.staff_metadata?.booking_request ?? null) as Record<string, unknown> | null;
+      const agreed = (booking as unknown as { agreed_price?: number | null }).agreed_price;
+      if (req && req.final_price != null && agreed == null) {
+        const { error: e } = await supabase.rpc('patch_booking_staff_meta_keys', {
+          p_booking_id: id,
+          p_patch: { booking_request: { ...req, final_price: null, final_price_before_change: req.final_price } },
+        });
+        if (!e) out.push(t('afterChange.priceCleared', { price: String(req.final_price) }));
+      }
+      const { count } = await supabase.from('booking_payments').select('id', { count: 'exact', head: true })
+        .eq('booking_id', id).eq('company_id', booking.company_id).in('status', ['requested', 'partly_paid']);
+      if ((count ?? 0) > 0) out.push(t('afterChange.checkPayments'));
+      // A draft contract's saved values (e.g. after printing it on paper) were for the old dates or
+      // van: clear them so the contract shows the booking as it is now.
+      const { data: drafts } = await supabase.from('contracts').select('id')
+        .eq('booking_id', id).eq('company_id', booking.company_id).eq('status', 'draft');
+      for (const c of (drafts ?? []) as { id: string }[]) {
+        await supabase.rpc('save_contract_draft', { p_contract_id: c.id, p_values: {} });
+      }
+    }
+    if (formData.vehicle_id) {
+      const res = await fetch(`/api/staff/bookings/${id}/extras`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reprice' }),
+      }).catch(() => null);
+      if (!res || !res.ok) out.push(t('afterChange.extrasFailed'));
+    }
+    return out;
   };
 
   const handleDelete = async () => {
@@ -1158,6 +1210,22 @@ export default function BookingDetailPage() {
       }
       if ((signed.count ?? 0) > 0 || (completed.count ?? 0) > 0) {
         setError(t("error.deleteHasRecords"));
+        return;
+      }
+      // Money received (payments cascade with the booking, a voucher would get its money back) and
+      // guest reports (photos) are records too: cancel instead (Kevin 2026-12-31).
+      const [paid, reports] = await Promise.all([
+        supabase.from('booking_payments').select('id', { count: 'exact', head: true })
+          .eq('booking_id', id).eq('company_id', booking.company_id).gt('paid_amount', 0),
+        supabase.from('guest_reports').select('id', { count: 'exact', head: true })
+          .eq('booking_id', id).eq('company_id', booking.company_id),
+      ]);
+      if (paid.error || reports.error) {
+        setError(t("error.deleteFailed"));
+        return;
+      }
+      if ((paid.count ?? 0) > 0 || (reports.count ?? 0) > 0) {
+        setError(t("error.deleteHasMoney"));
         return;
       }
     }
@@ -2388,6 +2456,13 @@ export default function BookingDetailPage() {
                 {t("success.bookingUpdated")}
               </div>
             )}
+            {saved && !error && afterChangeNotes.map((n) => (
+              <div key={n} data-testid="booking-after-change" role="status" style={{
+                padding: 'var(--space-3) var(--space-4)', background: 'rgb(var(--warning) / 0.1)',
+                border: '1px solid rgb(var(--warning) / 0.3)', borderRadius: 'var(--radius)',
+                color: 'rgb(var(--warning))', fontSize: '14px',
+              }}>{n}</div>
+            ))}
 
             <div style={{
               display: 'flex',

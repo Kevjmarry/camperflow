@@ -1117,6 +1117,7 @@
         "creating": "Vytváření...",
         "cancel": "Zrušit",
         "conflictWarning": "Upozornění: Vozidlo je již rezervováno v tomto období (Rezervace {bookingNumber}). Vyberte prosím jiné vozidlo nebo data.",
+        "requestHoldWarning": "Na tyto termíny a toto vozidlo čeká žádost o rezervaci od {name}. Pokud přes ni vytvoříte rezervaci, žádost už nepůjde schválit.",
         "errors": {
           "notAdmin": "Přístup zamítnut: Pouze administrátoři mohou vytvářet rezervace",
           "noCompany": "Informace o společnosti nebyly načteny",
@@ -1527,7 +1528,8 @@
       "customerLoadFailed": "Nepodařilo se načíst záznam zákazníka",
       "reminderMarkFailed": "Nepodařilo se označit připomínku",
       "overlap": "Vozidlo je v tuto dobu už rezervované (rezervace {bookingNumber}). Vyberte jiné termíny nebo jiné vozidlo.",
-      "deleteHasRecords": "Tato rezervace má podepsanou smlouvu nebo dokončený checklist, které se musí uchovat jako záznam. Rezervaci místo smazání zrušte."
+      "deleteHasRecords": "Tato rezervace má podepsanou smlouvu nebo dokončený checklist, které se musí uchovat jako záznam. Rezervaci místo smazání zrušte.",
+      "deleteHasMoney": "Tato rezervace má přijaté platby nebo hlášení hosta, které je nutné uchovat jako záznam. Rezervaci místo smazání zrušte."
     },
     "warning": {
       "vehicleConflict": "Upozornění: Vozidlo je již rezervováno v tomto období (Rezervace {bookingNumber}). Vyberte prosím jiné vozidlo nebo data.",
@@ -1579,6 +1581,11 @@
       "groupMoney": "Peníze",
       "groupGuest": "Od hosta",
       "stickyBackToTop": "Zpět na začátek rezervace"
+    },
+    "afterChange": {
+      "priceCleared": "Schválená cena žádosti ({price}) platila pro původní termín nebo vozidlo, proto už neurčuje celkovou částku. Pokud ji chcete zachovat, zadejte dohodnutou cenu.",
+      "checkPayments": "Tato rezervace má otevřené platební výzvy. Jejich částky a splatnost se samy nezmění: zkontrolujte je v části Platby.",
+      "extrasFailed": "Doplňky se nepodařilo přepočítat pro nový termín. Otevřete Doplňky a uložte je znovu."
     }
   },
   "staffTeamMember": {

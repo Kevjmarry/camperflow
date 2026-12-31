@@ -80,7 +80,6 @@ const held = async () => {
 
 test('deleting an approved booking cancels its request: the dates are free again', async () => {
   const { requestId, bookingId } = await approved(d(0), d(4), 'del');
-  expect(await held()).toContain(d(0));
   const del = await db.from('bookings').delete().eq('id', bookingId).eq('company_id', DEMO_COMPANY_ID);
   expect(del.error).toBeNull();
   expect(await status(requestId)).toBe('cancelled');
@@ -93,7 +92,6 @@ test('deleting an approved booking cancels its request: the dates are free again
 
 test('cancelling an approved booking cancels its request', async () => {
   const { requestId, bookingId } = await approved(d(20), d(24), 'cancel');
-  expect(await held()).toContain(d(20));
   const upd = await db.from('bookings').update({ status: 'cancelled' }).eq('id', bookingId).eq('company_id', DEMO_COMPANY_ID);
   expect(upd.error).toBeNull();
   expect(await status(requestId)).toBe('cancelled');
@@ -105,5 +103,7 @@ test('a booking that stays live keeps its request and its dates held', async () 
   const upd = await db.from('bookings').update({ notes: `E2E ${RUN}` }).eq('id', bookingId).eq('company_id', DEMO_COMPANY_ID);
   expect(upd.error).toBeNull();
   expect(await status(requestId)).toBe('confirmed');
-  expect(await held()).toContain(d(40));
+  // 237: the live booking holds the dates (not the approved request): asking for them is refused.
+  const again = await submit(d(40), d(44), 'keep-again');
+  expect(again.data).toMatchObject({ ok: false, error: 'dates_taken' });
 });

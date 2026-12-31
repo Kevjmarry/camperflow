@@ -1117,6 +1117,7 @@
         "creating": "Creating...",
         "cancel": "Cancel",
         "conflictWarning": "Warning: Vehicle is already booked during this period (Booking {bookingNumber}). Please choose a different vehicle or dates.",
+        "requestHoldWarning": "A booking request from {name} is waiting for these dates on this van. If you book over it, that request can no longer be approved.",
         "errors": {
           "notAdmin": "Access denied: Only administrators can create bookings",
           "noCompany": "Company information not loaded",
@@ -1527,7 +1528,8 @@
       "customerLoadFailed": "Failed to load customer record",
       "reminderMarkFailed": "Failed to mark reminder",
       "overlap": "The vehicle is already booked at this time (booking {bookingNumber}). Choose other dates or another vehicle.",
-      "deleteHasRecords": "This booking has a signed contract or a completed checklist, which must be kept as a record. Cancel the booking instead of deleting it."
+      "deleteHasRecords": "This booking has a signed contract or a completed checklist, which must be kept as a record. Cancel the booking instead of deleting it.",
+      "deleteHasMoney": "This booking has payments received or guest reports, which must be kept as a record. Cancel the booking instead of deleting it."
     },
     "warning": {
       "vehicleConflict": "Warning: Vehicle is already booked during this period (Booking {bookingNumber}). Please choose a different vehicle or dates.",
@@ -1579,6 +1581,11 @@
       "groupMoney": "Money",
       "groupGuest": "From the guest",
       "stickyBackToTop": "Back to top of booking"
+    },
+    "afterChange": {
+      "priceCleared": "The approved request price ({price}) was made for the old dates or van, so it no longer sets the total. Enter an agreed price if you want to keep it.",
+      "checkPayments": "This booking has open payment requests. Their amounts and due dates don't change by themselves: check them in Payments.",
+      "extrasFailed": "The extras could not be re-priced for the new dates. Open Extras and save them again."
     }
   },
   "staffTeamMember": {

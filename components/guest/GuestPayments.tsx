@@ -21,6 +21,7 @@ interface GuestPaymentsData {
   card: 'all' | 'non_eu' | null
   deposit: { method: string; amount: number | null; currency: string } | null
   payments: GuestPay[]
+  booking_cancelled?: boolean // 237: nothing is open on a cancelled booking
 }
 
 const muted: React.CSSProperties = { margin: 0, fontSize: 14, color: 'rgb(var(--text-secondary))' }
@@ -33,7 +34,9 @@ export default async function GuestPayments({ locale, code, token, cardResult, t
   if (!d || (!d.payments.length && !d.deposit)) return null
   const t = await getTranslations({ locale, namespace: 'guestPayments' })
   const pays = d.payments.map((p) => ({ ...p, amount: Number(p.amount), paid_amount: Number(p.paid_amount) }))
-  const open = pays.filter((p) => p.status === 'requested' || p.status === 'partly_paid')
+  // 237: a cancelled booking asks for nothing (a part-paid request is settled by staff, e.g. a refund).
+  const cancelled = !!d.booking_cancelled
+  const open = cancelled ? [] : pays.filter((p) => p.status === 'requested' || p.status === 'partly_paid')
   const transferOpen = open.filter((p) => p.method === 'transfer')
   const currency = transferOpen[0]?.currency ?? open[0]?.currency ?? d.deposit?.currency ?? 'EUR'
   const money = (n: number, cur = currency) => formatMoney(n, cur, locale)
@@ -62,7 +65,7 @@ export default async function GuestPayments({ locale, code, token, cardResult, t
       {cardResult === 'unavailable' && <p role="alert" data-testid="guest-card-unavailable" style={{ ...muted, color: 'rgb(var(--danger))' }}>{t('cardUnavailable')}</p>}
 
       {pays.map((p, i) => {
-        const isOpen = p.status === 'requested' || p.status === 'partly_paid'
+        const isOpen = !cancelled && (p.status === 'requested' || p.status === 'partly_paid')
         return (
           <div key={p.id} data-testid="guest-payment-row" data-status={p.status} data-number={p.number}
             style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', ...(i > 0 ? { borderTop: '1px solid rgb(var(--border-light))', paddingTop: 'var(--space-3)' } : {}) }}>

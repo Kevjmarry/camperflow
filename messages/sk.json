@@ -1117,6 +1117,7 @@
         "creating": "Vytváranie...",
         "cancel": "Zrušiť",
         "conflictWarning": "Upozornenie: Vozidlo je už rezervované v tomto období (Rezervácia {bookingNumber}). Prosím, vyberte iné vozidlo alebo dátumy.",
+        "requestHoldWarning": "Na tieto dátumy a toto vozidlo čaká žiadosť o rezerváciu od {name}. Ak cez ňu vytvoríte rezerváciu, žiadosť už nebude možné schváliť.",
         "errors": {
           "notAdmin": "Prístup zamietnutý: Rezervácie môžu vytvárať iba správcovia",
           "noCompany": "Informácie o spoločnosti sa nepodarilo načítať",
@@ -1527,7 +1528,8 @@
       "customerLoadFailed": "Načítanie záznamu zákazníka zlyhalo",
       "reminderMarkFailed": "Označenie pripomienky zlyhalo",
       "overlap": "Vozidlo je v tomto čase už rezervované (rezervácia {bookingNumber}). Vyberte iné dátumy alebo iné vozidlo.",
-      "deleteHasRecords": "Táto rezervácia má podpísanú zmluvu alebo dokončený checklist, ktoré sa musia uchovať ako záznam. Rezerváciu namiesto vymazania zrušte."
+      "deleteHasRecords": "Táto rezervácia má podpísanú zmluvu alebo dokončený checklist, ktoré sa musia uchovať ako záznam. Rezerváciu namiesto vymazania zrušte.",
+      "deleteHasMoney": "Táto rezervácia má prijaté platby alebo hlásenia hosťa, ktoré treba uchovať ako záznam. Rezerváciu namiesto vymazania zrušte."
     },
     "warning": {
       "vehicleConflict": "Upozornenie: Vozidlo je už rezervované v tomto období (Rezervácia {bookingNumber}). Vyberte prosím iné vozidlo alebo dátumy.",
@@ -1579,6 +1581,11 @@
       "groupMoney": "Peniaze",
       "groupGuest": "Od hosťa",
       "stickyBackToTop": "Späť na začiatok rezervácie"
+    },
+    "afterChange": {
+      "priceCleared": "Schválená cena žiadosti ({price}) platila pre pôvodné dátumy alebo vozidlo, preto už neurčuje celkovú sumu. Ak ju chcete ponechať, zadajte dohodnutú cenu.",
+      "checkPayments": "Táto rezervácia má otvorené platobné výzvy. Ich sumy a splatnosť sa samy nezmenia: skontrolujte ich v časti Platby.",
+      "extrasFailed": "Doplnky sa nepodarilo prepočítať pre nové dátumy. Otvorte Doplnky a uložte ich znova."
     }
   },
   "staffTeamMember": {

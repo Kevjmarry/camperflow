@@ -105,7 +105,22 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
   if (!body) return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
 
-  if (body.action === 'apply') {
+  if (body.action === 'reprice') {
+    // 237: after a date / van change or an un-cancel, the same selection is priced and reserved again
+    // for the booking as it is now (lines made for other dates follow; equipment is held again).
+    const { data: bk } = await c.supabase.from('bookings').select('adults, children, package_skip')
+      .eq('id', c.booking.id).eq('company_id', c.companyId).maybeSingle()
+    const current = selectionFromLines(await loadLines(c.supabase, c.companyId, c.booking.id))
+    const res = await applySelection(c.supabase, c.companyId, c.booking.id, {
+      adults: (bk?.adults as number | null) ?? null, children: (bk?.children as number | null) ?? null,
+      packageId: current.packageId, extras: current.extras,
+      packageSkip: Array.isArray(bk?.package_skip) ? (bk!.package_skip as unknown[]).filter((x): x is string => typeof x === 'string') : [],
+      overrideReason: null,
+    })
+    if (!res.ok) {
+      return NextResponse.json({ error: res.error, unavailable: 'unavailable' in res ? res.unavailable : undefined }, { status: STATUS[res.error] ?? 400 })
+    }
+  } else if (body.action === 'apply') {
     const toNum = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v))
     const extras = body.extras && typeof body.extras === 'object' && !Array.isArray(body.extras) ? body.extras as Record<string, number> : {}
     const packageId = typeof body.packageId === 'string' && isUuid(body.packageId) ? body.packageId : null
