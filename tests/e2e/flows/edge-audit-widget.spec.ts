@@ -169,7 +169,8 @@ test('a double tap: two identical requests at the same moment store exactly one;
 
 test('another guest\'s request overlapping those days for the same van is refused; nothing is stored', async ({ request }) => {
   test.skip(sitesOn, 'the demo company has pickup sites: covered in locations.spec.ts');
-  for (const [from, to] of [[d(28), d(31)], [d(43), d(47)], [d(31), d(33)], [d(25), d(50)]]) {
+  // Each stay meets the 4-night minimum, so 'dates_taken' is the only reason left to refuse it.
+  for (const [from, to] of [[d(26), d(31)], [d(43), d(47)], [d(32), d(37)], [d(25), d(50)]]) {
     const res = await request.post('/api/widget/request', { data: form({ email: mail('overlap'), pickupDate: from, returnDate: to }) });
     expect(res.status(), `${from} → ${to}`).toBe(409);
     expect(((await res.json()) as { error?: string }).error).toBe('dates_taken');
