@@ -21,6 +21,9 @@ export default function StaffResetPage() {
   const [success, setSuccess] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
   const [sessionChecking, setSessionChecking] = useState(true);
+  // Kevin 2026-12-31 (Grace's resend): a link that could not sign in says why and offers a new one.
+  const [linkFailed, setLinkFailed] = useState(false);
+  const [linkReason, setLinkReason] = useState("");
 
   useEffect(() => {
     const initSession = async () => {
@@ -33,12 +36,52 @@ export default function StaffResetPage() {
         const params = new URLSearchParams(hash.startsWith("#") ? hash.slice(1) : hash);
         const accessToken = params.get("access_token");
         const refreshToken = params.get("refresh_token");
+        // Supabase also sends links as ?token_hash=…&type=recovery (custom e-mail) or ?code=… (PKCE),
+        // and puts a used or expired link's reason in the hash or the query.
+        const search = new URLSearchParams(window.location.search);
+        const tokenHash = search.get("token_hash");
+        const otpType = search.get("type");
+        const code = search.get("code");
+        const failed = (reason: string) => {
+          setLinkFailed(true);
+          setLinkReason(reason);
+          setError(t("reset.linkUsed"));
+        };
+
+        const linkError = params.get("error_description") || search.get("error_description");
+        if (linkError) {
+          failed(linkError.replace(/\+/g, " "));
+          return;
+        }
+
+        // A ?code link is swapped for a session by the Supabase client itself as the page loads
+        // (getSession below waits for it); only ?token_hash needs signing in here.
+        if (tokenHash) {
+          await supabase.auth.signOut({ scope: "local" });
+          const { error: linkSignInError } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: otpType === "invite" || otpType === "magiclink" || otpType === "email" ? otpType : "recovery",
+          });
+          if (linkSignInError) {
+            failed(linkSignInError.message);
+            return;
+          }
+          // Keep the one-time key out of the address bar and history.
+          window.history.replaceState(null, "", window.location.pathname);
+          setSessionReady(true);
+          return;
+        }
 
         if (!accessToken || !refreshToken) {
           const { data: existingSession } = await supabase.auth.getSession();
           if (existingSession?.session) {
+            if (code) window.history.replaceState(null, "", window.location.pathname);
             setSessionReady(true);
             setSessionChecking(false);
+            return;
+          }
+          if (code) {
+            failed("");
             return;
           }
         }
@@ -51,10 +94,11 @@ export default function StaffResetPage() {
           });
 
           if (setSessionError) {
-            setError(setSessionError.message);
+            failed(setSessionError.message);
             setSessionChecking(false);
             return;
           }
+          window.history.replaceState(null, "", window.location.pathname);
 
           // Re-check session after setting it
           const { data: refreshedSession } = await supabase.auth.getSession();
@@ -65,6 +109,7 @@ export default function StaffResetPage() {
             setError(t("reset.sessionMissing"));
           }
         } else {
+          setLinkFailed(true);
           setError(t("reset.sessionMissing"));
         }
       } catch {
@@ -164,7 +209,19 @@ export default function StaffResetPage() {
               }}
             >
               {error}
+              {linkReason && (
+                <span data-testid="reset-error-reason" style={{ display: "block", marginTop: 4, fontSize: "12px", color: "rgb(var(--muted))" }}>
+                  {linkReason}
+                </span>
+              )}
             </div>
+          )}
+
+          {!sessionChecking && linkFailed && !sessionReady && (
+            <Link href={`/${locale}/staff/login?forgot=1`} className="btn btn-primary" data-testid="reset-new-link"
+              style={{ textAlign: "center", textDecoration: "none" }}>
+              {t("reset.newLink")}
+            </Link>
           )}
 
           {/* Form – only rendered once session is confirmed */}

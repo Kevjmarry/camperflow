@@ -122,7 +122,12 @@ export async function POST(request: NextRequest) {
         )
       }
 
-      const redirectTo = `${siteUrl || 'https://app.camperflow.io'}/${locale}/staff/reset`
+      // Kevin 2026-12-31 (Grace): invited but never signed in, so the resend finishes the invite
+      // on the invite page (sets the password, checks the profile) instead of a plain reset.
+      const neverSignedIn = !authUserData.user.last_sign_in_at
+      const redirectTo = neverSignedIn
+        ? `${siteUrl || 'https://app.camperflow.io'}/${locale}/staff/invite/accept?profile_id=${profile_id}`
+        : `${siteUrl || 'https://app.camperflow.io'}/${locale}/staff/reset`
 
       const { error: recoveryError } =
         await adminClient.auth.resetPasswordForEmail(authUserEmail, { redirectTo })
