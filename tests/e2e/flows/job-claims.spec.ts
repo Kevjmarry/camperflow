@@ -179,3 +179,14 @@ test('job times are the company clock, not the phone or server clock (clock chan
   expect(zonedInput(Date.parse('2027-12-31T23:30:00Z'), tz)).toBe('2028-01-01T00:30');
   for (const v of ['2027-02-01T07:45', '2027-08-20T18:05']) expect(zonedInput(Date.parse(zonedInputToIso(v, tz)), tz)).toBe(v);
 });
+
+test('242: who pushed whom out is recorded, the helpers stay internal, the two new pushes exist', async () => {
+  // replaced_by is readable with the claims (same company only, like the rest of job_claims).
+  const { error } = await db.from('job_claims').select('id, replaced_by').eq('company_id', DEMO_COMPANY_ID).limit(1);
+  expect(error).toBeNull();
+  // job_restore / job_push_claim run only inside the claim functions, never from the app.
+  expect((await db.rpc('job_restore', { p_claim_id: '00000000-0000-4000-8000-000000000000' })).error).not.toBeNull();
+  expect((await db.rpc('job_push_claim', { p_claim_id: '00000000-0000-4000-8000-000000000000', p_type: 'job_back' })).error).not.toBeNull();
+  const { data: types } = await db.from('notification_types').select('key').in('key', ['job_replaced', 'job_back']);
+  expect((types ?? []).map((t) => t.key).sort()).toEqual(['job_back', 'job_replaced']);
+});
