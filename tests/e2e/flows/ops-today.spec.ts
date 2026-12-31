@@ -86,8 +86,9 @@ test('rows are in time order, and guest messages and cleaning jobs open their pa
   await page.goto(`/${LOCALE}/staff/operations`);
   const today = page.getByTestId('ops-today');
   await expect(today).toBeVisible({ timeout: 60_000 });
-  const times = await today.locator('[data-testid="ops-today-handover"] .ops-today-when, [data-testid="ops-today-return"] .ops-today-when')
-    .evaluateAll((els) => els.map((e) => (e.textContent ?? '').trim()));
+  // Sorted by the full time (an overdue return or a row after midnight still lands in its place).
+  const times = await today.locator('[data-testid="ops-today-handover"], [data-testid="ops-today-return"]')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('data-at') ?? ''));
   expect([...times].sort()).toEqual(times);
   for (const r of await today.getByTestId('ops-today-report').all()) {
     await expect(r.getByTestId('ops-today-go')).toHaveAttribute('href', new RegExp(`^/${LOCALE}/staff/bookings/[0-9a-f-]{36}$`));

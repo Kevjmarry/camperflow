@@ -138,11 +138,15 @@ test('phones: the More sheet lists daily pages first, then set-up pages under th
   await expect(page.getByTestId('more-signout')).toBeAttached();
   const setup = page.getByTestId('more-group-setup');
   await expect(setup).toBeVisible();
-  const ySetup = await setup.evaluate((e) => e.getBoundingClientRect().top);
-  expect(await page.getByTestId('more-link-customers').evaluate((e) => e.getBoundingClientRect().top)).toBeLessThan(ySetup);
-  expect(await page.getByTestId('more-link-notifications').evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(ySetup);
+  // The sheet slides up: measure every row in one go so they share the same moment.
+  const tops = await page.evaluate(() => Object.fromEntries(
+    ['more-group-setup', 'more-link-customers', 'more-link-notifications', 'more-link-pricing']
+      .map((id) => [id, document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect().top ?? null])));
+  const ySetup = tops['more-group-setup']!;
+  expect(tops['more-link-customers']!).toBeLessThan(ySetup);
+  expect(tops['more-link-notifications']!).toBeGreaterThan(ySetup);
   if (manager) {
     await expect(page.getByTestId('more-group-daily')).toBeVisible();
-    expect(await page.getByTestId('more-link-pricing').evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(ySetup);
+    expect(tops['more-link-pricing']!).toBeGreaterThan(ySetup);
   }
 });

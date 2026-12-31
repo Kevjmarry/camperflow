@@ -212,7 +212,8 @@ export async function POST(request: NextRequest) {
   if (q && !q.ok && q.reason === 'min_stay') {
     return NextResponse.json({ error: 'min_stay', minNights: q.minNights ?? null }, { status: 400 })
   }
-  if (q && !q.ok && q.reason === 'no_price') {
+  // An unknown van has no rates at all: the database answers unknown_vehicle for it below.
+  if (q && !q.ok && q.reason === 'no_price' && pricing?.rates.some((r) => r.vehicle_id === vehicleId)) {
     return NextResponse.json({ error: 'invalid_dates' }, { status: 400 })
   }
   // Audit 2026-12-27: keep only what the price includes: extras with a bookable charge, at most their

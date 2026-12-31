@@ -73,8 +73,10 @@ test('handover: Express handover sits in "More options"', async ({ page }) => {
 
 test('handover: note and flag open from one "Problem?" button', async ({ page }) => {
   await openChecklist(page, tb.handoverId);
-  const row = page.locator('[data-testid^="checklist-item-"]').filter({ has: page.getByTestId('item-problem-toggle') }).first();
-  await expect(row).toBeVisible();
+  // Pin the row by its own id: once "Problem?" is tapped it no longer matches a "has Problem?" filter.
+  const first = page.locator('[data-testid^="checklist-item-"]').filter({ has: page.getByTestId('item-problem-toggle') }).first();
+  await expect(first).toBeVisible();
+  const row = page.getByTestId((await first.getAttribute('data-testid'))!);
   await expect(row.getByTestId('item-notes-toggle')).toHaveCount(0);
   await expect(row.getByTestId('item-flag-open')).toHaveCount(0);
   await row.getByTestId('item-problem-toggle').click();

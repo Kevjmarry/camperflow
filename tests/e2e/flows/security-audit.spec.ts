@@ -149,7 +149,7 @@ test('a template with a completed checklist cannot be deleted, and neither can i
   const del = page.getByTestId('booking-delete');
   await expect(del).toBeVisible({ timeout: 60_000 });
   await del.click();
-  await expect(page.getByTestId('booking-detail-error')).toContainText('signed contract or a completed checklist', { timeout: 15_000 });
+  await expect(page.getByTestId('booking-detail-error')).toContainText(/signed contract or a (started or )?completed checklist/, { timeout: 15_000 });
   const booking = await db.from('bookings').select('id').eq('id', tb.bookingId).maybeSingle();
   expect(booking.data?.id).toBe(tb.bookingId);
 
