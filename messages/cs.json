@@ -627,7 +627,7 @@
       "account": "Účet",
       "setupGuide": "Průvodce nastavením",
       "reports": "Přehledy",
-      "availability": "Moje dostupnost",
+      "availability": "Moje úkoly",
       "textSize": "Velikost písma",
       "textSmaller": "Menší písmo",
       "textLarger": "Větší písmo",
@@ -1008,7 +1008,9 @@
         "officeJobs": "{count, plural, one {# úkol v kanceláři (platby, smlouvy)} few {# úkoly v kanceláři (platby, smlouvy)} other {# úkolů v kanceláři (platby, smlouvy)}}",
         "tomorrow": "Zítra ({count})",
         "onRent": "Na cestě ({count})",
-        "calendar": "Kalendář"
+        "calendar": "Kalendář",
+        "cleanNobody": "Zatím nikdo",
+        "cleanTrainees": "+{count, plural, one {# zaučovaný} few {# zaučovaní} other {# zaučovaných}}"
       }
     },
     "checklistsPage": {
@@ -1705,7 +1707,8 @@
     },
     "capabilities": {
       "cleaning": "Úklid",
-      "mechanical": "Mechanika"
+      "mechanical": "Mechanika",
+      "trainee": "Zaučovaný"
     },
     "roles": {
       "staff": "Zaměstnanec",
@@ -1725,7 +1728,8 @@
       "photoUrl": "URL fotografie",
       "notes": "Poznámky",
       "active": "Aktivní",
-      "canOverridePrices": "Může měnit ceny u rezervací"
+      "canOverridePrices": "Může měnit ceny u rezervací",
+      "isTrainee": "Zaučovaný (přidá se k jakémukoli úklidu, nad rámec míst)"
     },
     "errors": {
       "profileNotFound": "Profil uživatele nenalezen",
@@ -4624,6 +4628,22 @@
       "voucher_expiring": {
         "name": "Poukaz brzy vyprší",
         "description": "30 dní před vypršením zaplaceného dárkového poukazu se zůstatkem."
+      },
+      "job_open": {
+        "name": "Nový volný úkol",
+        "description": "Když vůz odjede na pronájem: jeho úklid a mechanický úkol lze převzít v Moje úkoly."
+      },
+      "job_time_beaten": {
+        "name": "Nabídnut dřívější čas",
+        "description": "Vám, když někdo nabídne dřívější čas pro váš úkol: přijměte ho, nebo odstupte."
+      },
+      "job_unclaimed": {
+        "name": "Úkol stále bez nikoho",
+        "description": "24 hodin před dalším předáním, pokud úklid ještě nikdo nepřevzal."
+      },
+      "job_dropped": {
+        "name": "Někdo odstoupil",
+        "description": "Když někdo odstoupí od úklidu nebo mechanického úkolu."
       }
     },
     "guest": {
@@ -4810,6 +4830,22 @@
     "voucherExpiring": {
       "title": "Poukaz brzy vyprší",
       "body": "Poukaz {number}: zbývá {amount}, platí do {date}."
+    },
+    "jobOpen": {
+      "title": "Nový volný úkol",
+      "body": "{vehicle} se vrací {dates}. Převezměte úkol v Moje úkoly."
+    },
+    "jobTimeBeaten": {
+      "title": "Nabídnut dřívější čas",
+      "body": "{guest} může {vehicle} udělat dřív. Přijměte nový čas, nebo odstupte."
+    },
+    "jobUnclaimed": {
+      "title": "Na úklidu zatím nikdo",
+      "body": "{vehicle}: další předání {dates}. Převezměte ho v Moje úkoly."
+    },
+    "jobDropped": {
+      "title": "Někdo odstoupil",
+      "body": "{guest} odstoupil/a od {vehicle}."
     }
   },
   "guestCheckin": {
@@ -7199,7 +7235,7 @@
     "testHelp": "Otevřete tento odkaz a vyzkoušejte widget jako host. Platí 24 hodin. Žádosti přes něj jsou v Žádostech označeny TEST, neposílají se e-maily a smažete je jedním klikem. Nesdílejte ho."
   },
   "staffAvailability": {
-    "title": "Moje dostupnost",
+    "title": "Moje úkoly",
     "intro": "Zablokujte dny nebo hodiny, kdy nemůžete pracovat. Váš manažer je uvidí v týmovém kalendáři.",
     "form": {
       "title": "Zablokovat čas",
@@ -8328,8 +8364,8 @@
         "words": "klienti hosté nájemci kontakty"
       },
       "availability": {
-        "title": "Moje dostupnost",
-        "words": "volno dovolená kalendář týmu"
+        "title": "Moje úkoly",
+        "words": "volno dovolená kalendář úkoly úklid"
       },
       "reports": {
         "title": "Přehledy",
@@ -9018,5 +9054,45 @@
   "staffVouchersPage": {
     "title": "Dárkové poukázky",
     "subtitle": "Prodávejte a sledujte dárkové poukázky a podívejte se, co je ještě otevřené."
+  },
+  "staffJobs": {
+    "title": "Úkoly k převzetí",
+    "intro": "Úklidy a mechanické úkoly od vrácení vozu do jeho dalšího předání. Vyberte, kdy to uděláte: nejdřívější čas vyhrává a ostatní ho mohou přijmout.",
+    "loading": "Načítám úkoly…",
+    "typeCleaning": "Úklid",
+    "typeMechanical": "Mechanický úkol",
+    "window": "{from} → před {until}",
+    "windowOpen": "Od {from} (zatím bez dalšího předání)",
+    "places": "Obsazeno {taken} z {places} míst",
+    "trainees": "{count, plural, one {# zaučovaný} few {# zaučovaní} other {# zaučovaných}}",
+    "plusTrainees": "+{count, plural, one {# zaučovaný} few {# zaučovaní} other {# zaučovaných}}",
+    "asked": "dotázán",
+    "jobTime": "plán {time}",
+    "whenLabel": "Kdy to uděláte?",
+    "claimCleaning": "Tento úklid udělám já",
+    "claimMechanical": "Tento úkol udělám já",
+    "claimed": "Uloženo: úkol je váš.",
+    "fullHint": "Plno: dřívější čas může stále získat místo.",
+    "mineTitle": "Moje úkoly",
+    "mineEmpty": "Zatím nemáte žádné úkoly.",
+    "drop": "Odstoupit",
+    "openTitle": "Volné úkoly",
+    "openEmpty": "Momentálně žádné volné úkoly.",
+    "askText": "{type} · {van}: někdo nabídl dřívější čas, {time}. Můžete přijít tehdy?",
+    "replyBy": "Odpovězte do {time}, jinak vaše místo dostane někdo jiný.",
+    "accept": "Ano, přijdu tehdy",
+    "decline": "Ne, odstupuji",
+    "openMyJobs": "Otevřít Moje úkoly",
+    "errors": {
+      "outside_window": "Vyberte čas po vrácení a před dalším předáním vozu.",
+      "time_off": "V tu dobu máte volno.",
+      "full": "V tu dobu jsou obě místa obsazena. Nabídněte dřívější čas.",
+      "already_claimed": "Tento úkol už máte.",
+      "not_allowed": "Tento typ úkolu nemáte v profilu zaškrtnutý.",
+      "job_done": "Tento úkol je už hotový.",
+      "booking_not_active": "Rezervace je zrušena.",
+      "too_late": "Pozdě: čas na odpověď uplynul a místo dostal někdo jiný.",
+      "failed": "Nepodařilo se uložit. Zkuste to znovu."
+    }
   }
 }

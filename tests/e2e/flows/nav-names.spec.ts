@@ -7,7 +7,7 @@ import { demoStaffClient } from '../fixtures/demo-guard';
 const LOCALE = 'en';
 const PAGES: { key: string; path: string; name: string; menu: 'bar' | 'setup' | 'account' }[] = [
   { key: 'team', path: '/staff/team', name: 'Team', menu: 'account' },
-  { key: 'availability', path: '/staff/availability', name: 'My availability', menu: 'bar' },
+  { key: 'availability', path: '/staff/availability', name: 'My jobs', menu: 'bar' },
   { key: 'checklists', path: '/staff/checklists', name: 'Vehicle condition', menu: 'setup' },
   { key: 'billing', path: '/staff/settings/billing', name: 'Billing', menu: 'account' },
   { key: 'requests', path: '/staff/requests', name: 'Booking requests', menu: 'bar' },

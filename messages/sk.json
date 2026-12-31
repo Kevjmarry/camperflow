@@ -627,7 +627,7 @@
       "account": "Účet",
       "setupGuide": "Sprievodca nastavením",
       "reports": "Prehľady",
-      "availability": "Moja dostupnosť",
+      "availability": "Moje úlohy",
       "textSize": "Veľkosť písma",
       "textSmaller": "Menšie písmo",
       "textLarger": "Väčšie písmo",
@@ -1008,7 +1008,9 @@
         "officeJobs": "{count, plural, one {# úloha v kancelárii (platby, zmluvy)} few {# úlohy v kancelárii (platby, zmluvy)} other {# úloh v kancelárii (platby, zmluvy)}}",
         "tomorrow": "Zajtra ({count})",
         "onRent": "Na cestách ({count})",
-        "calendar": "Kalendár"
+        "calendar": "Kalendár",
+        "cleanNobody": "Zatiaľ nikto",
+        "cleanTrainees": "+{count, plural, one {# zaškoľovaný} few {# zaškoľovaní} other {# zaškoľovaných}}"
       }
     },
     "checklistsPage": {
@@ -1705,7 +1707,8 @@
     },
     "capabilities": {
       "cleaning": "Čistenie",
-      "mechanical": "Mechanické"
+      "mechanical": "Mechanické",
+      "trainee": "Zaškoľovaný"
     },
     "roles": {
       "staff": "Personál",
@@ -1725,7 +1728,8 @@
       "photoUrl": "URL fotografie",
       "notes": "Poznámky",
       "active": "Aktívny",
-      "canOverridePrices": "Môže meniť ceny na rezerváciách"
+      "canOverridePrices": "Môže meniť ceny na rezerváciách",
+      "isTrainee": "Zaškoľovaný (pridá sa k akémukoľvek upratovaniu, nad rámec miest)"
     },
     "errors": {
       "profileNotFound": "Profil používateľa sa nenašiel",
@@ -4624,6 +4628,22 @@
       "voucher_expiring": {
         "name": "Poukaz čoskoro vyprší",
         "description": "30 dní pred vypršaním zaplateného darčekového poukazu so zostatkom."
+      },
+      "job_open": {
+        "name": "Nová voľná úloha",
+        "description": "Keď vozidlo odíde na prenájom: jeho upratovanie a mechanickú úlohu možno prevziať v Moje úlohy."
+      },
+      "job_time_beaten": {
+        "name": "Ponúknutý skorší čas",
+        "description": "Vám, keď niekto ponúkne skorší čas pre vašu úlohu: prijmite ho alebo odstúpte."
+      },
+      "job_unclaimed": {
+        "name": "Úloha stále bez nikoho",
+        "description": "24 hodín pred ďalším odovzdaním, ak upratovanie ešte nikto neprevzal."
+      },
+      "job_dropped": {
+        "name": "Niekto odstúpil",
+        "description": "Keď niekto odstúpi od upratovania alebo mechanickej úlohy."
       }
     },
     "guest": {
@@ -4810,6 +4830,22 @@
     "voucherExpiring": {
       "title": "Poukaz čoskoro vyprší",
       "body": "Poukaz {number}: zostáva {amount}, platí do {date}."
+    },
+    "jobOpen": {
+      "title": "Nová voľná úloha",
+      "body": "{vehicle} sa vracia {dates}. Prevezmite úlohu v Moje úlohy."
+    },
+    "jobTimeBeaten": {
+      "title": "Ponúknutý skorší čas",
+      "body": "{guest} môže {vehicle} urobiť skôr. Prijmite nový čas alebo odstúpte."
+    },
+    "jobUnclaimed": {
+      "title": "Na upratovaní zatiaľ nikto",
+      "body": "{vehicle}: ďalšie odovzdanie {dates}. Prevezmite ho v Moje úlohy."
+    },
+    "jobDropped": {
+      "title": "Niekto odstúpil",
+      "body": "{guest} odstúpil/a od {vehicle}."
     }
   },
   "guestCheckin": {
@@ -7199,7 +7235,7 @@
     "testHelp": "Otvorte tento odkaz a vyskúšajte widget ako hosť. Platí 24 hodín. Žiadosti cez neho sú v Žiadostiach označené TEST, neposielajú sa e-maily a zmažete ich jedným klikom. Nezdieľajte ho."
   },
   "staffAvailability": {
-    "title": "Moja dostupnosť",
+    "title": "Moje úlohy",
     "intro": "Zablokujte dni alebo hodiny, keď nemôžete pracovať. Váš manažér ich uvidí v tímovom kalendári.",
     "form": {
       "title": "Zablokovať čas",
@@ -8328,8 +8364,8 @@
         "words": "klienti hostia nájomcovia kontakty"
       },
       "availability": {
-        "title": "Moja dostupnosť",
-        "words": "voľno dovolenka kalendár tímu"
+        "title": "Moje úlohy",
+        "words": "voľno dovolenka kalendár úlohy upratovanie"
       },
       "reports": {
         "title": "Prehľady",
@@ -9018,5 +9054,45 @@
   "staffVouchersPage": {
     "title": "Darčekové poukážky",
     "subtitle": "Predávajte a sledujte darčekové poukážky a pozrite si, čo je ešte otvorené."
+  },
+  "staffJobs": {
+    "title": "Úlohy na prevzatie",
+    "intro": "Upratovania a mechanické úlohy od vrátenia vozidla do jeho ďalšieho odovzdania. Vyberte, kedy to urobíte: najskorší čas vyhráva a ostatní ho môžu prijať.",
+    "loading": "Načítavam úlohy…",
+    "typeCleaning": "Upratovanie",
+    "typeMechanical": "Mechanická úloha",
+    "window": "{from} → pred {until}",
+    "windowOpen": "Od {from} (zatiaľ bez ďalšieho odovzdania)",
+    "places": "Obsadené {taken} z {places} miest",
+    "trainees": "{count, plural, one {# zaškoľovaný} few {# zaškoľovaní} other {# zaškoľovaných}}",
+    "plusTrainees": "+{count, plural, one {# zaškoľovaný} few {# zaškoľovaní} other {# zaškoľovaných}}",
+    "asked": "opýtaný",
+    "jobTime": "plán {time}",
+    "whenLabel": "Kedy to urobíte?",
+    "claimCleaning": "Toto upratovanie urobím ja",
+    "claimMechanical": "Túto úlohu urobím ja",
+    "claimed": "Uložené: úloha je vaša.",
+    "fullHint": "Plné: skorší čas môže stále získať miesto.",
+    "mineTitle": "Moje úlohy",
+    "mineEmpty": "Zatiaľ nemáte žiadne úlohy.",
+    "drop": "Odstúpiť",
+    "openTitle": "Voľné úlohy",
+    "openEmpty": "Momentálne žiadne voľné úlohy.",
+    "askText": "{type} · {van}: niekto ponúkol skorší čas, {time}. Môžete prísť vtedy?",
+    "replyBy": "Odpovedzte do {time}, inak vaše miesto dostane niekto iný.",
+    "accept": "Áno, prídem vtedy",
+    "decline": "Nie, odstupujem",
+    "openMyJobs": "Otvoriť Moje úlohy",
+    "errors": {
+      "outside_window": "Vyberte čas po vrátení a pred ďalším odovzdaním vozidla.",
+      "time_off": "V tom čase máte voľno.",
+      "full": "V tom čase sú obe miesta obsadené. Ponúknite skorší čas.",
+      "already_claimed": "Túto úlohu už máte.",
+      "not_allowed": "Tento typ úlohy nemáte v profile zaškrtnutý.",
+      "job_done": "Táto úloha je už hotová.",
+      "booking_not_active": "Rezervácia je zrušená.",
+      "too_late": "Neskoro: čas na odpoveď uplynul a miesto dostal niekto iný.",
+      "failed": "Nepodarilo sa uložiť. Skúste znova."
+    }
   }
 }

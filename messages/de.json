@@ -627,7 +627,7 @@
       "account": "Konto",
       "setupGuide": "Einrichtungsassistent",
       "reports": "Berichte",
-      "availability": "Meine Verfügbarkeit",
+      "availability": "Meine Aufträge",
       "textSize": "Schriftgröße",
       "textSmaller": "Kleinere Schrift",
       "textLarger": "Größere Schrift",
@@ -1008,7 +1008,9 @@
         "officeJobs": "{count, plural, one {# Büroaufgabe (Zahlungen, Verträge)} other {# Büroaufgaben (Zahlungen, Verträge)}}",
         "tomorrow": "Morgen ({count})",
         "onRent": "Unterwegs ({count})",
-        "calendar": "Kalender"
+        "calendar": "Kalender",
+        "cleanNobody": "Noch niemand",
+        "cleanTrainees": "+{count, plural, one {# Azubi} other {# Azubis}}"
       }
     },
     "checklistsPage": {
@@ -1705,7 +1707,8 @@
     },
     "capabilities": {
       "cleaning": "Reinigung",
-      "mechanical": "Technik"
+      "mechanical": "Technik",
+      "trainee": "Azubi"
     },
     "roles": {
       "staff": "Mitarbeiter",
@@ -1725,7 +1728,8 @@
       "photoUrl": "Foto-URL",
       "notes": "Notizen",
       "active": "Aktiv",
-      "canOverridePrices": "Darf Preise in Buchungen ändern"
+      "canOverridePrices": "Darf Preise in Buchungen ändern",
+      "isTrainee": "Azubi (macht bei jeder Reinigung mit, zusätzlich zu den Plätzen)"
     },
     "errors": {
       "profileNotFound": "Benutzerprofil nicht gefunden",
@@ -4624,6 +4628,22 @@
       "voucher_expiring": {
         "name": "Gutschein läuft bald ab",
         "description": "30 Tage bevor ein bezahlter Geschenkgutschein mit Restguthaben abläuft."
+      },
+      "job_open": {
+        "name": "Neuer offener Auftrag",
+        "description": "Wenn ein Fahrzeug vermietet wird: seine Reinigung und sein Werkstattauftrag können unter Meine Aufträge übernommen werden."
+      },
+      "job_time_beaten": {
+        "name": "Frühere Zeit angeboten",
+        "description": "An dich, wenn jemand für deinen Auftrag eine frühere Zeit anbietet: annehmen oder aussteigen."
+      },
+      "job_unclaimed": {
+        "name": "Auftrag noch ohne jemanden",
+        "description": "24 Stunden vor der nächsten Übergabe, wenn noch niemand die Reinigung übernommen hat."
+      },
+      "job_dropped": {
+        "name": "Jemand ist ausgestiegen",
+        "description": "Wenn jemand aus einer Reinigung oder einem Werkstattauftrag aussteigt."
       }
     },
     "guest": {
@@ -4810,6 +4830,22 @@
     "voucherExpiring": {
       "title": "Gutschein läuft bald ab",
       "body": "Gutschein {number}: {amount} übrig, gültig bis {date}."
+    },
+    "jobOpen": {
+      "title": "Neuer offener Auftrag",
+      "body": "{vehicle} kommt {dates} zurück. Übernimm den Auftrag unter Meine Aufträge."
+    },
+    "jobTimeBeaten": {
+      "title": "Frühere Zeit angeboten",
+      "body": "{guest} kann {vehicle} früher machen. Neue Zeit annehmen oder aussteigen."
+    },
+    "jobUnclaimed": {
+      "title": "Noch niemand für diese Reinigung",
+      "body": "{vehicle}: nächste Übergabe {dates}. Übernimm sie unter Meine Aufträge."
+    },
+    "jobDropped": {
+      "title": "Jemand ist ausgestiegen",
+      "body": "{guest} ist aus {vehicle} ausgestiegen."
     }
   },
   "guestCheckin": {
@@ -7199,7 +7235,7 @@
     "testHelp": "Öffnen Sie diesen Link, um das Widget wie ein Gast auszuprobieren. Er gilt 24 Stunden. Anfragen darüber sind in Anfragen als TEST markiert, es werden keine E-Mails gesendet, und Sie löschen sie mit einem Klick. Nicht weitergeben."
   },
   "staffAvailability": {
-    "title": "Meine Verfügbarkeit",
+    "title": "Meine Aufträge",
     "intro": "Tragen Sie die Tage oder Stunden ein, an denen Sie nicht arbeiten können. Ihr Manager sieht sie im Teamkalender.",
     "form": {
       "title": "Zeit blockieren",
@@ -8328,8 +8364,8 @@
         "words": "Gäste Mieter Kontakte"
       },
       "availability": {
-        "title": "Meine Verfügbarkeit",
-        "words": "frei Urlaub Teamkalender"
+        "title": "Meine Aufträge",
+        "words": "frei urlaub kalender aufträge reinigung"
       },
       "reports": {
         "title": "Berichte",
@@ -9018,5 +9054,45 @@
   "staffVouchersPage": {
     "title": "Geschenkgutscheine",
     "subtitle": "Geschenkgutscheine verkaufen und verfolgen und sehen, was noch offen ist."
+  },
+  "staffJobs": {
+    "title": "Aufträge zum Übernehmen",
+    "intro": "Reinigungen und Werkstattaufträge von der Rückgabe des Fahrzeugs bis zur nächsten Übergabe. Wähle, wann du es machst: die früheste Zeit gewinnt, die anderen können sie annehmen.",
+    "loading": "Aufträge werden geladen…",
+    "typeCleaning": "Reinigung",
+    "typeMechanical": "Werkstattauftrag",
+    "window": "{from} → vor {until}",
+    "windowOpen": "Ab {from} (noch keine nächste Übergabe)",
+    "places": "{taken} von {places} Plätzen belegt",
+    "trainees": "{count, plural, one {# Azubi} other {# Azubis}}",
+    "plusTrainees": "+{count, plural, one {# Azubi} other {# Azubis}}",
+    "asked": "gefragt",
+    "jobTime": "geplant {time}",
+    "whenLabel": "Wann machst du es?",
+    "claimCleaning": "Ich mache diese Reinigung",
+    "claimMechanical": "Ich mache diesen Auftrag",
+    "claimed": "Gespeichert: der Auftrag gehört dir.",
+    "fullHint": "Voll: eine frühere Zeit kann trotzdem einen Platz bekommen.",
+    "mineTitle": "Meine Aufträge",
+    "mineEmpty": "Du hast noch keine Aufträge.",
+    "drop": "Aussteigen",
+    "openTitle": "Offene Aufträge",
+    "openEmpty": "Gerade keine offenen Aufträge.",
+    "askText": "{type} · {van}: jemand hat eine frühere Zeit angeboten, {time}. Kannst du dann?",
+    "replyBy": "Antworte bis {time}, sonst geht dein Platz an jemand anderen.",
+    "accept": "Ja, ich komme dann",
+    "decline": "Nein, ich steige aus",
+    "openMyJobs": "Meine Aufträge öffnen",
+    "errors": {
+      "outside_window": "Wähle eine Zeit nach der Rückgabe und vor der nächsten Übergabe des Fahrzeugs.",
+      "time_off": "Zu dieser Zeit hast du frei.",
+      "full": "Zu dieser Zeit sind beide Plätze belegt. Biete eine frühere Zeit an.",
+      "already_claimed": "Du hast diesen Auftrag schon.",
+      "not_allowed": "Diese Auftragsart ist in deinem Profil nicht angehakt.",
+      "job_done": "Dieser Auftrag ist schon erledigt.",
+      "booking_not_active": "Die Buchung ist storniert.",
+      "too_late": "Zu spät: die Antwortzeit ist vorbei und dein Platz ging an jemand anderen.",
+      "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    }
   }
 }

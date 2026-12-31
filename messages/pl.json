@@ -627,7 +627,7 @@
       "account": "Konto",
       "setupGuide": "Kreator konfiguracji",
       "reports": "Raporty",
-      "availability": "Moja dostępność",
+      "availability": "Moje zadania",
       "textSize": "Rozmiar tekstu",
       "textSmaller": "Mniejszy tekst",
       "textLarger": "Większy tekst",
@@ -1008,7 +1008,9 @@
         "officeJobs": "{count, plural, one {# zadanie biurowe (płatności, umowy)} few {# zadania biurowe (płatności, umowy)} other {# zadań biurowych (płatności, umowy)}}",
         "tomorrow": "Jutro ({count})",
         "onRent": "W trasie ({count})",
-        "calendar": "Kalendarz"
+        "calendar": "Kalendarz",
+        "cleanNobody": "Jeszcze nikt",
+        "cleanTrainees": "+{count, plural, one {# praktykant} few {# praktykantów} many {# praktykantów} other {# praktykanta}}"
       }
     },
     "checklistsPage": {
@@ -1705,7 +1707,8 @@
     },
     "capabilities": {
       "cleaning": "Sprzątanie",
-      "mechanical": "Mechanika"
+      "mechanical": "Mechanika",
+      "trainee": "Praktykant"
     },
     "roles": {
       "staff": "Pracownik",
@@ -1725,7 +1728,8 @@
       "photoUrl": "URL zdjęcia",
       "notes": "Notatki",
       "active": "Aktywny",
-      "canOverridePrices": "Może zmieniać ceny w rezerwacjach"
+      "canOverridePrices": "Może zmieniać ceny w rezerwacjach",
+      "isTrainee": "Praktykant (dołącza do każdego sprzątania, ponad limit miejsc)"
     },
     "errors": {
       "profileNotFound": "Nie znaleziono profilu użytkownika",
@@ -4624,6 +4628,22 @@
       "voucher_expiring": {
         "name": "Bon wkrótce wygasa",
         "description": "30 dni przed wygaśnięciem opłaconego bonu podarunkowego z saldem."
+      },
+      "job_open": {
+        "name": "Nowe wolne zadanie",
+        "description": "Gdy kamper wyjeżdża na wynajem: jego sprzątanie i zadanie mechaniczne można wziąć w Moje zadania."
+      },
+      "job_time_beaten": {
+        "name": "Zaproponowano wcześniejszy czas",
+        "description": "Do Ciebie, gdy ktoś zaproponuje wcześniejszy czas dla Twojego zadania: przyjmij go lub zrezygnuj."
+      },
+      "job_unclaimed": {
+        "name": "Zadanie wciąż bez nikogo",
+        "description": "24 godziny przed następnym wydaniem, jeśli nikt jeszcze nie wziął sprzątania."
+      },
+      "job_dropped": {
+        "name": "Ktoś zrezygnował",
+        "description": "Gdy ktoś zrezygnuje ze sprzątania lub zadania mechanicznego."
       }
     },
     "guest": {
@@ -4810,6 +4830,22 @@
     "voucherExpiring": {
       "title": "Bon wkrótce wygasa",
       "body": "Bon {number}: pozostało {amount}, ważny do {date}."
+    },
+    "jobOpen": {
+      "title": "Nowe wolne zadanie",
+      "body": "{vehicle} wraca {dates}. Weź zadanie w Moje zadania."
+    },
+    "jobTimeBeaten": {
+      "title": "Zaproponowano wcześniejszy czas",
+      "body": "{guest} może zrobić {vehicle} wcześniej. Przyjmij nowy czas lub zrezygnuj."
+    },
+    "jobUnclaimed": {
+      "title": "Nikt jeszcze nie sprząta",
+      "body": "{vehicle}: następne wydanie {dates}. Weź je w Moje zadania."
+    },
+    "jobDropped": {
+      "title": "Ktoś zrezygnował",
+      "body": "{guest} zrezygnował(a) z {vehicle}."
     }
   },
   "guestCheckin": {
@@ -7199,7 +7235,7 @@
     "testHelp": "Otwórz ten link, aby wypróbować widget jak gość. Działa 24 godziny. Prośby z niego są oznaczone TEST w Prośbach, nie są wysyłane e-maile, a usuniesz je jednym kliknięciem. Nie udostępniaj go."
   },
   "staffAvailability": {
-    "title": "Moja dostępność",
+    "title": "Moje zadania",
     "intro": "Zablokuj dni lub godziny, w których nie możesz pracować. Twój menedżer zobaczy je w kalendarzu zespołu.",
     "form": {
       "title": "Zablokuj czas",
@@ -8328,8 +8364,8 @@
         "words": "goście najemcy kontakty"
       },
       "availability": {
-        "title": "Moja dostępność",
-        "words": "wolne urlop kalendarz zespołu"
+        "title": "Moje zadania",
+        "words": "wolne urlop kalendarz zadania sprzątanie"
       },
       "reports": {
         "title": "Raporty",
@@ -9018,5 +9054,45 @@
   "staffVouchersPage": {
     "title": "Vouchery podarunkowe",
     "subtitle": "Sprzedawaj i śledź vouchery podarunkowe oraz sprawdzaj, co jest jeszcze otwarte."
+  },
+  "staffJobs": {
+    "title": "Zadania do wzięcia",
+    "intro": "Sprzątania i zadania mechaniczne od zwrotu kampera do jego następnego wydania. Wybierz, kiedy to zrobisz: najwcześniejszy czas wygrywa, a pozostali mogą go przyjąć.",
+    "loading": "Ładowanie zadań…",
+    "typeCleaning": "Sprzątanie",
+    "typeMechanical": "Zadanie mechaniczne",
+    "window": "{from} → przed {until}",
+    "windowOpen": "Od {from} (brak kolejnego wydania)",
+    "places": "Zajęte {taken} z {places} miejsc",
+    "trainees": "{count, plural, one {# praktykant} few {# praktykantów} many {# praktykantów} other {# praktykanta}}",
+    "plusTrainees": "+{count, plural, one {# praktykant} few {# praktykantów} many {# praktykantów} other {# praktykanta}}",
+    "asked": "zapytany",
+    "jobTime": "plan {time}",
+    "whenLabel": "Kiedy to zrobisz?",
+    "claimCleaning": "Zrobię to sprzątanie",
+    "claimMechanical": "Zrobię to zadanie",
+    "claimed": "Zapisano: zadanie jest Twoje.",
+    "fullHint": "Pełne: wcześniejszy czas nadal może zająć miejsce.",
+    "mineTitle": "Moje zadania",
+    "mineEmpty": "Nie masz jeszcze zadań.",
+    "drop": "Rezygnuję",
+    "openTitle": "Wolne zadania",
+    "openEmpty": "Brak wolnych zadań.",
+    "askText": "{type} · {van}: ktoś zaproponował wcześniejszy czas, {time}. Możesz wtedy przyjść?",
+    "replyBy": "Odpowiedz do {time}, inaczej Twoje miejsce dostanie ktoś inny.",
+    "accept": "Tak, przyjdę wtedy",
+    "decline": "Nie, rezygnuję",
+    "openMyJobs": "Otwórz Moje zadania",
+    "errors": {
+      "outside_window": "Wybierz czas po zwrocie i przed następnym wydaniem kampera.",
+      "time_off": "W tym czasie masz wolne.",
+      "full": "W tym czasie oba miejsca są zajęte. Zaproponuj wcześniejszy czas.",
+      "already_claimed": "Masz już to zadanie.",
+      "not_allowed": "Ten typ zadania nie jest zaznaczony w Twoim profilu.",
+      "job_done": "To zadanie jest już zrobione.",
+      "booking_not_active": "Rezerwacja jest anulowana.",
+      "too_late": "Za późno: czas na odpowiedź minął i miejsce dostał ktoś inny.",
+      "failed": "Nie udało się zapisać. Spróbuj ponownie."
+    }
   }
 }

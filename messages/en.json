@@ -627,7 +627,7 @@
       "account": "Account",
       "setupGuide": "Setup guide",
       "reports": "Reports",
-      "availability": "My availability",
+      "availability": "My jobs",
       "textSize": "Text size",
       "textSmaller": "Smaller text",
       "textLarger": "Larger text",
@@ -1008,7 +1008,9 @@
         "officeJobs": "{count, plural, one {# office job (payments, contracts)} other {# office jobs (payments, contracts)}}",
         "tomorrow": "Tomorrow ({count})",
         "onRent": "On rent ({count})",
-        "calendar": "Calendar"
+        "calendar": "Calendar",
+        "cleanNobody": "Nobody on it yet",
+        "cleanTrainees": "+{count, plural, one {# trainee} other {# trainees}}"
       }
     },
     "checklistsPage": {
@@ -1705,7 +1707,8 @@
     },
     "capabilities": {
       "cleaning": "Cleaning",
-      "mechanical": "Mechanical"
+      "mechanical": "Mechanical",
+      "trainee": "Trainee"
     },
     "roles": {
       "staff": "Staff",
@@ -1725,7 +1728,8 @@
       "photoUrl": "Photo URL",
       "notes": "Notes",
       "active": "Active",
-      "canOverridePrices": "Can change prices on bookings"
+      "canOverridePrices": "Can change prices on bookings",
+      "isTrainee": "Trainee (joins any cleaning, on top of the places)"
     },
     "errors": {
       "profileNotFound": "User profile not found",
@@ -4624,6 +4628,22 @@
       "voucher_expiring": {
         "name": "Voucher expires soon",
         "description": "30 days before a paid gift voucher with money left on it expires."
+      },
+      "job_open": {
+        "name": "New job open",
+        "description": "When a van goes out on rent: its cleaning and mechanical job can be claimed on My jobs."
+      },
+      "job_time_beaten": {
+        "name": "Earlier time offered",
+        "description": "To you, when someone offers an earlier time for a job you claimed: accept it or drop out."
+      },
+      "job_unclaimed": {
+        "name": "Job still unclaimed",
+        "description": "24 hours before the next handover, when nobody has claimed the cleaning yet."
+      },
+      "job_dropped": {
+        "name": "Cleaner dropped out",
+        "description": "When someone drops out of a cleaning or mechanical job."
       }
     },
     "guest": {
@@ -4810,6 +4830,22 @@
     "voucherExpiring": {
       "title": "Voucher expires soon",
       "body": "Voucher {number}: {amount} left, valid until {date}."
+    },
+    "jobOpen": {
+      "title": "New job open",
+      "body": "{vehicle} comes back {dates}. Claim the job on My jobs."
+    },
+    "jobTimeBeaten": {
+      "title": "Earlier time offered",
+      "body": "{guest} can do {vehicle} earlier. Accept the new time or drop out."
+    },
+    "jobUnclaimed": {
+      "title": "Nobody on this cleaning yet",
+      "body": "{vehicle}: next handover {dates}. Claim it on My jobs."
+    },
+    "jobDropped": {
+      "title": "Someone dropped out",
+      "body": "{guest} dropped out of {vehicle}."
     }
   },
   "guestCheckin": {
@@ -7199,7 +7235,7 @@
     "testHelp": "Open this link to try the widget like a guest. It works for 24 hours. Requests sent through it are marked TEST in Requests, no e-mails are sent, and you can delete them with one click. Don't share it."
   },
   "staffAvailability": {
-    "title": "My availability",
+    "title": "My jobs",
     "intro": "Block the days or hours you can't work. Your manager sees them in the team calendar.",
     "form": {
       "title": "Block time",
@@ -8328,8 +8364,8 @@
         "words": "clients guests renters contacts"
       },
       "availability": {
-        "title": "My availability",
-        "words": "time off holiday leave staff calendar"
+        "title": "My jobs",
+        "words": "time off holiday leave staff calendar jobs cleaning claim"
       },
       "reports": {
         "title": "Reports",
@@ -9018,5 +9054,45 @@
   "staffVouchersPage": {
     "title": "Gift vouchers",
     "subtitle": "Sell and track gift vouchers, and see what is still open."
+  },
+  "staffJobs": {
+    "title": "Jobs to claim",
+    "intro": "Cleanings and mechanical jobs from the van’s return until its next handover. Pick when you will do it: the earliest time wins, and the others are asked to accept it.",
+    "loading": "Loading jobs…",
+    "typeCleaning": "Cleaning",
+    "typeMechanical": "Mechanical job",
+    "window": "{from} → before {until}",
+    "windowOpen": "From {from} (no next handover yet)",
+    "places": "{taken} of {places} places taken",
+    "trainees": "{count, plural, one {# trainee} other {# trainees}}",
+    "plusTrainees": "+{count, plural, one {# trainee} other {# trainees}}",
+    "asked": "asked",
+    "jobTime": "planned {time}",
+    "whenLabel": "When will you do it?",
+    "claimCleaning": "I’ll do this cleaning",
+    "claimMechanical": "I’ll do this job",
+    "claimed": "Saved: the job is yours.",
+    "fullHint": "Full: an earlier time can still take a place.",
+    "mineTitle": "My jobs",
+    "mineEmpty": "You have no jobs yet.",
+    "drop": "Drop out",
+    "openTitle": "Open jobs",
+    "openEmpty": "No open jobs right now.",
+    "askText": "{type} · {van}: someone offered an earlier time, {time}. Can you do it then?",
+    "replyBy": "Answer by {time}, or your place goes to someone else.",
+    "accept": "Yes, I’ll come then",
+    "decline": "No, drop out",
+    "openMyJobs": "Open My jobs",
+    "errors": {
+      "outside_window": "Pick a time after the return and before the van’s next handover.",
+      "time_off": "That time is in your time off.",
+      "full": "Both places are taken at that time. Offer an earlier time to take a place.",
+      "already_claimed": "You are already on this job.",
+      "not_allowed": "This job type is not ticked on your profile.",
+      "job_done": "This job is already done.",
+      "booking_not_active": "The booking is cancelled.",
+      "too_late": "Too late: the answer time has passed and your place went to someone else.",
+      "failed": "Could not save. Try again."
+    }
   }
 }

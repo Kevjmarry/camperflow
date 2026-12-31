@@ -9,6 +9,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 import { TIME_OFF_COLS, TIME_OFF_PARTS, dayState, hhmm, monthDays, needsAvailability, type TimeOff, type TimeOffPart } from '@/lib/staff/availability'
 import TeamAvailability from '@/components/staff/availability/TeamAvailability'
+import JobBoard from '@/components/staff/jobs/JobBoard'
 import { Legend, STATE_COLORS } from '@/components/staff/availability/shared'
 import { useConfirm } from "@/components/ui/useConfirm";
 import { hint } from '@/lib/ui/hint'
@@ -122,6 +123,9 @@ export default function AvailabilityPage() {
               ? <p data-testid="avail-not-needed" style={muted}>{t('notNeeded')}</p>
               : <p style={muted}>{t('intro')}</p>}
           </div>
+
+          {/* My jobs (239): claim cleanings and mechanical jobs; time off follows below. */}
+          <JobBoard locale={locale} />
 
           {(!me || me.needs) && (<>
           {/* Block time */}

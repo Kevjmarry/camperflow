@@ -12,6 +12,7 @@ interface StaffFormData {
   can_clean: boolean;
   can_mechanical: boolean;
   can_override_prices: boolean;
+  is_trainee?: boolean;
   photo_url: string;
   phone: string;
   email: string;
@@ -169,6 +170,18 @@ export default function StaffMemberEditForm({
               style={{ cursor: "pointer" }}
             />
             {t("fields.canOverridePrices")}
+          </label>
+        )}
+        {canEditPricePermission && (
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "14px", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              data-testid="staff-is-trainee"
+              checked={formData.is_trainee === true}
+              onChange={(e) => setFormData({ ...formData, is_trainee: e.target.checked })}
+              style={{ cursor: "pointer" }}
+            />
+            {t("fields.isTrainee")}
           </label>
         )}
       </div>

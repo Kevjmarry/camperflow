@@ -15,6 +15,7 @@ import { getStaffProfileShared } from "@/lib/supabase/staffMe";
 import { DRIVER_RULE_COLUMNS } from "@/lib/booking/driverEligibility";
 import { getStatusChipStyle } from "@/lib/statusChip";
 import { BookingChecklistsSection, ChecklistInstance } from "@/components/bookings/BookingChecklistsSection";
+import BookingJobClaims from '@/components/staff/jobs/BookingJobClaims'
 import { BookingSummaryCard } from "@/components/bookings/BookingSummaryCard";
 import type { BookingFormData } from "@/components/bookings/BookingEditForm";
 import { locales, type Locale } from "@/i18n";
@@ -1838,6 +1839,8 @@ export default function BookingDetailPage() {
             locale={locale}
             t={t as (key: string, values?: Record<string, unknown>) => string}
           />
+          {/* 239: who does the cleaning / mechanical job, and when. */}
+          <BookingJobClaims bookingId={booking.id} companyId={booking.company_id} locale={locale} />
           </div>
           </div>
 

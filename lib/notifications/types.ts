@@ -24,6 +24,10 @@ export const NOTIFICATION_TYPES = [
   'staff_time_off',
   'voucher_ordered',
   'voucher_expiring',
+  'job_open',
+  'job_time_beaten',
+  'job_unclaimed',
+  'job_dropped',
 ] as const
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
@@ -34,7 +38,7 @@ export const NOTIFICATION_GROUPS = {
   handovers: ['handover_tomorrow', 'missed_handover', 'return_today', 'overdue_return'],
   payments: ['balance_due', 'payment_received', 'payment_overdue', 'voucher_ordered', 'voucher_expiring'],
   vans: ['compliance_due_soon', 'compliance_expired', 'vehicle_issue_reported', 'guest_report', 'guest_message'],
-  team: ['staff_time_off', 'plan_trial'],
+  team: ['staff_time_off', 'plan_trial', 'job_open', 'job_time_beaten', 'job_unclaimed', 'job_dropped'],
 } as const satisfies Record<string, readonly NotificationType[]>
 export type NotificationGroup = keyof typeof NOTIFICATION_GROUPS
 export const NOTIFICATION_GROUP_KEYS = Object.keys(NOTIFICATION_GROUPS) as NotificationGroup[]
@@ -64,6 +68,11 @@ export const DEFAULT_AUDIENCE: Record<NotificationType, Audience[]> = {
   staff_time_off: ['admins', 'managers'],
   voucher_ordered: ['admins', 'managers'],
   voucher_expiring: ['admins', 'managers'],
+  // 239: My jobs (job_time_beaten goes to the one person whose time was beaten).
+  job_open: ['cleaning', 'mechanical'],
+  job_time_beaten: ['cleaning', 'mechanical'],
+  job_unclaimed: ['cleaning', 'managers'],
+  job_dropped: ['admins', 'managers'],
 }
 
 // Push notifications PR 4: guest pushes (migration 127). Guests opt in per device on their trip

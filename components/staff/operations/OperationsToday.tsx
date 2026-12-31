@@ -56,8 +56,14 @@ export default async function OperationsToday({
 
   const after: Row[] = [
     ...today.cleaning.map((c): Row => ({
-      key: `c-${c.checklistId}`, at: null, kind: 'clean',
-      title: c.vehicleName || (c.bookingNumber ?? ''), sub: c.returnAt ? t('backSince', { day: day(c.returnAt) }) : (c.bookingNumber ?? ''),
+      key: `c-${c.checklistId}`, at: c.people[0]?.plannedAt ?? null, kind: 'clean',
+      title: c.vehicleName || (c.bookingNumber ?? ''),
+      // 239: who does it (or nobody yet), after when the van came back.
+      sub: [
+        c.returnAt ? t('backSince', { day: day(c.returnAt) }) : (c.bookingNumber ?? ''),
+        c.people.length ? c.people.map((p) => p.name).join(', ') : t('cleanNobody'),
+        c.trainees ? t('cleanTrainees', { count: c.trainees }) : '',
+      ].filter(Boolean).join(' · '),
       href: `${base}/checklists/${c.checklistId}?from=booking`,
       action: c.started ? t('continueCleaning') : t('startCleaning'),
     })),

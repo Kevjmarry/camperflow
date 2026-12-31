@@ -82,6 +82,10 @@ const MESSAGE_KEYS: Record<string, string> = {
   staff_time_off: 'staffTimeOff',
   voucher_ordered: 'voucherOrdered',
   voucher_expiring: 'voucherExpiring',
+  job_open: 'jobOpen',
+  job_time_beaten: 'jobTimeBeaten',
+  job_unclaimed: 'jobUnclaimed',
+  job_dropped: 'jobDropped',
 }
 
 // System document types → key in 'vehicleDetail.compliance.systemTypes' (same as the vehicle screens).
