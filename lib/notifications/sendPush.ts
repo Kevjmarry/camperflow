@@ -84,6 +84,8 @@ const MESSAGE_KEYS: Record<string, string> = {
   voucher_expiring: 'voucherExpiring',
   job_open: 'jobOpen',
   job_time_beaten: 'jobTimeBeaten',
+  job_replaced: 'jobReplaced',
+  job_back: 'jobBack',
   job_unclaimed: 'jobUnclaimed',
   job_dropped: 'jobDropped',
 }

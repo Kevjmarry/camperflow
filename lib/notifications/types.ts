@@ -26,6 +26,8 @@ export const NOTIFICATION_TYPES = [
   'voucher_expiring',
   'job_open',
   'job_time_beaten',
+  'job_replaced',
+  'job_back',
   'job_unclaimed',
   'job_dropped',
 ] as const
@@ -38,7 +40,7 @@ export const NOTIFICATION_GROUPS = {
   handovers: ['handover_tomorrow', 'missed_handover', 'return_today', 'overdue_return'],
   payments: ['balance_due', 'payment_received', 'payment_overdue', 'voucher_ordered', 'voucher_expiring'],
   vans: ['compliance_due_soon', 'compliance_expired', 'vehicle_issue_reported', 'guest_report', 'guest_message'],
-  team: ['staff_time_off', 'plan_trial', 'job_open', 'job_time_beaten', 'job_unclaimed', 'job_dropped'],
+  team: ['staff_time_off', 'plan_trial', 'job_open', 'job_time_beaten', 'job_replaced', 'job_back', 'job_unclaimed', 'job_dropped'],
 } as const satisfies Record<string, readonly NotificationType[]>
 export type NotificationGroup = keyof typeof NOTIFICATION_GROUPS
 export const NOTIFICATION_GROUP_KEYS = Object.keys(NOTIFICATION_GROUPS) as NotificationGroup[]
@@ -71,6 +73,9 @@ export const DEFAULT_AUDIENCE: Record<NotificationType, Audience[]> = {
   // 239: My jobs (job_time_beaten goes to the one person whose time was beaten).
   job_open: ['cleaning', 'mechanical'],
   job_time_beaten: ['cleaning', 'mechanical'],
+  // 242: to the one person who lost the place / got it back.
+  job_replaced: ['cleaning', 'mechanical'],
+  job_back: ['cleaning', 'mechanical'],
   job_unclaimed: ['cleaning', 'managers'],
   job_dropped: ['admins', 'managers'],
 }

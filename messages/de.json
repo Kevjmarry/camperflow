@@ -4639,6 +4639,14 @@
         "name": "Frühere Zeit angeboten",
         "description": "An dich, wenn jemand für deinen Auftrag eine frühere Zeit anbietet: annehmen oder aussteigen."
       },
+      "job_replaced": {
+        "name": "Platz bei einem Auftrag verloren",
+        "description": "An dich, wenn eine frühere Zeit deinen Platz bei einem Auftrag einnimmt oder deine Antwortfrist auf eine frühere Zeit abgelaufen ist."
+      },
+      "job_back": {
+        "name": "Wieder beim Auftrag",
+        "description": "An dich, wenn die Person mit der früheren Zeit absagt und du deinen Platz beim Auftrag zurückbekommst."
+      },
       "job_unclaimed": {
         "name": "Auftrag noch ohne jemanden",
         "description": "24 Stunden vor der nächsten Übergabe, wenn noch niemand die Reinigung übernommen hat."
@@ -4840,6 +4848,14 @@
     "jobTimeBeaten": {
       "title": "Frühere Zeit angeboten",
       "body": "{guest} kann {vehicle} früher machen. Neue Zeit annehmen oder aussteigen."
+    },
+    "jobReplaced": {
+      "title": "Du bist nicht mehr bei diesem Auftrag",
+      "body": "{vehicle}: Eine frühere Zeit hat deinen Platz eingenommen. Weitere Aufträge sind unter Meine Aufträge offen."
+    },
+    "jobBack": {
+      "title": "Du bist wieder beim Auftrag",
+      "body": "{vehicle}: Die frühere Zeit wurde abgesagt, der Auftrag gehört wieder dir. Prüf die Zeit unter Meine Aufträge."
     },
     "jobUnclaimed": {
       "title": "Noch niemand für diese Reinigung",

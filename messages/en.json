@@ -4639,6 +4639,14 @@
         "name": "Earlier time offered",
         "description": "To you, when someone offers an earlier time for a job you claimed: accept it or drop out."
       },
+      "job_replaced": {
+        "name": "You lost the place on a job",
+        "description": "To you, when an earlier time takes your place on a job, or your reply to an earlier time ran out."
+      },
+      "job_back": {
+        "name": "Back on a job",
+        "description": "To you, when the person with the earlier time drops out and your place on the job comes back."
+      },
       "job_unclaimed": {
         "name": "Job still unclaimed",
         "description": "24 hours before the next handover, when nobody has claimed the cleaning yet."
@@ -4840,6 +4848,14 @@
     "jobTimeBeaten": {
       "title": "Earlier time offered",
       "body": "{guest} can do {vehicle} earlier. Accept the new time or drop out."
+    },
+    "jobReplaced": {
+      "title": "You're off this job",
+      "body": "{vehicle}: an earlier time took your place. Other jobs are open on My jobs."
+    },
+    "jobBack": {
+      "title": "You're back on the job",
+      "body": "{vehicle}: the earlier time was dropped, so the job is yours again. Check the time on My jobs."
     },
     "jobUnclaimed": {
       "title": "Nobody on this cleaning yet",

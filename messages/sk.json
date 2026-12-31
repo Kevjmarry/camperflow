@@ -4639,6 +4639,14 @@
         "name": "Ponúknutý skorší čas",
         "description": "Vám, keď niekto ponúkne skorší čas pre vašu úlohu: prijmite ho alebo odstúpte."
       },
+      "job_replaced": {
+        "name": "Prišli ste o miesto na úlohe",
+        "description": "Vám, keď vaše miesto na úlohe zaberie skorší čas alebo vypršal čas na odpoveď na skorší čas."
+      },
+      "job_back": {
+        "name": "Opäť na úlohe",
+        "description": "Vám, keď človek so skorším časom odstúpi a vaše miesto na úlohe sa vráti."
+      },
       "job_unclaimed": {
         "name": "Úloha stále bez nikoho",
         "description": "24 hodín pred ďalším odovzdaním, ak upratovanie ešte nikto neprevzal."
@@ -4840,6 +4848,14 @@
     "jobTimeBeaten": {
       "title": "Ponúknutý skorší čas",
       "body": "{guest} môže {vehicle} urobiť skôr. Prijmite nový čas alebo odstúpte."
+    },
+    "jobReplaced": {
+      "title": "Už nie ste na tejto úlohe",
+      "body": "{vehicle}: vaše miesto zabral skorší čas. Ďalšie úlohy sú otvorené v Moje úlohy."
+    },
+    "jobBack": {
+      "title": "Ste späť na úlohe",
+      "body": "{vehicle}: skorší čas bol zrušený, úloha je opäť vaša. Skontrolujte čas v Moje úlohy."
     },
     "jobUnclaimed": {
       "title": "Na upratovaní zatiaľ nikto",
