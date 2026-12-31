@@ -1613,7 +1613,10 @@
       "groupSites": "Abholung & Rückgabe",
       "groupMoney": "Geld",
       "groupGuest": "Vom Gast",
-      "stickyBackToTop": "Zurück zum Anfang der Buchung"
+      "stickyBackToTop": "Zurück zum Anfang der Buchung",
+      "call": "Anrufen",
+      "moreActions": "Mehr",
+      "cancelBooking": "Buchung stornieren"
     }
   },
   "staffTeamMember": {
@@ -4422,7 +4425,19 @@
       "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
     },
     "actionsTitle": "Diese Anfrage annehmen oder ablehnen",
-    "settingsTitle": "Anfrage-Einstellungen"
+    "settingsTitle": "Anfrage-Einstellungen",
+    "summaryTravellers": "{adults, plural, one {# Erwachsener} other {# Erwachsene}}{children, plural, =0 {} one { + # Kind} other { + # Kinder}}",
+    "checks": {
+      "free": "Fahrzeug ist frei",
+      "taken": "Fahrzeug ist an diesen Tagen belegt (Buchung {number})",
+      "minStayOk": "Mindestaufenthalt erfüllt",
+      "minStayFail": "Kürzer als der Mindestaufenthalt ({count, plural, one {# Nacht} other {# Nächte}})"
+    },
+    "approve": "Bestätigen",
+    "approvePrice": "Bestätigen · {price}",
+    "change": "Preis oder Notiz ändern",
+    "declineLink": "Ablehnen",
+    "message": "Nachricht"
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -5811,7 +5826,20 @@
     "save": "Speichern",
     "saved": "Gespeichert",
     "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
-    "managersOnly": "Nur Manager können das ändern."
+    "managersOnly": "Nur Manager können das ändern.",
+    "whatsappGreeting": "Hallo {name}, zu Ihrer Meldung zur Buchung {number}:",
+    "call": "Anrufen",
+    "replyOptional": "Antwort an den Gast (optional, er sieht sie)",
+    "markHandled": "Als erledigt markieren",
+    "markFound": "Gefunden",
+    "markNotFound": "Nicht gefunden",
+    "saveReply": "Antwort speichern",
+    "addIssue": "Zu Fahrzeugmängeln hinzufügen",
+    "issueOnList": "In der Mängelliste des Fahrzeugs",
+    "issueNoVan": "Diese Buchung hat noch kein Fahrzeug.",
+    "issueAdded": "Zu den Fahrzeugmängeln hinzugefügt.",
+    "issueFailed": "Der Mangel konnte nicht hinzugefügt werden. Bitte erneut versuchen.",
+    "issueSource": "Aus einer Gastmeldung (Buchung {number})."
   },
   "selfReturnSettings": {
     "label": "Rückgabe außerhalb der Öffnungszeiten anbieten",
@@ -6543,11 +6571,16 @@
       "sentAuto": "Automatisch gesendet",
       "sentByYou": "Von Ihnen gesendet",
       "goesAuto": "Geht automatisch",
-      "together": "(eine E-Mail zusammen mit {list})"
+      "together": "(eine E-Mail zusammen mit {list})",
+      "fold": "E-Mails: {count, plural, =0 {noch keine gesendet} one {# gesendet} other {# gesendet}}"
     },
     "plannedDeposit": "Kaution: CamperFlow sendet die Aufforderung am Morgen des {date} automatisch in einer eigenen E-Mail an den Gast, fällig am {due}.",
     "plannedDepositIfPaid": "Sie wartet, bis die erste Zahlung bezahlt ist, und geht dann am nächsten Morgen raus.",
-    "plannedDepositManual": "Kaution (fällig am {due}): bei Ihrer Firma nicht automatisch. Senden Sie die Aufforderung selbst, wenn es so weit ist."
+    "plannedDepositManual": "Kaution (fällig am {due}): bei Ihrer Firma nicht automatisch. Senden Sie die Aufforderung selbst, wenn es so weit ist.",
+    "more": "Mehr",
+    "refundDeposit": "Kaution zurückzahlen",
+    "confirmRefund": "Rückzahlung bestätigen",
+    "voucherLeft": "Restguthaben auf dem Gutschein: {amount}"
   },
   "paymentSettings": {
     "title": "Gastzahlungen",
@@ -7519,8 +7552,8 @@
       },
       "booking": {
         "actions": {
-          "tip": "Die Hauptaufgaben dieser Buchung: Checklisten, Vertrag, mit dem Gast teilen, bearbeiten.",
-          "more": "Jede Schaltfläche springt zu ihrem Teil der Seite."
+          "tip": "Der eine nächste Schritt für diese Buchung, daneben WhatsApp und Anrufen.",
+          "more": "Alles andere (Checklisten, Vertrag, Gast-Link, Downloads, Löschen) finden Sie unter Mehr."
         },
         "checklists": {
           "tip": "Checklisten für Übergabe und Rückgabe, am Handy oder Tablet beim Fahrzeug.",
@@ -8561,6 +8594,16 @@
       "name": "Rückgabe",
       "done": "Das Fahrzeug ist zurück.",
       "todo": "Noch nicht zurück."
+    },
+    "nextAction": {
+      "approve": "Buchung bestätigen",
+      "request": "Zahlungsaufforderung senden",
+      "received": "Zahlung als erhalten markieren",
+      "handover": "Übergabe starten",
+      "continueHandover": "Übergabe fortsetzen",
+      "contract": "Vertrag unterschreiben",
+      "return": "Rückgabe starten",
+      "continueReturn": "Rückgabe fortsetzen"
     }
   },
   "support": {

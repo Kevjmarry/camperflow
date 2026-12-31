@@ -1613,7 +1613,10 @@
       "groupSites": "Odbiór i zwrot",
       "groupMoney": "Pieniądze",
       "groupGuest": "Od gościa",
-      "stickyBackToTop": "Wróć na początek rezerwacji"
+      "stickyBackToTop": "Wróć na początek rezerwacji",
+      "call": "Zadzwoń",
+      "moreActions": "Więcej",
+      "cancelBooking": "Anuluj rezerwację"
     }
   },
   "staffTeamMember": {
@@ -4422,7 +4425,19 @@
       "saveFailed": "Nie udało się zapisać. Spróbuj ponownie."
     },
     "actionsTitle": "Przyjmij lub odrzuć tę prośbę",
-    "settingsTitle": "Ustawienia zapytań"
+    "settingsTitle": "Ustawienia zapytań",
+    "summaryTravellers": "{adults, plural, one {# dorosły} few {# dorosłych} other {# dorosłych}}{children, plural, =0 {} one { + # dziecko} few { + # dzieci} other { + # dzieci}}",
+    "checks": {
+      "free": "Pojazd jest wolny",
+      "taken": "Pojazd jest zajęty w tych dniach (rezerwacja {number})",
+      "minStayOk": "Spełnia minimalny pobyt",
+      "minStayFail": "Krócej niż minimalny pobyt ({count, plural, one {# noc} few {# noce} other {# nocy}})"
+    },
+    "approve": "Zatwierdź",
+    "approvePrice": "Zatwierdź · {price}",
+    "change": "Zmień cenę lub notatkę",
+    "declineLink": "Odrzuć",
+    "message": "Napisz"
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -5811,7 +5826,20 @@
     "save": "Zapisz",
     "saved": "Zapisano",
     "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
-    "managersOnly": "Tylko menedżerowie mogą to zmienić."
+    "managersOnly": "Tylko menedżerowie mogą to zmienić.",
+    "whatsappGreeting": "Dzień dobry {name}, w sprawie zgłoszenia do rezerwacji {number}:",
+    "call": "Zadzwoń",
+    "replyOptional": "Odpowiedź dla gościa (opcjonalnie, gość ją zobaczy)",
+    "markHandled": "Oznacz jako załatwione",
+    "markFound": "Znaleziono",
+    "markNotFound": "Nie znaleziono",
+    "saveReply": "Zapisz odpowiedź",
+    "addIssue": "Dodaj do usterek pojazdu",
+    "issueOnList": "Na liście usterek pojazdu",
+    "issueNoVan": "Ta rezerwacja nie ma jeszcze pojazdu.",
+    "issueAdded": "Dodano do usterek pojazdu.",
+    "issueFailed": "Nie udało się dodać usterki. Spróbuj ponownie.",
+    "issueSource": "Ze zgłoszenia gościa (rezerwacja {number})."
   },
   "selfReturnSettings": {
     "label": "Oferuj zwrot poza godzinami otwarcia",
@@ -6543,11 +6571,16 @@
       "sentAuto": "Wysłano automatycznie",
       "sentByYou": "Wysłane przez Ciebie",
       "goesAuto": "Pójdzie automatycznie",
-      "together": "(jeden e-mail razem z {list})"
+      "together": "(jeden e-mail razem z {list})",
+      "fold": "E-maile: {count, plural, =0 {jeszcze żaden} one {# wysłany} few {# wysłane} other {# wysłanych}}"
     },
     "plannedDeposit": "Prośba o kaucję: CamperFlow wyśle ją gościowi automatycznie rano {date} w osobnym e-mailu, z terminem {due}.",
     "plannedDepositIfPaid": "Czeka, aż pierwsza płatność zostanie opłacona, i wychodzi następnego ranka.",
-    "plannedDepositManual": "Prośba o kaucję (termin {due}): w Twojej firmie nie jest automatyczna. Wyślij ją sam/a, gdy przyjdzie czas."
+    "plannedDepositManual": "Prośba o kaucję (termin {due}): w Twojej firmie nie jest automatyczna. Wyślij ją sam/a, gdy przyjdzie czas.",
+    "more": "Więcej",
+    "refundDeposit": "Zwróć kaucję",
+    "confirmRefund": "Potwierdź zwrot",
+    "voucherLeft": "Pozostało na bonie: {amount}"
   },
   "paymentSettings": {
     "title": "Płatności gości",
@@ -7519,8 +7552,8 @@
       },
       "booking": {
         "actions": {
-          "tip": "Główne zadania rezerwacji: listy kontrolne, umowa, udostępnienie gościowi, edycja.",
-          "more": "Każdy przycisk przenosi do swojej części strony."
+          "tip": "Jedyny następny krok dla tej rezerwacji, obok WhatsApp i Zadzwoń.",
+          "more": "Wszystko inne (checklisty, umowa, link dla gościa, pobieranie, usuwanie) jest pod Więcej."
         },
         "checklists": {
           "tip": "Listy kontrolne wydania i zwrotu, na telefonie lub tablecie przy kamperze.",
@@ -8561,6 +8594,16 @@
       "name": "Zwrot",
       "done": "Pojazd wrócił.",
       "todo": "Jeszcze nie zwrócony."
+    },
+    "nextAction": {
+      "approve": "Zatwierdź rezerwację",
+      "request": "Wyślij prośbę o płatność",
+      "received": "Oznacz płatność jako otrzymaną",
+      "handover": "Rozpocznij wydanie",
+      "continueHandover": "Kontynuuj wydanie",
+      "contract": "Podpisz umowę",
+      "return": "Rozpocznij zwrot",
+      "continueReturn": "Kontynuuj zwrot"
     }
   },
   "support": {

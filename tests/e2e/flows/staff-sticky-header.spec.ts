@@ -97,7 +97,7 @@ test('computer only: hovering a booking list row or a button changes its colour'
 
   // A button: the secondary buttons on the booking page.
   await openBooking(page);
-  const btn = page.getByTestId('booking-action-checklists');
+  const btn = page.getByTestId('booking-actions-more'); // Usability PR 4: a secondary button on the top row
   await page.mouse.move(0, 0);
   const btnBefore = await btn.evaluate(colours);
   await btn.hover();

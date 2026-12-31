@@ -1613,7 +1613,10 @@
       "groupSites": "Pickup & return",
       "groupMoney": "Money",
       "groupGuest": "From the guest",
-      "stickyBackToTop": "Back to top of booking"
+      "stickyBackToTop": "Back to top of booking",
+      "call": "Call",
+      "moreActions": "More",
+      "cancelBooking": "Cancel booking"
     }
   },
   "staffTeamMember": {
@@ -4422,7 +4425,19 @@
       "saveFailed": "Could not save. Try again."
     },
     "actionsTitle": "Accept or decline this request",
-    "settingsTitle": "Request settings"
+    "settingsTitle": "Request settings",
+    "summaryTravellers": "{adults, plural, one {# adult} other {# adults}}{children, plural, =0 {} one { + # child} other { + # children}}",
+    "checks": {
+      "free": "Van is free",
+      "taken": "Van is taken on these dates (booking {number})",
+      "minStayOk": "Within min stay",
+      "minStayFail": "Shorter than the minimum stay ({count, plural, one {# night} other {# nights}})"
+    },
+    "approve": "Approve",
+    "approvePrice": "Approve · {price}",
+    "change": "Change price or note",
+    "declineLink": "Decline",
+    "message": "Message"
   },
   "staffNotifications": {
     "back": "Back",
@@ -5811,7 +5826,20 @@
     "save": "Save",
     "saved": "Saved",
     "saveFailed": "Couldn't save. Please try again.",
-    "managersOnly": "Only managers can change this."
+    "managersOnly": "Only managers can change this.",
+    "whatsappGreeting": "Hi {name}, about your report for booking {number}:",
+    "call": "Call",
+    "replyOptional": "Reply to the guest (optional, they see it)",
+    "markHandled": "Mark handled",
+    "markFound": "Found",
+    "markNotFound": "Not found",
+    "saveReply": "Save reply",
+    "addIssue": "Add to van issues",
+    "issueOnList": "On the van's issue list",
+    "issueNoVan": "This booking has no van yet.",
+    "issueAdded": "Added to the van's issues.",
+    "issueFailed": "Couldn't add the issue. Please try again.",
+    "issueSource": "From a guest report (booking {number})."
   },
   "selfReturnSettings": {
     "label": "Offer out-of-hours return",
@@ -6543,11 +6571,16 @@
       "sentAuto": "Sent automatically",
       "sentByYou": "Sent by you",
       "goesAuto": "Goes automatically",
-      "together": "(one e-mail together with {list})"
+      "together": "(one e-mail together with {list})",
+      "fold": "E-mails: {count, plural, =0 {none sent yet} one {# sent} other {# sent}}"
     },
     "plannedDeposit": "Deposit request: CamperFlow e-mails it to the guest automatically on the morning of {date}, on its own e-mail, due {due}.",
     "plannedDepositIfPaid": "It waits until the first payment is paid, then goes the next morning.",
-    "plannedDepositManual": "Deposit request (due {due}): not automatic for your company. Send it yourself when it's time."
+    "plannedDepositManual": "Deposit request (due {due}): not automatic for your company. Send it yourself when it's time.",
+    "more": "More",
+    "refundDeposit": "Refund deposit",
+    "confirmRefund": "Confirm refund",
+    "voucherLeft": "Left on this voucher: {amount}"
   },
   "paymentSettings": {
     "title": "Guest payments",
@@ -7519,8 +7552,8 @@
       },
       "booking": {
         "actions": {
-          "tip": "The main jobs for this booking: checklists, contract, share with the guest, edit.",
-          "more": "Each button jumps to its part of the page."
+          "tip": "The one next thing to do for this booking, with WhatsApp and Call beside it.",
+          "more": "Everything else (checklists, contract, guest link, downloads, delete) is under More."
         },
         "checklists": {
           "tip": "Handover and return checklists, done on a phone or tablet at the van.",
@@ -8561,6 +8594,16 @@
       "name": "Return",
       "done": "The van is back.",
       "todo": "Not returned yet."
+    },
+    "nextAction": {
+      "approve": "Approve booking",
+      "request": "Send payment request",
+      "received": "Mark payment received",
+      "handover": "Start handover",
+      "continueHandover": "Continue handover",
+      "contract": "Sign the contract",
+      "return": "Start return",
+      "continueReturn": "Continue return"
     }
   },
   "support": {

@@ -213,7 +213,7 @@ test.describe('with the demo company', () => {
     await expect(box).toBeVisible({ timeout: 30_000 });
     await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {}); // km terms loaded
     const row = box.locator(`[data-testid="payment-row"][data-kind="deposit"]`);
-    await row.getByTestId('payment-refund-due').click();
+    // Usability PR 4: the deposit refund is one step.
     await row.getByTestId('payment-refunded').click({ timeout: 20_000 });
     const expected = Math.round((1000 - Number(k.over_cost)) * 100) / 100;
     await expect(box.getByTestId('payment-amount')).toHaveValue(String(expected), { timeout: 15_000 });

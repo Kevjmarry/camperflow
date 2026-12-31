@@ -160,10 +160,12 @@ test('a blocked client\'s request can only be declined; a friends & family reque
   await expect(card).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId(`request-blocked-${blockedReq}`)).toBeVisible();
   await expect(card.getByTestId('confirm-request')).toBeDisabled();
+  await card.getByTestId('request-decline-open').click(); // Usability PR 4: Decline opens its reason first
   await expect(card.getByTestId('decline-request')).toBeEnabled();
 
   const famCard = page.getByTestId(`request-card-${familyReq}`);
   await expect(page.getByTestId(`request-family-${familyReq}`)).toBeVisible();
+  await famCard.getByTestId('request-change').click(); // Usability PR 4: the price opens under "Change"
   await expect(famCard.getByTestId('confirm-price')).toHaveValue('0');
   await expect(famCard.getByTestId('confirm-deposit')).not.toBeChecked(); // the manager chooses; off by default
   await expect(card.getByTestId('confirm-deposit')).toHaveCount(0);

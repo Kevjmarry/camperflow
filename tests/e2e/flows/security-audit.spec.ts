@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID, ALPINE_DEMO_ID, ALPINE_B_DEMO_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { openBookingActions } from '../fixtures/booking-page';
 
 // Security audit 2026-12-06 (migration 135 + app guards):
 // - checklist evidence can't be listed without a login; public photo links still work
@@ -146,6 +147,7 @@ test('a template with a completed checklist cannot be deleted, and neither can i
 
   // Booking: the Delete button explains why it can't delete, and the booking stays.
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
+  await openBookingActions(page); // Usability PR 4: Delete is at the bottom of the More menu
   const del = page.getByTestId('booking-delete');
   await expect(del).toBeVisible({ timeout: 60_000 });
   await del.click();

@@ -1,6 +1,7 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { openPaymentEmails, openPaymentMore } from '../fixtures/booking-page';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 // Guest payments: every button and link added in #144, pressed on each screen (booking page,
@@ -121,19 +122,24 @@ test('booking page: every payments button works and matches the other buttons', 
   await first.getByRole('button', { name: 'Close' }).click();
   await expect(box.getByTestId('payment-amount')).toHaveCount(0);
 
-  // Edit form: due date field too; closes without saving.
+  // Edit form: due date field too; closes without saving. Usability PR 4: under the row's More.
+  await openPaymentMore(first);
   await first.getByTestId('payment-edit').click();
   await expect(box.getByTestId('payment-due')).toBeVisible();
   await fitsWidth(page, first.locator('label, button'));
   await first.getByRole('button', { name: 'Close' }).click();
 
   // Reminder: the button answers (the test booking has no guest e-mail, so nothing is delivered).
+  await openPaymentMore(first);
   await first.getByTestId('payment-remind').click();
   await page.getByTestId('confirm-ok').click(); // Kevin 2026-12-28: every guest e-mail is confirmed first
   await expect(box.getByTestId('payments-msg')).toHaveText('Reminder sent.', { timeout: 15_000 });
   // Kevin 2026-12-28: each request says what went to the guest; 'Cancel request' is 'Withdraw request'.
+  // Usability PR 4: the e-mail list folds to one line.
+  await openPaymentEmails(first);
   await expect(first.getByTestId('payment-sent')).toBeVisible();
   await expect(first.getByTestId('payment-sent')).toContainText(/e-mailed/i);
+  await openPaymentMore(first);
   await expect(first.getByTestId('payment-cancel')).toHaveText('Withdraw request');
 
   // Balance on demand appears once a first request exists.
@@ -144,7 +150,7 @@ test('booking page: every payments button works and matches the other buttons', 
   const ref = page.getByTestId('agreed-price-save');
   await expect(ref).toBeVisible();
   // The e-mail 'View' / 'Preview' links are text links (inherit the line's size), not buttons.
-  await sameButtonLook(box.locator('button:not([data-testid^="payment-email-view-"])'), ref);
+  await sameButtonLook(box.locator('button:not([data-testid^="payment-email-view-"]):not([data-testid="payment-emails-toggle"])'), ref);
   await shot(page, box, 'booking payments');
 });
 
@@ -155,7 +161,9 @@ test('booking page: payment e-mails explained, automatic balance date shown, e-m
   const box = page.getByTestId('booking-payments');
   const first = box.locator('[data-testid="payment-row"][data-kind="first"]');
   await expect(first).toHaveAttribute('data-status', 'requested', { timeout: 30_000 });
-  // The test booking has no e-mail address (yet).
+  // The test booking has no e-mail address (yet). Usability PR 4: the e-mail lists fold; open them.
+  await openPaymentEmails(first);
+  await openPaymentEmails(box.locator('[data-testid="payment-row"][data-kind="custom"]'));
   await expect(first.getByTestId('payment-sent')).toContainText('the booking has no e-mail address');
   await expect(first.getByTestId('payment-email-reminder')).toContainText('CamperFlow never sends reminders by itself');
   // Each e-mail says whether CamperFlow sends it by itself or you do.
@@ -193,6 +201,7 @@ test('booking page: payment e-mails explained, automatic balance date shown, e-m
   }
   await page.reload();
   await expect(first).toHaveAttribute('data-status', 'requested', { timeout: 30_000 });
+  await openPaymentEmails(first);
 
   // Each e-mail line has its own link: the request, then the reminder; nothing is sent.
   await expect(first.getByTestId('payment-emails')).toContainText('E-mails to the guest');
@@ -229,6 +238,7 @@ test('booking page: tax invoice explains itself, and e-mailing the uploaded PDF 
   await box.getByTestId('payment-save').click();
   await expect(cash).toHaveAttribute('data-status', 'paid', { timeout: 20_000 });
   // The payment confirmation e-mail went automatically when it was marked received.
+  await openPaymentEmails(cash);
   const thanks = cash.getByTestId('payment-email-received');
   await expect(thanks).toHaveAttribute('data-state', 'auto');
   await expect(thanks.getByTestId('email-kind')).toHaveText('Sent automatically');

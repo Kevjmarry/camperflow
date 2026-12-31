@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { openPaymentMore } from '../fixtures/booking-page';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 import { nextPayments, termsFrom } from '../../../lib/payments/terms';
 import { voucherState } from '../../../lib/vouchers/state';
@@ -191,6 +192,7 @@ test('a voucher is used on a booking, cannot be overdrawn, and can be released',
   // Release on the booking: the money is back on the voucher.
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
   const box2 = page.getByTestId('booking-payments');
+  await openPaymentMore(box2.locator('[data-testid="payment-row"][data-kind="voucher"]')); // Usability PR 4: under the row's More
   await box2.locator('[data-testid="payment-row"][data-kind="voucher"]').getByTestId('payment-voucher-release').click();
   await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(box2.locator('[data-testid="payment-row"][data-kind="voucher"]')).toHaveCount(0, { timeout: 20_000 });

@@ -1613,7 +1613,10 @@
       "groupSites": "Převzetí a vrácení",
       "groupMoney": "Peníze",
       "groupGuest": "Od hosta",
-      "stickyBackToTop": "Zpět na začátek rezervace"
+      "stickyBackToTop": "Zpět na začátek rezervace",
+      "call": "Zavolat",
+      "moreActions": "Více",
+      "cancelBooking": "Zrušit rezervaci"
     }
   },
   "staffTeamMember": {
@@ -4422,7 +4425,19 @@
       "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
     },
     "actionsTitle": "Přijmout nebo zamítnout tuto žádost",
-    "settingsTitle": "Nastavení poptávek"
+    "settingsTitle": "Nastavení poptávek",
+    "summaryTravellers": "{adults, plural, one {# dospělý} few {# dospělí} other {# dospělých}}{children, plural, =0 {} one { + # dítě} few { + # děti} other { + # dětí}}",
+    "checks": {
+      "free": "Vozidlo je volné",
+      "taken": "Vozidlo je v těchto dnech obsazené (rezervace {number})",
+      "minStayOk": "Splňuje minimální pobyt",
+      "minStayFail": "Kratší než minimální pobyt ({count, plural, one {# noc} few {# noci} other {# nocí}})"
+    },
+    "approve": "Schválit",
+    "approvePrice": "Schválit · {price}",
+    "change": "Změnit cenu nebo poznámku",
+    "declineLink": "Odmítnout",
+    "message": "Napsat"
   },
   "staffNotifications": {
     "back": "Zpět",
@@ -5811,7 +5826,20 @@
     "save": "Uložit",
     "saved": "Uloženo",
     "saveFailed": "Nepodařilo se uložit. Zkuste znovu.",
-    "managersOnly": "Toto mohou měnit pouze manažeři."
+    "managersOnly": "Toto mohou měnit pouze manažeři.",
+    "whatsappGreeting": "Dobrý den {name}, k vašemu hlášení k rezervaci {number}:",
+    "call": "Zavolat",
+    "replyOptional": "Odpověď hostovi (nepovinné, uvidí ji)",
+    "markHandled": "Označit jako vyřízené",
+    "markFound": "Nalezeno",
+    "markNotFound": "Nenalezeno",
+    "saveReply": "Uložit odpověď",
+    "addIssue": "Přidat k problémům vozidla",
+    "issueOnList": "V seznamu problémů vozidla",
+    "issueNoVan": "Tato rezervace ještě nemá vozidlo.",
+    "issueAdded": "Přidáno k problémům vozidla.",
+    "issueFailed": "Problém se nepodařilo přidat. Zkuste to znovu.",
+    "issueSource": "Z hlášení hosta (rezervace {number})."
   },
   "selfReturnSettings": {
     "label": "Nabídnout vrácení mimo otevírací dobu",
@@ -6543,11 +6571,16 @@
       "sentAuto": "Posláno automaticky",
       "sentByYou": "Poslali jste vy",
       "goesAuto": "Půjde automaticky",
-      "together": "(jeden e-mail spolu s {list})"
+      "together": "(jeden e-mail spolu s {list})",
+      "fold": "E-maily: {count, plural, =0 {zatím žádný} one {# odeslaný} few {# odeslané} other {# odeslaných}}"
     },
     "plannedDeposit": "Žádost o kauci: CamperFlow ji pošle hostovi automaticky ráno {date} v samostatném e-mailu, splatná {due}.",
     "plannedDepositIfPaid": "Počká, až bude zaplacena první platba, a pak odejde další ráno.",
-    "plannedDepositManual": "Žádost o kauci (splatná {due}): ve vaší firmě není automatická. Až přijde čas, pošlete ji sami."
+    "plannedDepositManual": "Žádost o kauci (splatná {due}): ve vaší firmě není automatická. Až přijde čas, pošlete ji sami.",
+    "more": "Více",
+    "refundDeposit": "Vrátit kauci",
+    "confirmRefund": "Potvrdit vrácení",
+    "voucherLeft": "Zůstatek na poukazu: {amount}"
   },
   "paymentSettings": {
     "title": "Platby hostů",
@@ -7519,8 +7552,8 @@
       },
       "booking": {
         "actions": {
-          "tip": "Hlavní úkoly rezervace: kontroly, smlouva, sdílení s hostem, úprava.",
-          "more": "Každé tlačítko skočí na svou část stránky."
+          "tip": "Jediný další krok pro tuto rezervaci, vedle něj WhatsApp a Zavolat.",
+          "more": "Vše ostatní (checklisty, smlouva, odkaz pro hosta, stažení, smazání) je pod Více."
         },
         "checklists": {
           "tip": "Kontroly při předání a vrácení, na telefonu nebo tabletu u auta.",
@@ -8561,6 +8594,16 @@
       "name": "Vrácení",
       "done": "Vozidlo je zpět.",
       "todo": "Zatím nevráceno."
+    },
+    "nextAction": {
+      "approve": "Schválit rezervaci",
+      "request": "Poslat výzvu k platbě",
+      "received": "Označit platbu jako přijatou",
+      "handover": "Zahájit předání",
+      "continueHandover": "Pokračovat v předání",
+      "contract": "Podepsat smlouvu",
+      "return": "Zahájit vrácení",
+      "continueReturn": "Pokračovat ve vrácení"
     }
   },
   "support": {

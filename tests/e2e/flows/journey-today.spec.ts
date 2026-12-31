@@ -228,6 +228,7 @@ test('5. Requests shows the personal link and its price; approving keeps that pr
   await expect(card).toBeVisible({ timeout: 60_000 });
   await expect(card.getByTestId('request-stay')).toContainText('per night (set on the link)');
   // The suggested price is the link's price (not blocked by the minimum, not the season price).
+  await card.getByTestId('request-change').click(); // Usability PR 4: the price opens under "Change"
   await expect(card.getByTestId('confirm-price')).toHaveValue(Number(req!.estimated_total).toFixed(2));
   await card.getByTestId('confirm-request').click();
   const dialog = page.getByRole('dialog');

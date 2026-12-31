@@ -56,7 +56,7 @@ test('staff refund part of the deposit; staff and guest see what was kept', asyn
   const box = page.getByTestId('booking-payments');
   await expect(box).toBeVisible({ timeout: 30_000 });
   const row = box.locator(`[data-testid="payment-row"][data-kind="deposit"]`);
-  await row.getByTestId('payment-refund-due').click();
+  // Usability PR 4: one step: "Refund deposit", the amount (all of it by default), one confirm.
   await row.getByTestId('payment-refunded').click({ timeout: 20_000 });
   await expect(box.getByTestId('payment-amount')).toHaveValue('1000');
   await expect(box.getByTestId('payment-method')).toHaveCount(0); // no method for a refund

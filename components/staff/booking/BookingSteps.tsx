@@ -18,7 +18,7 @@ type StepState = 'done' | 'todo' | 'skip'
 type Pay = { kind: string; status: string; paid_at: string | null; emailed_at: string | null; reminded_at: string | null; created_at: string }
 type Renter = Record<string, string | boolean | null>
 type Driver = { full_name: string; licence_number: string | null; licence_categories: string[] | null }
-type Checklist = { checklist_type: string; status: string }
+type Checklist = { id?: string; checklist_type: string; status: string }
 
 export interface BookingStepsProps {
   bookingId: string
@@ -35,6 +35,16 @@ export interface BookingStepsProps {
   onReady?: (ready: boolean) => void
   /** The stage the booking is in, once loaded: the page orders its sections by it (Kevin 2026-12-29). */
   onStage?: (stage: BookingStage) => void
+  /** Usability PR 4 (Kevin 2026-12-31): the one next thing to do, for the big button under the bar. */
+  onNext?: (next: NextStep | null) => void
+}
+
+/** The booking's one next step: a jump to a box on the page (target) or a link to a checklist (href). */
+export interface NextStep {
+  kind: 'approve' | 'request' | 'received' | 'handover' | 'contract' | 'return'
+  label: string
+  target?: string
+  href?: string
 }
 
 /** money: payments still to take · handover: contract, renter check and handover checklist · return: return and close-out. */
@@ -174,6 +184,37 @@ export default function BookingSteps(p: BookingStepsProps) {
   useEffect(() => { onReady?.(ready) }, [ready, onReady])
   const stage: BookingStage | null = !loaded ? null : (current === 'return' || current === null) ? 'return' : ready ? 'handover' : 'money'
   useEffect(() => { if (stage) onStage?.(stage) }, [stage, onStage])
+
+  // Usability PR 4: the step to do next as one big button. A started or waiting checklist opens
+  // straight away; without one the button jumps to the checklists box.
+  const checklistHref = (list: Checklist[]) => {
+    const c = list.find((x) => x.status !== 'completed' && x.id) ?? null
+    return c?.id ? `/${lang}/staff/checklists/${c.id}?from=booking` : undefined
+  }
+  const payNext = (rows: Pay[]): NextStep => rows.some((r) => r.status !== 'paid')
+    ? { kind: 'received', label: t('nextAction.received'), target: 'booking-payments' }
+    : { kind: 'request', label: t('nextAction.request'), target: 'booking-payments' }
+  const next: NextStep | null = !loaded || p.status === 'cancelled' || p.status === 'blocked' ? null
+    : current === 'confirmed' ? { kind: 'approve', label: t('nextAction.approve'), target: 'booking-edit' }
+      : current === 'first' ? payNext(pays.filter((r) => ['first', 'full', 'custom'].includes(r.kind)))
+        : current === 'balance' ? payNext(pays.filter((r) => r.kind === 'balance'))
+          : current === 'deposit' ? payNext(deposits)
+            : current === 'handover'
+              ? (!handoverDone
+                  ? { kind: 'handover', label: t(handoverStarted ? 'nextAction.continueHandover' : 'nextAction.handover'), href: checklistHref(handover), target: 'booking-checklists' }
+                  : { kind: 'contract', label: t('nextAction.contract'), target: 'booking-contract' })
+              : current === 'return'
+                ? (() => {
+                    const ret = p.checklists.filter((c) => c.checklist_type === 'return')
+                    const started = ret.some((c) => c.status === 'in_progress')
+                    return { kind: 'return', label: t(started ? 'nextAction.continueReturn' : 'nextAction.return'), href: checklistHref(ret), target: 'booking-checklists' } as NextStep
+                  })()
+                : null
+  const { onNext } = p
+  const nextKey = next ? `${next.kind}|${next.label}|${next.href ?? ''}|${next.target ?? ''}` : ''
+  useEffect(() => { onNext?.(next) },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- nextKey stands for next (a new object each render)
+    [nextKey, onNext])
 
   if (p.status === 'cancelled' || p.status === 'blocked') return null
   const shown = steps.find((s) => s.key === (picked ?? current)) ?? null
