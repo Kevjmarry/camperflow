@@ -131,6 +131,16 @@ export async function prepareReturnForCompletion(client: SupabaseClient, tb: Tes
     .eq('id', tb.bookingId)
     .eq('company_id', DEMO_COMPANY_ID);
   if (r3.error) throw new Error(`prep return extras: ${r3.error.message}`);
+
+  // A return follows the handover: the van is out. Since 238, finishing a return on a booking that
+  // never went on rent (and has no completed handover) is refused at the booking step.
+  const r4 = await client
+    .from('bookings')
+    .update({ status: 'on_rent' })
+    .eq('id', tb.bookingId)
+    .eq('company_id', DEMO_COMPANY_ID)
+    .in('status', ['confirmed', 'on_rent']);
+  if (r4.error) throw new Error(`prep return on_rent: ${r4.error.message}`);
 }
 
 /**

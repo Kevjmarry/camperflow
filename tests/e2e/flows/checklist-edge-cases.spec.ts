@@ -70,7 +70,10 @@ test('D2: Vehicle condition does not list a cancelled booking\'s checklist (a li
   await cancel(gone.bookingId);
   await page.goto(`/${LOCALE}/staff/checklists`);
   await expect(page.getByTestId('condition-summary')).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId(`condition-check-${live.handoverId}`)).toBeVisible({ timeout: 30_000 });
+  // A started checklist is listed under "To do now"; the per-van list below is folded when that has rows.
+  await expect(page.getByTestId(`condition-now-check-${live.handoverId}`)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId(`condition-now-check-${gone.handoverId}`)).toHaveCount(0);
+  await expect(page.getByTestId(`condition-check-${live.handoverId}`)).toHaveCount(1);
   await expect(page.getByTestId(`condition-check-${gone.handoverId}`)).toHaveCount(0);
 });
 

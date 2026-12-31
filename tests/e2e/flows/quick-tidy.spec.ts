@@ -147,6 +147,7 @@ test('phones: the More sheet lists daily pages first, then set-up pages under th
   expect(tops['more-link-notifications']!).toBeGreaterThan(ySetup);
   if (manager) {
     await expect(page.getByTestId('more-group-daily')).toBeVisible();
-    expect(tops['more-link-pricing']!).toBeGreaterThan(ySetup);
+    // Pricing is listed only where the company's plan shows it (Demo B's may not).
+    if (tops['more-link-pricing'] != null) expect(tops['more-link-pricing']).toBeGreaterThan(ySetup);
   }
 });
