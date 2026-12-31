@@ -1,15 +1,17 @@
 'use client';
 
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { noDepositNeeded } from '@/lib/checklists/freeStayDeposit';
 import type { ChecklistInstanceType } from './types';
 
 type ReturnBooleanField = 'return_keys_received' | 'return_documents_received' | 'return_contract_closed';
 
+// "Contract closed" is no longer a tick: finishing the return closes it (PR 3, 2026-12-31).
 const RETURN_FIELDS: { dbField: ReturnBooleanField; labelKey: string }[] = [
   { dbField: 'return_keys_received', labelKey: 'returnKeysReceived' },
   { dbField: 'return_documents_received', labelKey: 'returnDocumentsReceived' },
-  { dbField: 'return_contract_closed', labelKey: 'returnContractClosed' },
 ];
 
 const DEPOSIT_OPTIONS: { value: string; labelKey: string }[] = [
@@ -34,9 +36,11 @@ export default function ReturnOfficeSectionCard({
   highlight,
 }: ReturnOfficeSectionCardProps) {
   const t = useTranslations('checklistDetail');
+  const { locale } = useParams<{ locale: string }>();
 
   return (
-    <div style={{
+    <div id="cf-return-office" style={{
+      scrollMarginTop: '80px',
       padding: '16px',
       display: 'flex',
       flexDirection: 'column',
@@ -132,22 +136,26 @@ export default function ReturnOfficeSectionCard({
           </p>
         ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {/* Three plain choices (PR 3): Give back now / Office will send it / Keep (damage). */}
           {DEPOSIT_OPTIONS.map(({ value, labelKey }) => {
             const selected = localInstance.return_deposit_status === value;
             return (
               <button
                 key={value}
                 type="button"
+                data-testid={`return-deposit-${value}`}
+                aria-pressed={selected}
                 onClick={() => { if (!isChecklistLocked) onSetDepositStatus(value); }}
                 disabled={isChecklistLocked}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '10px',
+                  minHeight: '52px',
                   cursor: isChecklistLocked ? 'default' : 'pointer',
-                  border: selected ? '1px solid rgb(var(--brand))' : '1px solid rgb(var(--border))',
-                  borderRadius: '6px',
-                  padding: '12px',
+                  border: selected ? '2px solid rgb(var(--brand))' : '1px solid rgb(var(--border))',
+                  borderRadius: '8px',
+                  padding: '12px 14px',
                   opacity: isChecklistLocked ? 0.75 : 1,
                   background: 'none',
                   width: '100%',
@@ -179,6 +187,15 @@ export default function ReturnOfficeSectionCard({
               </button>
             );
           })}
+          {/* Keep (damage): the kept amount is entered on the booking's deposit payment (partial refund, 191). */}
+          {localInstance.return_deposit_status === 'held_damage' && localInstance.booking_id && (
+            <p data-testid="return-deposit-keep-note" style={{ margin: 0, fontSize: '13px', color: 'rgb(var(--text))' }}>
+              {t('returnDepositKeepNote')}{' '}
+              <Link href={`/${locale}/staff/bookings/${localInstance.booking_id}#booking-payments`} data-testid="return-deposit-keep-link" style={{ color: 'rgb(var(--brand))', fontWeight: 600 }}>
+                {t('returnDepositKeepLink')}
+              </Link>
+            </p>
+          )}
         </div>
         )}
       </div>

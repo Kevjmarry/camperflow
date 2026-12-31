@@ -960,6 +960,35 @@
           "invoice": "Steuerrechnung senden: {number}",
           "refund": "Kaution zurückzahlen: {number}"
         }
+      },
+      "today": {
+        "title": "Heute",
+        "empty": "Für heute nichts geplant.",
+        "startHandover": "Übergabe starten",
+        "continueHandover": "Übergabe fortsetzen",
+        "startReturn": "Rückgabe starten",
+        "startCleaning": "Reinigung starten",
+        "continueCleaning": "Reinigung fortsetzen",
+        "openReport": "Öffnen",
+        "overdue": "Überfällig seit {day}",
+        "backSince": "Zurück seit {day}",
+        "needsHelp": "Braucht Hilfe",
+        "kind": {
+          "handover": "Übergabe",
+          "return": "Rückgabe",
+          "clean": "Reinigung",
+          "report": "Gastmeldung"
+        },
+        "report": {
+          "problem": "Problem",
+          "self_return": "Selbst-Rückgabe",
+          "lost_item": "Verlorener Gegenstand"
+        },
+        "requests": "{count, plural, one {# neue Buchungsanfrage} other {# neue Buchungsanfragen}}",
+        "officeJobs": "{count, plural, one {# Büroaufgabe (Zahlungen, Verträge)} other {# Büroaufgaben (Zahlungen, Verträge)}}",
+        "tomorrow": "Morgen ({count})",
+        "onRent": "Unterwegs ({count})",
+        "calendar": "Kalender"
       }
     },
     "checklistsPage": {
@@ -1063,7 +1092,10 @@
         "latest": "Letzte Prüfung",
         "by": "von {name}",
         "history": "Verlauf ({n} frühere Buchungen)",
-        "historyHint": "Neueste zuerst. Vergleichen Sie Übergabe- und Rückgabefotos, um zu sehen, wann ein Schaden entstand und wer geprüft hat."
+        "historyHint": "Neueste zuerst. Vergleichen Sie Übergabe- und Rückgabefotos, um zu sehen, wann ein Schaden entstand und wer geprüft hat.",
+        "todoNow": "Jetzt zu tun",
+        "todoNowEmpty": "Gerade nichts fällig. Alle Fahrzeuge sind in Ordnung.",
+        "allVans": "Alle Fahrzeuge ({n}) ›"
       }
     },
     "bookings": {
@@ -1704,7 +1736,8 @@
       "preparing": "In Vorbereitung",
       "onRent": "Vermietet",
       "liveLabel": "Aktueller Fahrzeugstatus",
-      "outOfService": "Außer Betrieb"
+      "outOfService": "Außer Betrieb",
+      "needsCleaningStart": "Reinigung nötig · Starten"
     },
     "buttons": {
       "edit": "Bearbeiten",
@@ -2914,11 +2947,11 @@
     "returnDocumentsReceived": "Dokumente erhalten",
     "returnContractClosed": "Vertrag abgeschlossen",
     "returnDepositStatusTitle": "Kautionsstatus",
-    "returnDepositReturned": "An Kunden zurückgegeben",
-    "returnDepositPendingAdmin": "Ausstehende Rückgabe (Verwaltung)",
-    "returnDepositHeldDamage": "Einbehalten wegen Schaden",
+    "returnDepositReturned": "Jetzt zurückgeben",
+    "returnDepositPendingAdmin": "Büro überweist sie",
+    "returnDepositHeldDamage": "Einbehalten (Schaden)",
     "returnErrorAuditIncomplete": "Alle Rückgabe-Prüfpunkte müssen abgehakt sein, bevor die Rückgabe abgeschlossen werden kann.",
-    "returnErrorCloseIncomplete": "Alle Rückgabe-Abschlussbestätigungen (Schlüssel, Dokumente, Vertrag) müssen abgeschlossen sein.",
+    "returnErrorCloseIncomplete": "Bestätige, dass Schlüssel und Dokumente zurück sind, und wähle, was mit der Kaution passiert.",
     "returnErrorDepositRequired": "Der Kautionsstatus muss gesetzt werden, bevor die Rückgabe abgeschlossen werden kann.",
     "returnErrorExtrasIncomplete": "Alle übergebenen Extras müssen als zurückgegeben markiert werden, bevor die Rückgabe abgeschlossen werden kann.",
     "returnKmBelowHandover": "Rückgabe-Kilometer darf nicht unter dem Übergabe-Kilometerstand ({handoverKm} km) liegen.",
@@ -3018,7 +3051,19 @@
         "incomplete": "Markieren Sie jedes Ausrüstungsteil als OK, beschädigt oder fehlend."
       }
     },
-    "freeStayNoDeposit": "Keine Kaution: Sondervereinbarung (Freunde, Familie & Team)."
+    "freeStayNoDeposit": "Keine Kaution: Sondervereinbarung (Freunde, Familie & Team).",
+    "finishBarLeft": "Noch {count} offen",
+    "finishReturnButton": "Rückgabe abschließen",
+    "handoverMoreOptions": "Weitere Optionen",
+    "problemToggle": "Problem?",
+    "sectionDone": "{count} erledigt",
+    "autoTickContract": "Aus dem unterschriebenen Vertrag abgehakt",
+    "autoTickDeposit": "Aus den Zahlungen abgehakt",
+    "returnDepositKeepNote": "Den einbehaltenen Betrag bei der Kautionszahlung der Buchung eintragen.",
+    "returnDepositKeepLink": "Zahlungen öffnen",
+    "returnDoneTitle": "Rückgabe abgeschlossen",
+    "returnDoneNext": "Als Nächstes muss das Fahrzeug gereinigt werden.",
+    "returnDoneStartCleaning": "Reinigung starten"
   },
   "bookingsImport": {
     "backToBookings": "Zurück zu Buchungen",
@@ -7452,6 +7497,10 @@
         "arrange": {
           "tip": "Anordnen: Bringen Sie diese Felder in Ihre Reihenfolge oder blenden Sie welche aus.",
           "more": "Das ändert die Seite nur für Sie, in diesem Browser. Andere behalten ihre eigene Reihenfolge."
+        },
+        "today": {
+          "tip": "Heute: Übergaben, Rückgaben, Reinigung und Gastmeldungen nach Uhrzeit.",
+          "more": "Jede Zeile hat einen Knopf direkt zur Aufgabe. Neue Anfragen und Büroaufgaben stehen unter der Liste."
         }
       },
       "bookings": {

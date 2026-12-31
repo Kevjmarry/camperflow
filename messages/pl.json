@@ -960,6 +960,35 @@
           "invoice": "Faktura do wysłania: {number}",
           "refund": "Kaucja do zwrotu: {number}"
         }
+      },
+      "today": {
+        "title": "Dziś",
+        "empty": "Na dziś nic nie zaplanowano.",
+        "startHandover": "Rozpocznij wydanie",
+        "continueHandover": "Kontynuuj wydanie",
+        "startReturn": "Rozpocznij zwrot",
+        "startCleaning": "Rozpocznij sprzątanie",
+        "continueCleaning": "Kontynuuj sprzątanie",
+        "openReport": "Otwórz",
+        "overdue": "Spóźnienie od {day}",
+        "backSince": "Zwrócony {day}",
+        "needsHelp": "Potrzebuje pomocy",
+        "kind": {
+          "handover": "Wydanie",
+          "return": "Zwrot",
+          "clean": "Sprzątanie",
+          "report": "Wiadomość od gościa"
+        },
+        "report": {
+          "problem": "Problem",
+          "self_return": "Samodzielny zwrot",
+          "lost_item": "Zgubiona rzecz"
+        },
+        "requests": "{count, plural, one {# nowe zapytanie} few {# nowe zapytania} other {# nowych zapytań}}",
+        "officeJobs": "{count, plural, one {# zadanie biurowe (płatności, umowy)} few {# zadania biurowe (płatności, umowy)} other {# zadań biurowych (płatności, umowy)}}",
+        "tomorrow": "Jutro ({count})",
+        "onRent": "W trasie ({count})",
+        "calendar": "Kalendarz"
       }
     },
     "checklistsPage": {
@@ -1063,7 +1092,10 @@
         "latest": "Ostatnia kontrola",
         "by": "wykonał(a) {name}",
         "history": "Historia ({n} wcześniejszych rezerwacji)",
-        "historyHint": "Najnowsze na górze. Porównaj zdjęcia z wydania i zwrotu, aby sprawdzić, kiedy powstała szkoda i kto kontrolował."
+        "historyHint": "Najnowsze na górze. Porównaj zdjęcia z wydania i zwrotu, aby sprawdzić, kiedy powstała szkoda i kto kontrolował.",
+        "todoNow": "Do zrobienia teraz",
+        "todoNowEmpty": "Nic na teraz. Wszystkie pojazdy są w porządku.",
+        "allVans": "Wszystkie pojazdy ({n}) ›"
       }
     },
     "bookings": {
@@ -1704,7 +1736,8 @@
       "preparing": "W przygotowaniu",
       "onRent": "W wynajmie",
       "liveLabel": "Aktualny status pojazdu",
-      "outOfService": "Wyłączony z użytku"
+      "outOfService": "Wyłączony z użytku",
+      "needsCleaningStart": "Do sprzątania · Rozpocznij"
     },
     "buttons": {
       "edit": "Edytuj",
@@ -2902,7 +2935,7 @@
     "officeIdPhotosTitle": "Zdjęcie dokumentu tożsamości (opcjonalnie)",
     "officeIdPhotosDesc": "Dołącz zdjęcie dokumentu tożsamości klienta do swoich akt. Jest to opcjonalne i jeszcze niezsynchronizowane.",
     "officeAddIdPhoto": "Dodaj zdjęcie dowodu",
-    "handoverCompleteButton": "Przekazanie zakończone",
+    "handoverCompleteButton": "Zakończ przekazanie",
     "handoverErrorAuditIncomplete": "Wszystkie pozycje listy audytu muszą być zaznaczone przed zakończeniem przekazania.",
     "handoverErrorMissingData": "Dane pojazdu (km, paliwo, AdBlue) i co najmniej jedno zdjęcie dokumentacyjne są wymagane.",
     "handoverErrorOfficeIncomplete": "Wszystkie potwierdzenia biurowe (kaucja, tożsamość, umowa) muszą być zaznaczone.",
@@ -2914,11 +2947,11 @@
     "returnDocumentsReceived": "Dokumenty odebrane",
     "returnContractClosed": "Umowa zamknięta",
     "returnDepositStatusTitle": "Status kaucji",
-    "returnDepositReturned": "Zwrócona klientowi",
-    "returnDepositPendingAdmin": "Oczekuje na zwrot przez administrację",
-    "returnDepositHeldDamage": "Zatrzymana z powodu uszkodzeń",
+    "returnDepositReturned": "Zwróć teraz",
+    "returnDepositPendingAdmin": "Wyśle ją biuro",
+    "returnDepositHeldDamage": "Zatrzymaj (uszkodzenie)",
     "returnErrorAuditIncomplete": "Wszystkie pozycje audytu zwrotu muszą być zaznaczone przed zakończeniem zwrotu.",
-    "returnErrorCloseIncomplete": "Wszystkie potwierdzenia zamknięcia zwrotu (klucze, dokumenty, umowa) muszą być wypełnione.",
+    "returnErrorCloseIncomplete": "Potwierdź zwrot kluczy i dokumentów oraz wybierz, co dzieje się z kaucją.",
     "returnErrorDepositRequired": "Status kaucji musi być ustawiony przed zakończeniem zwrotu.",
     "returnErrorExtrasIncomplete": "Wszystkie przekazane dodatki muszą być oznaczone jako zwrócone przed zakończeniem zwrotu.",
     "returnKmBelowHandover": "Km przy zwrocie nie może być niższy niż km przy przekazaniu ({handoverKm} km).",
@@ -3018,7 +3051,19 @@
         "incomplete": "Oznacz każde wyposażenie jako OK, uszkodzone lub brak."
       }
     },
-    "freeStayNoDeposit": "Bez kaucji: specjalne porozumienie (przyjaciele, rodzina i pracownicy)."
+    "freeStayNoDeposit": "Bez kaucji: specjalne porozumienie (przyjaciele, rodzina i pracownicy).",
+    "finishBarLeft": "Zostało {count}",
+    "finishReturnButton": "Zakończ zwrot",
+    "handoverMoreOptions": "Więcej opcji",
+    "problemToggle": "Problem?",
+    "sectionDone": "{count} gotowe",
+    "autoTickContract": "Zaznaczone na podstawie podpisanej umowy",
+    "autoTickDeposit": "Zaznaczone na podstawie płatności",
+    "returnDepositKeepNote": "Kwotę, którą zatrzymujesz, wpisz przy płatności kaucji w rezerwacji.",
+    "returnDepositKeepLink": "Otwórz płatności",
+    "returnDoneTitle": "Zwrot zakończony",
+    "returnDoneNext": "Teraz trzeba posprzątać pojazd.",
+    "returnDoneStartCleaning": "Rozpocznij sprzątanie"
   },
   "bookingsImport": {
     "backToBookings": "Powrót do rezerwacji",
@@ -7452,6 +7497,10 @@
         "arrange": {
           "tip": "Ułóż: ustaw te pola w swojej kolejności albo ukryj niektóre.",
           "more": "Zmienia się to tylko dla Ciebie, w tej przeglądarce. Inni mają swoją kolejność."
+        },
+        "today": {
+          "tip": "Dziś: wydania, zwroty, sprzątanie i wiadomości od gości według godziny.",
+          "more": "Każdy wiersz ma jeden przycisk prosto do zadania. Nowe zapytania i zadania biurowe są pod listą."
         }
       },
       "bookings": {

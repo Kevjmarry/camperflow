@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
@@ -9,6 +9,14 @@ import { createTestBooking, type TestBooking } from '../fixtures/checklist-data'
 // the future (hidden), and deletes both afterwards. Alpine demo companies only.
 
 const LOCALE = 'en';
+
+// Usability plan 2026-12-31: "To do now" comes first; the per-van cards fold under "All vans".
+async function openAllVans(page: Page) {
+  const all = page.getByTestId('condition-all-vans');
+  await expect(all).toBeAttached({ timeout: 60_000 });
+  if ((await all.getAttribute('open')) === null) await page.getByTestId('condition-all-vans-toggle').click();
+  await expect(all).toHaveAttribute('open', '');
+}
 
 test.describe.configure({ mode: 'serial' });
 
@@ -55,6 +63,12 @@ test('open problems are counted like the database, and a vehicle card lists its 
   await expect(page.getByTestId('condition-templates')).toBeVisible();
 
   test.skip(!vehicleId, 'the test booking has no vehicle');
+  // The handover due now is in the "To do now" list, with the van's name.
+  const nowRow = page.getByTestId(`condition-now-check-${tb.handoverId}`);
+  await expect(nowRow).toBeVisible();
+  await expect(nowRow).toContainText(tb.bookingNumber);
+  await expect(page.getByTestId(`condition-now-check-${future!.handoverId}`)).toHaveCount(0);
+  await openAllVans(page);
   const card = page.getByTestId(`condition-vehicle-${vehicleId}`);
   await expect(card).toBeVisible();
   await expect(card.getByTestId(`condition-check-${tb.handoverId}`)).toBeVisible();
@@ -85,6 +99,7 @@ test('each vehicle card shows its season checklists with the same status as the 
     .eq('company_id', DEMO_COMPANY_ID).eq('vehicle_id', vid!).is('booking_id', null);
 
   await page.goto(`/${LOCALE}/staff/checklists`);
+  await openAllVans(page);
   const block = page.getByTestId(`condition-season-${vid}`);
   await expect(block).toBeVisible({ timeout: 60_000 });
   let todo = 0;
@@ -104,6 +119,7 @@ test('finished checklists show as the latest check (with who did it) and older b
   await page.goto(`/${LOCALE}/staff/checklists`);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 60_000 });
   await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+  await openAllVans(page);
   // Every card that has finished checklists shows one "Latest check" block; history stays folded.
   const latest = page.getByTestId('condition-latest');
   const n = await latest.count();

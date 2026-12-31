@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef, useMemo, useLayoutEffect } fr
 import KmSummary from '@/components/staff/booking/KmSummary';
 import { bucketForGroup, bucketForPath, evidenceUrl } from '@/lib/storage/evidence';
 import type { ComponentProps } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
@@ -18,7 +19,6 @@ import ChecklistItem from './ChecklistItem';
 import ChecklistHeader from './ChecklistHeader';
 import ChecklistBanners from './ChecklistBanners';
 import PhaseCard from './PhaseCard';
-import PhaseSummaryStrip from './PhaseSummaryStrip';
 import VehicleDataBlock from './VehicleDataBlock';
 import EvidenceBlock from './EvidenceBlock';
 import PostCompletionActivityLog from './PostCompletionActivityLog';
@@ -42,7 +42,7 @@ import { useChecklistStatusSync } from './useChecklistStatusSync';
 import { useChecklistFlags } from './useChecklistFlags';
 import { useChecklistReopen } from './useChecklistReopen';
 import { useHandoverCompletion } from './useHandoverCompletion';
-import { useReturnCompletion } from './useReturnCompletion';
+import { useReturnCompletion, getReturnMissing } from './useReturnCompletion';
 import { isLockError, parseSyncError, getPickupAuditDisplayLabel, getReturnAuditDisplayLabel } from './helpers';
 import { saveChecklistSnapshot, loadChecklistSnapshot } from '@/lib/offline/checklist-cache';
 import { runWrite, getUserIdOffline, isKnownOffline, flushScope, subscribeOutbox, pendingFor, type OutboxOp, type WriteError as OutboxWriteError } from '@/lib/offline/outbox';
@@ -143,6 +143,11 @@ export default function ChecklistDetailClient({
   const [driversBlocked, setDriversBlocked] = useState(false);
   const [openNotesById, setOpenNotesById] = useState<Record<string, boolean>>({});
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+  // Usability audit PR 3 (2026-12-31): finished sections fold on load; the return ends on a "clean the van next" screen;
+  // contract and deposit ticks the app set itself carry a short note.
+  const [returnDone, setReturnDone] = useState<{ cleaningHref: string | null } | null>(null);
+  const [autoTicked, setAutoTicked] = useState<{ office_contract_signed?: boolean; office_deposit_collected?: boolean }>({});
+  const autoTickTriedRef = useRef<Set<string>>(new Set());
   const [isOffline, setIsOffline] = useState(false);
 
   // ── Vehicle / evidence state ─────────────────────────────────────────────────
@@ -651,6 +656,57 @@ export default function ChecklistDetailClient({
     return missing;
   };
 
+  // ── Still missing (PR 3 finish bar) ──────────────────────────────────────────
+  // Every thing the finish button checks, in page order. Each entry says where to scroll.
+  type MissingEntry = { key: string; target: string; section?: string };
+  const getHandoverMissing = (): MissingEntry[] => {
+    const out: MissingEntry[] = [];
+    for (const f of getMissingPickupData()) {
+      out.push(f === 'photos' ? { key: 'photos', target: '#cf-evidence' } : { key: 'vehicle', target: '#cf-vehicle-data' });
+    }
+    if (!expressMode) {
+      for (const it of [...localItems].sort((a, b) => a.template.sort_order - b.template.sort_order)) {
+        if (it.template.ui_section === 'checklist_actions' && !it.checked && getPickupAuditDisplayLabel(it.template.label) !== null) {
+          out.push({ key: 'audit', target: `[data-testid="checklist-item-${it.id}"]`, section: it.template.section?.trim() || t('sectionOther') });
+        }
+      }
+    }
+    if (!localInstance.office_contract_signed) out.push({ key: 'office', target: '#cf-office' });
+    if (!localInstance.office_id_verified) out.push({ key: 'office', target: '#cf-office' });
+    if (!localInstance.office_deposit_collected && !noDepositNeeded(localInstance.bookings)) out.push({ key: 'office', target: '#cf-office' });
+    if (!localInstance.handover_documents_given) out.push({ key: 'handover', target: '#cf-office' });
+    if (!localInstance.handover_keys_given) out.push({ key: 'handover', target: '#cf-office' });
+    return out;
+  };
+
+  const getReturnMissingEntries = (): MissingEntry[] =>
+    getReturnMissing({
+      localItems,
+      localInstance,
+      equipment: returnEquipment,
+      returnExtrasIds: ((instance.bookings as any)?.staff_metadata?.handed_over_extras ?? []) as string[],
+      extrasChecked,
+    }).map((m) => {
+      if (m.key === 'audit') {
+        const it = localItems.find((x) => x.id === m.itemId);
+        return { key: 'audit', target: `[data-testid="checklist-item-${m.itemId}"]`, section: it?.template.section?.trim() || t('sectionOther') };
+      }
+      return { key: m.key, target: m.key === 'equipment' || m.key === 'extras' ? '#cf-return-checks' : '#cf-return-office' };
+    });
+
+  // Scrolls to a missing thing (opening its folded section first) and outlines it for a moment.
+  const jumpToMissing = (entry: MissingEntry | undefined) => {
+    if (!entry) return;
+    if (entry.section) setCollapsedSections((prev) => ({ ...prev, [entry.section!]: false }));
+    window.setTimeout(() => {
+      const el = document.querySelector(entry.target) as HTMLElement | null;
+      if (!el) return;
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.setAttribute('data-cf-missing', 'true');
+      window.setTimeout(() => el.removeAttribute('data-cf-missing'), 2500);
+    }, 60);
+  };
+
   // ── Handover complete — combined required-fields validation ──────────────────
   // Checks all 5 required sections at once. Vehicle data and photos are
   // blocking here, not a dismissible warning. If anything is missing, one
@@ -661,21 +717,13 @@ export default function ChecklistDetailClient({
     setHandoverValidating(true);
     setHandoverBlockedError(null);
 
-    const missingPickupFields = getMissingPickupData();
-    const missingAudit = !expressMode && localItems.some(
-      (it) =>
-        it.template.ui_section === 'checklist_actions' &&
-        !it.checked &&
-        getPickupAuditDisplayLabel(it.template.label) !== null
-    );
-    const missingVehicleData = missingPickupFields.some((f) => f !== 'photos');
-    const missingPhotos = missingPickupFields.includes('photos');
-    const missingOffice =
-      !localInstance.office_contract_signed ||
-      !localInstance.office_id_verified ||
-      (!localInstance.office_deposit_collected && !noDepositNeeded(localInstance.bookings));
-    const missingHandover =
-      !localInstance.handover_documents_given || !localInstance.handover_keys_given;
+    // The same list the finish bar counts (PR 3): one rule set for both.
+    const missingList = getHandoverMissing();
+    const missingAudit = missingList.some((m) => m.key === 'audit');
+    const missingVehicleData = missingList.some((m) => m.key === 'vehicle');
+    const missingPhotos = missingList.some((m) => m.key === 'photos');
+    const missingOffice = missingList.some((m) => m.key === 'office');
+    const missingHandover = missingList.some((m) => m.key === 'handover');
 
     const missingLateReason = lateHandover && lateReason.trim() === '';
     setLateReasonMissing(missingLateReason);
@@ -686,6 +734,7 @@ export default function ChecklistDetailClient({
       setValidationHighlights({ missingAudit, missingVehicleData, missingPhotos, missingOffice, missingHandover });
       setTimeout(() => setHandoverValidating(false), 400);
       setHandoverBlockedError(t('handoverErrorAllRequired'));
+      jumpToMissing(missingList[0]);
       return;
     }
     if (missingLateReason) {
@@ -873,7 +922,8 @@ export default function ChecklistDetailClient({
     lockMessageFromError,
     showReturnModal: (urgentItems, onConfirm) =>
       showHandoverSafetyModal(urgentItems, onConfirm, [], '', ''),
-    navigateAfterCompletion: () => { void navigateAfterCompletionWithLog(); },
+    // PR 3: a finished return shows "Van needs cleaning · Start cleaning" instead of leaving the page.
+    navigateAfterCompletion: () => { void showReturnDone(); },
     returnExtrasIds: instance.checklist_type === 'return'
       ? (((instance.bookings as any)?.staff_metadata?.handed_over_extras ?? []) as string[])
       : [],
@@ -882,6 +932,75 @@ export default function ChecklistDetailClient({
     patchStaffMeta,
     t,
   });
+
+  // ── After a return (PR 3): find the booking's cleaning checklist for "Start cleaning" ──
+  const showReturnDone = async () => {
+    await logUnsavedCompletionIfNeeded();
+    let cleaningHref: string | null = null;
+    const companyIdOfBooking = (instance.bookings as { company_id?: string } | null)?.company_id ?? null;
+    if (instance.booking_id && companyIdOfBooking) {
+      const { data } = await supabase
+        .from('checklist_instances')
+        .select('id, status')
+        .eq('booking_id', instance.booking_id)
+        .eq('company_id', companyIdOfBooking)
+        .eq('checklist_type', 'cleaning')
+        .neq('status', 'completed')
+        .order('created_at', { ascending: true })
+        .limit(1);
+      const row = (data ?? [])[0] as { id: string } | undefined;
+      if (row) cleaningHref = `/${locale}/staff/checklists/${row.id}?from=booking`;
+    }
+    if (!cleaningHref && instance.vehicle_id) cleaningHref = `/${locale}/staff/vehicles/${instance.vehicle_id}`;
+    setReturnDone({ cleaningHref });
+    window.scrollTo({ top: 0 });
+  };
+
+  // ── Auto-tick (PR 3): "contract signed" from the signed contract, "deposit collected" from payments ──
+  // Only on an open handover checklist, once per page visit, and never again after staff untick it
+  // (remembered on this device). Goes through the offline outbox like a staff tick.
+  const autoTickOff = (field: string) => `cf-autotick-off-${instance.id}-${field}`;
+  const autoTick = async (field: 'office_contract_signed' | 'office_deposit_collected') => {
+    if (!isPickupOrHandover || isReadOnly) return;
+    if (localInstanceRef.current[field]) return;
+    if (autoTickTriedRef.current.has(field)) return;
+    try { if (window.localStorage.getItem(autoTickOff(field)) === '1') return; } catch { /* private mode */ }
+    autoTickTriedRef.current.add(field);
+    setLocalInstance((prev) => ({ ...prev, [field]: true }));
+    const { error } = await writeOffline({ kind: 'update', table: 'checklist_instances', id: instance.id, patch: { [field]: true } });
+    if (error) {
+      setLocalInstance((prev) => ({ ...prev, [field]: false }));
+      return;
+    }
+    setAutoTicked((prev) => ({ ...prev, [field]: true }));
+  };
+  const autoTickRef = useRef(autoTick);
+  useEffect(() => { autoTickRef.current = autoTick; });
+  const onContractStatus = useCallback((status: 'none' | 'draft' | 'signed') => {
+    if (status === 'signed') void autoTickRef.current('office_contract_signed');
+  }, []);
+
+  // A received deposit payment (booking_payments, 161) ticks "deposit collected".
+  useEffect(() => {
+    if (!isPickupOrHandover || isReadOnly || !instance.booking_id) return;
+    if (noDepositNeeded(localInstanceRef.current.bookings) || localInstanceRef.current.office_deposit_collected) return;
+    const companyIdOfBooking = (instance.bookings as { company_id?: string } | null)?.company_id ?? null;
+    if (!companyIdOfBooking) return;
+    let alive = true;
+    void (async () => {
+      const { data } = await supabase
+        .from('booking_payments')
+        .select('status')
+        .eq('booking_id', instance.booking_id!)
+        .eq('company_id', companyIdOfBooking)
+        .eq('kind', 'deposit')
+        .eq('status', 'paid')
+        .limit(1);
+      if (alive && (data ?? []).length > 0) void autoTickRef.current('office_deposit_collected');
+    })();
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [instance.id, instance.booking_id, isReadOnly]);
 
   // ── Page-load safety: sync instance status if items are already all-checked but status isn't completed (or vice versa) ──
   // Handover-stage checklists ('handover' / 'pickup') are completed via an explicit button, not
@@ -1021,6 +1140,11 @@ export default function ChecklistDetailClient({
     if (isReadOnly) return;
     const current = !!(localInstance as any)[field];
     const newValue = !current;
+    // Staff untick what the app ticked (PR 3): don't tick it again on this device.
+    if (current && (field === 'office_contract_signed' || field === 'office_deposit_collected')) {
+      try { window.localStorage.setItem(autoTickOff(field), '1'); } catch { /* private mode */ }
+      setAutoTicked((prev) => ({ ...prev, [field]: false }));
+    }
     setLocalInstance((prev) => ({ ...prev, [field]: newValue }));
     const { error } = await writeOffline({ kind: 'update', table: 'checklist_instances', id: instance.id, patch: { [field]: newValue } });
     if (error) {
@@ -1468,6 +1592,8 @@ export default function ChecklistDetailClient({
 
     // No auto-complete here either — see handleToggle.
     await doCompleteSectionWrites(user.id, now, uncheckedIds, nextItems, prevItems, prevInstance);
+    // A finished section folds to one green line (PR 3); a tap opens it again.
+    setCollapsedSections((prev) => ({ ...prev, [sectionName]: true }));
   };
 
   const doCompleteSectionWrites = async (
@@ -1714,6 +1840,7 @@ export default function ChecklistDetailClient({
     return result;
   })();
 
+
   const CHECKLIST_TYPE_LABELS: Record<string, string> = {
     handover: t('type_handover'),
     pickup: t('type_pickup'),
@@ -1826,6 +1953,7 @@ export default function ChecklistDetailClient({
         `}</style>
       )}
       <BackLink href={backHref}>{backButtonLabel}</BackLink>
+      <style>{`[data-cf-missing="true"] { outline: 2px solid #ef4444; outline-offset: 3px; border-radius: 8px; transition: outline-color 0.3s; }`}</style>
       <ChecklistHeader
         title={checklistTitle}
         statusLabel={statusLabel}
@@ -1877,6 +2005,14 @@ export default function ChecklistDetailClient({
               highlight={lateReasonMissing}
             />
           )}
+          {/* PR 3: Express handover sits in a small "More options" menu (open when it is on). */}
+          {(!isReadOnly || expressMode) && (
+          <details data-testid="handover-more-menu" open={expressMode || expressReasonMissing || undefined}
+            style={{ border: '1px solid rgb(var(--border))', borderRadius: '8px', padding: '0 12px' }}>
+            <summary data-testid="handover-more-toggle" style={{ cursor: 'pointer', minHeight: '44px', display: 'flex', alignItems: 'center', fontSize: '14px', fontWeight: 600, color: 'rgb(var(--muted))', listStyle: 'none' }}>
+              ⋯ {t('handoverMoreOptions')}
+            </summary>
+            <div style={{ paddingBottom: '12px' }}>
           <ExpressHandoverToggle
             enabled={expressMode}
             onToggle={(next) => {
@@ -1893,21 +2029,13 @@ export default function ChecklistDetailClient({
             readOnly={isReadOnly}
             highlight={expressReasonMissing}
           />
-          <PhaseSummaryStrip />
-
-          {/* Phase 1: Hospitality Tour (hidden in express handover) */}
-          {!expressMode && (
-            <PhaseCard phase={1} label={t('phase1Label')}>
-              <div style={{ padding: '14px 16px' }}>
-                <p style={{ fontSize: '13px', color: 'rgb(var(--muted))', margin: 0, lineHeight: '1.6' }}>
-                  {t('phase1Desc')}
-                </p>
-              </div>
-            </PhaseCard>
+            </div>
+          </details>
           )}
+          {/* PR 3: no "three phases" strip and no tour card (it had nothing to tick). */}
 
-          {/* Phase 2: Audit */}
-          <PhaseCard phase={2} label={t('phase2Label')}>
+          {/* Check the van */}
+          <PhaseCard phase={1} label={t('phase2Label')}>
             <div style={{ padding: '10px 16px', borderBottom: '1px solid rgb(var(--border))' }}>
               <p style={{ fontSize: '13px', color: 'rgb(var(--muted))', margin: 0, lineHeight: '1.6' }}>
                 {t('phase2Desc')}
@@ -1915,6 +2043,7 @@ export default function ChecklistDetailClient({
             </div>
             <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {!isCaravan && (
+                <div id="cf-vehicle-data" style={{ scrollMarginTop: '80px' }}>
                 <VehicleDataBlock
                   vehicleData={vehicleData}
                   onChange={(field, value) => {
@@ -1926,7 +2055,9 @@ export default function ChecklistDetailClient({
                   fuelOptions={localItems.find((i) => i.template.ui_section === 'vehicle_data' && i.template.label === 'Fuel level')?.template.options ?? undefined}
                   adblueOptions={localItems.find((i) => i.template.ui_section === 'vehicle_data' && i.template.label === 'AdBlue level')?.template.options ?? undefined}
                 />
+                </div>
               )}
+              <div id="cf-evidence" style={{ scrollMarginTop: '80px' }}>
               <EvidenceBlock
                 evidencePhotos={evidencePhotos}
                 onAdd={async (group, files) => {
@@ -1997,6 +2128,7 @@ export default function ChecklistDetailClient({
                 canRemove={!isReadOnly}
                 highlight={validationHighlights.missingPhotos}
               />
+              </div>
               <AuditChecklistBlock
                 sections={checklistActionsSections}
                 isChecklistLocked={isReadOnly}
@@ -2092,33 +2224,57 @@ export default function ChecklistDetailClient({
             </div>
           </PhaseCard>
 
-          {/* Phase 3: Office */}
-          <PhaseCard phase={3} label={t('phase3Label')}>
+          {/* Paperwork */}
+          <PhaseCard phase={2} label={t('phase3Label')}>
             <OfficeSectionCard
               localInstance={localInstance}
               isChecklistLocked={isReadOnly}
               onToggleField={handleOfficeFieldToggle}
               highlight={validationHighlights.missingOffice || validationHighlights.missingHandover}
+              autoNotes={{
+                ...(autoTicked.office_contract_signed ? { office_contract_signed: t('autoTickContract') } : {}),
+                ...(autoTicked.office_deposit_collected ? { office_deposit_collected: t('autoTickDeposit') } : {}),
+              }}
             />
-            {instance.booking_id && <ContractCard bookingId={instance.booking_id} onDriversBlocked={setDriversBlocked} />}
+            {instance.booking_id && <ContractCard bookingId={instance.booking_id} onDriversBlocked={setDriversBlocked} onStatus={onContractStatus} />}
           </PhaseCard>
 
-          {/* Handover complete button — handover and pickup types */}
+          {/* Handover complete — sticky finish bar with "N left" (PR 3) */}
           {isHandoverStage(instance.checklist_type) &&
-            !isReadOnly && (
-              <HandoverFooter
-                completing={handoverCompleting || handoverValidating}
-                blockedError={handoverBlockedError}
-                onComplete={() => withSavesFlushed(handleHandoverCompleteValidated)}
-              />
+            !isReadOnly && (() => {
+              const missing = getHandoverMissing();
+              return (
+                <HandoverFooter
+                  completing={handoverCompleting || handoverValidating}
+                  blockedError={handoverBlockedError}
+                  onComplete={() => withSavesFlushed(handleHandoverCompleteValidated)}
+                  leftCount={missing.length}
+                  onJumpToMissing={() => jumpToMissing(missing[0])}
+                />
+              );
+            })()}
+        </div>
+      ) : instance.checklist_type === 'return' && returnDone ? (
+        /* PR 3: the return is finished; the van goes to cleaning next. */
+        <div className="surface" data-testid="return-done" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'flex-start' }}>
+          <h2 style={{ margin: 0, fontSize: '20px', color: 'rgb(var(--success))' }}>✓ {t('returnDoneTitle')}</h2>
+          <p style={{ margin: 0, color: 'rgb(var(--text))' }}>{t('returnDoneNext')}</p>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {returnDone.cleaningHref && (
+              <Link href={returnDone.cleaningHref} className="btn btn-primary" data-testid="return-done-cleaning" style={{ textDecoration: 'none' }}>
+                {t('returnDoneStartCleaning')}
+              </Link>
             )}
+            {instance.booking_id && (
+              <Link href={`/${locale}/staff/bookings/${instance.booking_id}`} className="btn btn-secondary" data-testid="return-done-booking" style={{ textDecoration: 'none' }}>
+                {t('backToBooking')}
+              </Link>
+            )}
+          </div>
         </div>
       ) : instance.checklist_type === 'return' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <PhaseSummaryStrip
-            introText={t('returnPhaseIntroText')}
-            phaseLabels={[t('returnPhaseInspection'), t('returnPhaseCondition'), t('returnPhaseCloseOut')]}
-          />
+          {/* PR 3: no "three phases" strip. */}
 
           {/* Guest reports, incl. out-of-hours return photos, as return evidence (migration 123) */}
           {instance.booking_id && (
@@ -2267,6 +2423,7 @@ export default function ChecklistDetailClient({
                 highlight={false}
                 variant="return"
               />
+              <div id="cf-return-checks" style={{ scrollMarginTop: '80px' }}>
               <AuditChecklistBlock
                 sections={checklistActionsSections}
                 isChecklistLocked={isReadOnly}
@@ -2359,6 +2516,7 @@ export default function ChecklistDetailClient({
                   </div>
                 ) : undefined)}
               />
+              </div>
             </div>
           </PhaseCard>
 
@@ -2372,36 +2530,26 @@ export default function ChecklistDetailClient({
             />
           </PhaseCard>
 
-          {/* Phase 4: Complete button */}
-          {!isReadOnly && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {returnBlockedError && (
-                <p data-testid="return-blocked-error" style={{ color: 'rgb(239,68,68)', fontSize: '13px', margin: 0, textAlign: 'center' }}>
-                  {returnBlockedError}
-                </p>
-              )}
-              <button
-                type="button"
-                data-testid="return-complete-button"
-                onClick={() => { setReturnBlockedError(null); void withSavesFlushed(handleReturnCompleteButton); }}
-                disabled={returnCompleting}
-                style={{
-                  padding: '14px 24px',
-                  backgroundColor: 'rgb(var(--brand))',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: '8px',
-                  fontWeight: 600,
-                  fontSize: '15px',
-                  cursor: returnCompleting ? 'not-allowed' : 'pointer',
-                  opacity: returnCompleting ? 0.7 : 1,
-                  width: '100%',
+          {/* Finish return — sticky finish bar with "N left" (PR 3) */}
+          {!isReadOnly && (() => {
+            const missing = getReturnMissingEntries();
+            return (
+              <HandoverFooter
+                completing={returnCompleting}
+                blockedError={returnBlockedError}
+                onComplete={() => {
+                  setReturnBlockedError(null);
+                  if (missing.length > 0) jumpToMissing(missing[0]);
+                  void withSavesFlushed(handleReturnCompleteButton);
                 }}
-              >
-                {returnCompleting ? t('completing') : t('completeChecklist')}
-              </button>
-            </div>
-          )}
+                leftCount={missing.length}
+                onJumpToMissing={() => jumpToMissing(missing[0])}
+                label={t('finishReturnButton')}
+                testId="return-complete-button"
+                errorTestId="return-blocked-error"
+              />
+            );
+          })()}
         </div>
       ) : (
         <>

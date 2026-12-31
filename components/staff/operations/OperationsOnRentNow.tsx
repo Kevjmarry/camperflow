@@ -391,7 +391,9 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
                     </span>
                   </div>
 
-                  {/* Prep window */}
+                  {/* Prep window. Phones (usability audit 2026-12-31): only when it is short or medium, not
+                      "comfortable" or "no next booking" (planning detail; desktop keeps its column). */}
+                  {r.prepWindowMs !== null && r.prepSeverity !== null && r.prepSeverity !== 'comfortable' && (
                   <div className="on-rent-data-row">
                     <span className="on-rent-data-label">{t('prepWindow')}</span>
                     <span className="on-rent-data-value">
@@ -407,9 +409,10 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
                       )}
                     </span>
                   </div>
+                  )}
 
-                  {/* Next pickup date (when prep window exists) */}
-                  {r.prepWindowMs !== null && r.nextBookingPickupAt && (
+                  {/* Next pickup date (only beside a short or medium prep window) */}
+                  {r.prepWindowMs !== null && r.prepSeverity !== null && r.prepSeverity !== 'comfortable' && r.nextBookingPickupAt && (
                     <div className="on-rent-data-row">
                       <span className="on-rent-data-label">{t('nextPickupLabel')}</span>
                       <span className="on-rent-data-value" style={{ color: 'rgb(var(--muted))' }}>

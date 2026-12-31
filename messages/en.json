@@ -960,6 +960,35 @@
           "invoice": "Tax invoice to send: {number}",
           "refund": "Deposit to refund: {number}"
         }
+      },
+      "today": {
+        "title": "Today",
+        "empty": "Nothing booked for today.",
+        "startHandover": "Start handover",
+        "continueHandover": "Continue handover",
+        "startReturn": "Start return",
+        "startCleaning": "Start cleaning",
+        "continueCleaning": "Continue cleaning",
+        "openReport": "Open",
+        "overdue": "Overdue since {day}",
+        "backSince": "Back since {day}",
+        "needsHelp": "Needs help",
+        "kind": {
+          "handover": "Handover",
+          "return": "Return",
+          "clean": "Cleaning",
+          "report": "Guest message"
+        },
+        "report": {
+          "problem": "Problem",
+          "self_return": "Self return",
+          "lost_item": "Lost item"
+        },
+        "requests": "{count, plural, one {# new booking request} other {# new booking requests}}",
+        "officeJobs": "{count, plural, one {# office job (payments, contracts)} other {# office jobs (payments, contracts)}}",
+        "tomorrow": "Tomorrow ({count})",
+        "onRent": "On rent ({count})",
+        "calendar": "Calendar"
       }
     },
     "checklistsPage": {
@@ -1063,7 +1092,10 @@
         "latest": "Latest check",
         "by": "by {name}",
         "history": "History ({n} earlier bookings)",
-        "historyHint": "Newest first. Compare handover and return photos to see when damage appeared and who checked."
+        "historyHint": "Newest first. Compare handover and return photos to see when damage appeared and who checked.",
+        "todoNow": "To do now",
+        "todoNowEmpty": "Nothing due now. All vans are fine.",
+        "allVans": "All vans ({n}) ›"
       }
     },
     "bookings": {
@@ -1704,7 +1736,8 @@
       "preparing": "Preparing",
       "onRent": "On rent",
       "liveLabel": "Live vehicle status",
-      "outOfService": "Out of service"
+      "outOfService": "Out of service",
+      "needsCleaningStart": "Needs cleaning · Start"
     },
     "buttons": {
       "edit": "Edit",
@@ -2914,7 +2947,7 @@
     "officeIdPhotosTitle": "ID photo capture (optional)",
     "officeIdPhotosDesc": "Attach a photo of the customer's ID for your records. This is optional and not yet synced.",
     "officeAddIdPhoto": "Add ID photo",
-    "handoverCompleteButton": "Handover complete",
+    "handoverCompleteButton": "Finish handover",
     "handoverErrorAuditIncomplete": "All audit checklist items must be checked before handover can be completed.",
     "handoverErrorMissingData": "Vehicle data (KM, fuel, AdBlue) and at least one evidence photo are required.",
     "handoverErrorOfficeIncomplete": "All office confirmations (deposit, ID, contract) must be completed.",
@@ -2926,11 +2959,11 @@
     "returnDocumentsReceived": "Documents received",
     "returnContractClosed": "Contract closed",
     "returnDepositStatusTitle": "Deposit status",
-    "returnDepositReturned": "Returned to customer",
-    "returnDepositPendingAdmin": "Pending admin return",
-    "returnDepositHeldDamage": "Held for damage",
+    "returnDepositReturned": "Give back now",
+    "returnDepositPendingAdmin": "Office will send it",
+    "returnDepositHeldDamage": "Keep (damage)",
     "returnErrorAuditIncomplete": "All return audit items must be checked before the return can be completed.",
-    "returnErrorCloseIncomplete": "All return close-out confirmations (keys, documents, contract) must be completed.",
+    "returnErrorCloseIncomplete": "Confirm the keys and documents are back and choose what happens to the deposit.",
     "returnErrorDepositRequired": "Deposit status must be set before the return can be completed.",
     "returnErrorExtrasIncomplete": "All handed-over extras must be marked as returned before the return can be completed.",
     "returnKmBelowHandover": "Return km cannot be lower than the handover km ({handoverKm} km).",
@@ -3018,7 +3051,19 @@
         "incomplete": "Mark every piece of equipment as OK, damaged or missing."
       }
     },
-    "freeStayNoDeposit": "No deposit: special arrangement (friends, family & staff)."
+    "freeStayNoDeposit": "No deposit: special arrangement (friends, family & staff).",
+    "finishBarLeft": "{count} left",
+    "finishReturnButton": "Finish return",
+    "handoverMoreOptions": "More options",
+    "problemToggle": "Problem?",
+    "sectionDone": "{count} done",
+    "autoTickContract": "Ticked from the signed contract",
+    "autoTickDeposit": "Ticked from payments",
+    "returnDepositKeepNote": "Enter the amount you keep on the booking's deposit payment.",
+    "returnDepositKeepLink": "Open payments",
+    "returnDoneTitle": "Return finished",
+    "returnDoneNext": "Van needs cleaning next.",
+    "returnDoneStartCleaning": "Start cleaning"
   },
   "bookingsImport": {
     "backToBookings": "Back to bookings",
@@ -7452,6 +7497,10 @@
         "arrange": {
           "tip": "Arrange: put these boxes in the order you like, or hide some.",
           "more": "This changes the page only for you, in this browser. Other people keep their own order."
+        },
+        "today": {
+          "tip": "Today: the day's handovers, returns, cleaning and guest messages, in time order.",
+          "more": "Each row has one button straight into the job. New requests and office jobs are the lines under the list."
         }
       },
       "bookings": {

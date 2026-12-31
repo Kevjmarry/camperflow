@@ -24,6 +24,8 @@ import type { OpsWhatsAppTemplates } from '@/lib/staff/operations/getOpsWhatsApp
 import OperationsDemoControls from '@/components/staff/operations/OperationsDemoControls'
 import { getDemoToday } from '@/lib/helpers/demoDate'
 import SetupChecklist from '@/components/staff/operations/SetupChecklist'
+import OperationsToday from '@/components/staff/operations/OperationsToday'
+import { getOpsToday } from '@/lib/staff/operations/getOpsToday'
 import { getSetupGuide, type SetupGuide } from '@/lib/staff/getSetupProgress'
 
 export const dynamic = 'force-dynamic'
@@ -91,6 +93,7 @@ export default async function OperationsPage({
     { name: 'getOpsBookingTimeline',   fn: getOpsBookingTimeline },
     { name: 'getOpsMissedHandovers',   fn: getOpsMissedHandovers },
     { name: 'getOpsTodo',              fn: getOpsTodo },
+    { name: 'getOpsToday',             fn: getOpsToday },
   ] as const
   const [settled, whatsappTemplates, setupProgress] = await Promise.all([
     Promise.allSettled(loaders.map((l) => l.fn())),
@@ -114,6 +117,7 @@ export default async function OperationsPage({
     timelineData,
     missedHandovers,
     todoItems,
+    todayJobs,
   ] = settled.map((r) => (r as PromiseFulfilledResult<unknown>).value) as [
     Awaited<ReturnType<typeof getOpsPickupsToday>>,
     Awaited<ReturnType<typeof getOpsUpcomingPickups>>,
@@ -124,6 +128,7 @@ export default async function OperationsPage({
     Awaited<ReturnType<typeof getOpsBookingTimeline>>,
     Awaited<ReturnType<typeof getOpsMissedHandovers>>,
     Awaited<ReturnType<typeof getOpsTodo>>,
+    Awaited<ReturnType<typeof getOpsToday>>,
   ]
   const upcomingReturns: OpsUpcomingReturn[] = upcomingReturnsResult.rows
   const returnsTimezone: string = upcomingReturnsResult.companyTimezone
@@ -331,7 +336,8 @@ export default async function OperationsPage({
   }))
   const todayPickupIds = new Set(pickups.map((p) => p.id))
   const overdueUpcoming = upcomingPickups.filter((p) => !todayPickupIds.has(p.id) && p.daysUntil < 0)
-  const futureUpcoming = upcomingPickups.filter((p) => !todayPickupIds.has(p.id) && p.daysUntil >= 0)
+  // Usability audit 2026-12-31: no full card for a pickup weeks away; the next two weeks only.
+  const futureUpcoming = upcomingPickups.filter((p) => !todayPickupIds.has(p.id) && p.daysUntil >= 0 && p.daysUntil <= 14)
   const nextPickups = [
     ...overdueUpcoming,
     ...todayPickupsAsUpcoming,
@@ -419,6 +425,18 @@ export default async function OperationsPage({
               {t('pageSubtitle')}
             </p>
           </div>
+
+          {/* Today list (usability audit, Kevin 2026-12-31): the day's jobs first, one tap into each. */}
+          <OperationsToday
+            locale={locale}
+            pickups={pickups}
+            today={todayJobs}
+            requests={todoItems.find((i) => i.kind === 'requests')?.count ?? 0}
+            officeJobs={todoItems.filter((i) => i.kind !== 'requests').length}
+            tomorrow={upcomingPickups.filter((p) => p.daysUntil === 1).length + upcomingReturns.filter((r) => r.daysUntil === 1).length}
+            onRent={onRentNow.length}
+            companyTimezone={timelineData.companyTimezone}
+          />
 
           {setupProgress && <SetupChecklist guide={setupProgress} />}
 

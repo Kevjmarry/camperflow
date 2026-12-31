@@ -29,6 +29,34 @@ interface UseReturnCompletionProps {
   t: (key: string, ...args: any[]) => string;
 }
 
+/** One thing still missing before a return can be finished. The finish bar counts these and jumps to
+ *  them; handleReturnCompleteButton refuses with the first one's message (one rule set, PR 3 2026-12-31). */
+export type ReturnMissing =
+  | { key: 'audit'; itemId: string }
+  | { key: 'equipment' | 'extras' | 'keys' | 'documents' | 'deposit' };
+
+export function getReturnMissing({ localItems, localInstance, equipment, returnExtrasIds, extrasChecked }: {
+  localItems: ChecklistItemType[];
+  localInstance: ChecklistInstanceType;
+  equipment?: EquipmentState;
+  returnExtrasIds: string[];
+  extrasChecked: Record<string, boolean>;
+}): ReturnMissing[] {
+  const out: ReturnMissing[] = [];
+  for (const it of localItems) {
+    if (it.template.ui_section === 'checklist_actions' && !it.checked && getReturnAuditDisplayLabel(it.template.label) !== null) {
+      out.push({ key: 'audit', itemId: it.id });
+    }
+  }
+  if (equipment?.mode === 'new' && equipment.incomplete > 0) out.push({ key: 'equipment' });
+  if (equipment?.mode !== 'new' && equipment?.mode !== 'loading' && returnExtrasIds.some((id) => !extrasChecked[id])) out.push({ key: 'extras' });
+  if (!localInstance.return_keys_received) out.push({ key: 'keys' });
+  if (!localInstance.return_documents_received) out.push({ key: 'documents' });
+  // "Contract closed" is set by finishing the return itself (PR 3), so it never blocks.
+  if (!localInstance.return_deposit_status && !noDepositNeeded(localInstance.bookings)) out.push({ key: 'deposit' });
+  return out;
+}
+
 export function useReturnCompletion({
   supabase,
   instance,
@@ -74,6 +102,8 @@ export function useReturnCompletion({
       started_by: localInstance.started_by ?? uid,
       completed_at: now,
       completed_by: uid,
+      // Finishing the return closes the contract (PR 3, 2026-12-31): no separate tick needed.
+      return_contract_closed: true,
     };
 
     setLocalInstance((prev) => ({ ...prev, ...completionUpdate }));
@@ -124,43 +154,17 @@ export function useReturnCompletion({
   const handleReturnCompleteButton = async () => {
     if (isChecklistLocked || returnCompleting) return;
 
-    // 1. All visible Phase 2 Checklist Actions items must be checked (blocking)
-    const hasUncheckedAudit = localItems.some(
-      (it) =>
-        it.template.ui_section === 'checklist_actions' &&
-        !it.checked &&
-        getReturnAuditDisplayLabel(it.template.label) !== null
-    );
-    if (hasUncheckedAudit) {
-      setReturnBlockedError(t('returnErrorAuditIncomplete'));
-      return;
-    }
-
-    // 2. Equipment (extras phase 5): every item marked ok / damaged / missing (blocking).
+    // Everything still missing, in page order (the same list the finish bar counts).
     if (equipment?.mode === 'loading') return;
-    if (equipment?.mode === 'new' && equipment.incomplete > 0) {
-      setReturnBlockedError(t('equipment.errors.incomplete'));
-      return;
-    }
-    // 2b. Old list: all handed-over extras must be marked as returned (blocking)
-    if (equipment?.mode !== 'new' && returnExtrasIds.some((id) => !extrasChecked[id])) {
-      setReturnBlockedError(t('returnErrorExtrasIncomplete'));
-      return;
-    }
-
-    // 3. Return close-out confirmations must be complete (blocking)
-    if (
-      !localInstance.return_keys_received ||
-      !localInstance.return_documents_received ||
-      !localInstance.return_contract_closed
-    ) {
-      setReturnBlockedError(t('returnErrorCloseIncomplete'));
-      return;
-    }
-
-    // 4. Deposit status must be set (blocking)
-    if (!localInstance.return_deposit_status && !noDepositNeeded(localInstance.bookings)) {
-      setReturnBlockedError(t('returnErrorDepositRequired'));
+    const missing = getReturnMissing({ localItems, localInstance, equipment, returnExtrasIds, extrasChecked });
+    const first = missing[0];
+    if (first) {
+      setReturnBlockedError(t(
+        first.key === 'audit' ? 'returnErrorAuditIncomplete'
+        : first.key === 'equipment' ? 'equipment.errors.incomplete'
+        : first.key === 'extras' ? 'returnErrorExtrasIncomplete'
+        : first.key === 'deposit' ? 'returnErrorDepositRequired'
+        : 'returnErrorCloseIncomplete'));
       return;
     }
 

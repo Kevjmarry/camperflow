@@ -25,6 +25,8 @@ interface Vehicle {
   isExcess?: boolean;
   lifecycle_status?: 'active' | 'sold' | 'archived' | null;
   retired_at?: string | null;
+  /** Open cleaning checklist of the van's last returned booking ("Needs cleaning · Start"). */
+  cleaningChecklistId?: string;
 }
 
 const isActive = (v: Vehicle) => (v.lifecycle_status ?? 'active') === 'active';
@@ -178,6 +180,29 @@ export default function VehiclesPage() {
             .neq('status', 'completed')
         : { data: [] as any[] };
 
+      // 5. Open cleaning checklists of returned bookings (usability plan 2026-12-31): a preparing van
+      // shows "Needs cleaning · Start" linking straight to it. Booking checklists carry no vehicle_id,
+      // so the van comes from the booking; both sides are scoped to the company.
+      const cid = companyIdRef.current;
+      const { data: cleaningData } = cid
+        ? await supabase
+            .from('checklist_instances')
+            .select('id, created_at, bookings!inner(vehicle_id, status, company_id)')
+            .eq('company_id', cid)
+            .eq('checklist_type', 'cleaning')
+            .neq('status', 'completed')
+            .eq('bookings.company_id', cid)
+            .eq('bookings.status', 'completed')
+            .in('bookings.vehicle_id', enrichIds)
+            .order('created_at', { ascending: true })
+        : { data: [] as { id: string }[] };
+      const cleaningByVehicle = new Map<string, string>();
+      type CleaningRow = { id: string; bookings?: { vehicle_id: string | null } | { vehicle_id: string | null }[] | null };
+      for (const r of (cleaningData || []) as CleaningRow[]) {
+        const b = Array.isArray(r.bookings) ? r.bookings[0] : r.bookings;
+        if (b?.vehicle_id && !cleaningByVehicle.has(b.vehicle_id)) cleaningByVehicle.set(b.vehicle_id, r.id);
+      }
+
       const issues     = r1.data || [];
       const compliance = r2.data || [];
       const checklists = checklistData || [];
@@ -200,6 +225,8 @@ export default function VehiclesPage() {
 
       const withReasons = vehicleList.map(v => {
         if (v.status === 'on_rent') return v;
+        const cleaningId = cleaningByVehicle.get(v.id);
+        if (cleaningId) v = { ...v, cleaningChecklistId: cleaningId };
 
         // Stale-state guard: DB says 'ready' but there are incomplete prep checklists
         // for a confirmed booking (can happen when a booking is inserted after the last
@@ -538,9 +565,17 @@ export default function VehiclesPage() {
                             {vehicle.blockingReason}
                           </span>
                         )}
+                        {liveStatusOf(vehicle) === 'preparing' && vehicle.cleaningChecklistId ? (
+                          <Link href={`/${locale}/staff/checklists/${vehicle.cleaningChecklistId}`}
+                            data-testid={`vehicle-needs-cleaning-${vehicle.id}`} data-status="preparing"
+                            style={{ ...getStatusChipStyle('preparing'), textDecoration: 'none', minHeight: 32, display: 'inline-flex', alignItems: 'center' }}>
+                            {t("status.needsCleaningStart")}
+                          </Link>
+                        ) : (
                         <span data-testid={`vehicle-live-status-${vehicle.id}`} data-status={liveStatusOf(vehicle)} style={getStatusChipStyle(liveStatusOf(vehicle))}>
                           {getStatusLabel(liveStatusOf(vehicle))}
                         </span>
+                        )}
                       </div>
                     </div>
                     )}

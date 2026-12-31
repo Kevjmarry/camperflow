@@ -36,6 +36,9 @@ export default function StandardChecklistSections({
         return (
           <div
             key={name}
+            data-testid="checklist-section"
+            data-section={name}
+            data-collapsed={isCollapsed ? 'true' : 'false'}
             className="surface"
             style={{ borderRadius: '8px', overflow: 'hidden' }}
           >
@@ -87,8 +90,9 @@ export default function StandardChecklistSections({
                     strokeLinejoin="round"
                   />
                 </svg>
-                <span style={{ fontWeight: 600, fontSize: '14px', color: 'rgb(var(--text))' }}>
-                  {name}
+                {/* A finished, folded section is one green line (PR 3, 2026-12-31). */}
+                <span data-testid="checklist-section-name" style={{ fontWeight: 600, fontSize: '14px', color: isCollapsed && allDone && totalCount > 0 ? 'rgb(var(--success))' : 'rgb(var(--text))' }}>
+                  {isCollapsed && allDone && totalCount > 0 ? `✓ ${name}` : name}
                 </span>
                 <span
                   style={{
@@ -97,7 +101,7 @@ export default function StandardChecklistSections({
                     flexShrink: 0,
                   }}
                 >
-                  {t('sectionProgress', { completed: completedCount, total: totalCount })}
+                  {isCollapsed && allDone && totalCount > 0 ? t('sectionDone', { count: totalCount }) : t('sectionProgress', { completed: completedCount, total: totalCount })}
                 </span>
               </button>
 

@@ -960,6 +960,35 @@
           "invoice": "Poslať daňovú faktúru: {number}",
           "refund": "Vrátiť kauciu: {number}"
         }
+      },
+      "today": {
+        "title": "Dnes",
+        "empty": "Na dnes nič naplánované.",
+        "startHandover": "Začať odovzdanie",
+        "continueHandover": "Pokračovať v odovzdaní",
+        "startReturn": "Začať vrátenie",
+        "startCleaning": "Začať upratovanie",
+        "continueCleaning": "Pokračovať v upratovaní",
+        "openReport": "Otvoriť",
+        "overdue": "Mešká od {day}",
+        "backSince": "Vrátené {day}",
+        "needsHelp": "Potrebuje pomoc",
+        "kind": {
+          "handover": "Odovzdanie",
+          "return": "Vrátenie",
+          "clean": "Upratovanie",
+          "report": "Správa od hosťa"
+        },
+        "report": {
+          "problem": "Problém",
+          "self_return": "Samostatné vrátenie",
+          "lost_item": "Stratená vec"
+        },
+        "requests": "{count, plural, one {# nový dopyt} few {# nové dopyty} other {# nových dopytov}}",
+        "officeJobs": "{count, plural, one {# úloha v kancelárii (platby, zmluvy)} few {# úlohy v kancelárii (platby, zmluvy)} other {# úloh v kancelárii (platby, zmluvy)}}",
+        "tomorrow": "Zajtra ({count})",
+        "onRent": "Na cestách ({count})",
+        "calendar": "Kalendár"
       }
     },
     "checklistsPage": {
@@ -1063,7 +1092,10 @@
         "latest": "Posledná kontrola",
         "by": "vykonal(a) {name}",
         "history": "História ({n} skorších rezervácií)",
-        "historyHint": "Najnovšie hore. Porovnajte fotky z odovzdania a vrátenia a zistíte, kedy vzniklo poškodenie a kto kontroloval."
+        "historyHint": "Najnovšie hore. Porovnajte fotky z odovzdania a vrátenia a zistíte, kedy vzniklo poškodenie a kto kontroloval.",
+        "todoNow": "Treba urobiť teraz",
+        "todoNowEmpty": "Teraz nič netreba. Všetky vozidlá sú v poriadku.",
+        "allVans": "Všetky vozidlá ({n}) ›"
       }
     },
     "bookings": {
@@ -1704,7 +1736,8 @@
       "preparing": "Pripravuje sa",
       "onRent": "V prenájme",
       "liveLabel": "Aktuálny stav vozidla",
-      "outOfService": "Mimo prevádzky"
+      "outOfService": "Mimo prevádzky",
+      "needsCleaningStart": "Treba upratať · Začať"
     },
     "buttons": {
       "edit": "Upraviť",
@@ -2902,7 +2935,7 @@
     "officeIdPhotosTitle": "Zachytenie fotografie OP (voliteľné)",
     "officeIdPhotosDesc": "Priložte fotografiu OP zákazníka pre vaše záznamy. Je to voliteľné a zatiaľ nie je synchronizované.",
     "officeAddIdPhoto": "Pridať fotografiu OP",
-    "handoverCompleteButton": "Odovzdanie dokončené",
+    "handoverCompleteButton": "Dokončiť odovzdanie",
     "handoverErrorAuditIncomplete": "Pred dokončením odovzdania musia byť zaškrtnuté všetky položky auditu kontrolného zoznamu.",
     "handoverErrorMissingData": "Sú povinné údaje vozidla (km, palivo, AdBlue) a aspoň jedna fotografická dôkaz.",
     "handoverErrorOfficeIncomplete": "Musia byť dokončené všetky kancelárske potvrdenia (záloha, OP, zmluva).",
@@ -2914,11 +2947,11 @@
     "returnDocumentsReceived": "Doklady prijaté",
     "returnContractClosed": "Zmluva uzavretá",
     "returnDepositStatusTitle": "Stav zálohy",
-    "returnDepositReturned": "Vrátená zákazníkovi",
-    "returnDepositPendingAdmin": "Čaká na administratívne vrátenie",
-    "returnDepositHeldDamage": "Zadržaná z dôvodu poškodenia",
+    "returnDepositReturned": "Vrátiť teraz",
+    "returnDepositPendingAdmin": "Pošle ju kancelária",
+    "returnDepositHeldDamage": "Ponechať (poškodenie)",
     "returnErrorAuditIncomplete": "Pred dokončením vrátenia musia byť zaškrtnuté všetky položky auditu vrátenia.",
-    "returnErrorCloseIncomplete": "Musia byť dokončené všetky potvrdenia uzavretia pri vrátení (kľúče, doklady, zmluva).",
+    "returnErrorCloseIncomplete": "Potvrďte vrátenie kľúčov a dokladov a vyberte, čo bude so zálohou.",
     "returnErrorDepositRequired": "Pred dokončením vrátenia musí byť nastavený stav zálohy.",
     "returnErrorExtrasIncomplete": "Pred dokončením vrátenia musia byť všetky odovzdané doplnky označené ako vrátené.",
     "returnKmBelowHandover": "Kilometre pri vrátení nemôžu byť nižšie ako kilometre pri odovzdaní ({handoverKm} km).",
@@ -3018,7 +3051,19 @@
         "incomplete": "Označte každé vybavenie ako OK, poškodené alebo chýbajúce."
       }
     },
-    "freeStayNoDeposit": "Bez zálohy: osobitná dohoda (priatelia, rodina a zamestnanci)."
+    "freeStayNoDeposit": "Bez zálohy: osobitná dohoda (priatelia, rodina a zamestnanci).",
+    "finishBarLeft": "Zostáva {count}",
+    "finishReturnButton": "Dokončiť vrátenie",
+    "handoverMoreOptions": "Ďalšie možnosti",
+    "problemToggle": "Problém?",
+    "sectionDone": "{count} hotovo",
+    "autoTickContract": "Označené podľa podpísanej zmluvy",
+    "autoTickDeposit": "Označené podľa platieb",
+    "returnDepositKeepNote": "Sumu, ktorú si necháte, zadajte pri platbe zálohy v rezervácii.",
+    "returnDepositKeepLink": "Otvoriť platby",
+    "returnDoneTitle": "Vrátenie dokončené",
+    "returnDoneNext": "Teraz treba vozidlo upratať.",
+    "returnDoneStartCleaning": "Začať upratovanie"
   },
   "bookingsImport": {
     "backToBookings": "Späť na rezervácie",
@@ -7452,6 +7497,10 @@
         "arrange": {
           "tip": "Usporiadať: zoraďte si tieto polia podľa seba alebo niektoré skryte.",
           "more": "Mení sa to len pre vás, v tomto prehliadači. Ostatní majú svoje poradie."
+        },
+        "today": {
+          "tip": "Dnes: odovzdania, vrátenia, upratovanie a správy od hostí v poradí podľa času.",
+          "more": "Každý riadok má jedno tlačidlo priamo na úlohu. Nové dopyty a úlohy v kancelárii sú riadky pod zoznamom."
         }
       },
       "bookings": {

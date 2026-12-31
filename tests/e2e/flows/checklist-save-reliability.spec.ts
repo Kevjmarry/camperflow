@@ -55,6 +55,8 @@ const tick = (page: Page, id: string) => page.locator(`label[for="check-${id}"]`
 
 async function openNotes(page: Page, id: string): Promise<Locator> {
   const root = itemRoot(page, id);
+  // Note and flag sit behind "Problem?" (usability plan 2026-12-31).
+  if (await root.getByTestId('item-problem-toggle').count()) await root.getByTestId('item-problem-toggle').click();
   await root.getByTestId('item-notes-toggle').click();
   const input = root.getByTestId('item-notes-input');
   await expect(input).toBeVisible();

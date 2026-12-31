@@ -65,6 +65,7 @@ export const TOURS: Tour[] = [
   // ── H2: daily pages ──
   {
     id: 'operations', path: /^\/staff\/operations\/?$/, stops: [
+      { key: 'today', target: '#ops-today' }, // Today list (usability audit 2026-12-31)
       { key: 'nextUp', target: '#ops-section-next-up' },
       { key: 'attention', target: '#ops-section-attention' },
       { key: 'reminders', target: '#ops-section-reminders' },

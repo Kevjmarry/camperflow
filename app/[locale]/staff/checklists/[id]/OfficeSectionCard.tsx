@@ -10,6 +10,8 @@ type OfficeSectionCardProps = {
   isChecklistLocked: boolean;
   onToggleField: (field: HandoverField) => void;
   highlight?: boolean;
+  /** Fields the app ticked itself (PR 3): a short note says where the tick came from. */
+  autoNotes?: Partial<Record<HandoverField, string>>;
 };
 
 const OFFICE_FIELDS: { dbField: HandoverField; labelKey: string }[] = [
@@ -25,12 +27,14 @@ export default function OfficeSectionCard({
   isChecklistLocked,
   onToggleField,
   highlight,
+  autoNotes,
 }: OfficeSectionCardProps) {
   const t = useTranslations('checklistDetail');
   const noDeposit = noDepositNeeded(localInstance.bookings);
 
   return (
-    <div style={{
+    <div id="cf-office" style={{
+      scrollMarginTop: '80px',
       padding: '16px',
       display: 'flex',
       flexDirection: 'column',
@@ -66,6 +70,8 @@ export default function OfficeSectionCard({
             const box = (
               <label
                 key={dbField}
+                data-testid={`office-field-${dbField}`}
+                data-checked={checked ? 'true' : 'false'}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -113,6 +119,11 @@ export default function OfficeSectionCard({
                 </div>
                 <span className="label" style={{ fontWeight: 500, margin: 0 }}>
                   {t(labelKey as Parameters<typeof t>[0])}
+                  {checked && autoNotes?.[dbField] && (
+                    <span data-testid={`office-auto-${dbField}`} style={{ display: 'block', fontSize: '12px', fontWeight: 400, color: 'rgb(var(--muted))' }}>
+                      {autoNotes[dbField]}
+                    </span>
+                  )}
                 </span>
               </label>
             );

@@ -61,6 +61,13 @@ async function expectTapTargets(page: Page) {
     const b = await boxes.nth(i).boundingBox();
     expect(b && b.width >= MIN_TAP && b.height >= MIN_TAP, `tick box ${i}: ${JSON.stringify(b)}`).toBe(true);
   }
+  // Usability plan 2026-12-31: note and flag sit behind one "Problem?" button per row.
+  const problem = page.getByTestId('item-problem-toggle').first();
+  if (await problem.count()) {
+    const b = await problem.boundingBox();
+    expect(b && b.height >= MIN_TAP, `problem button: ${JSON.stringify(b)}`).toBe(true);
+    await problem.click();
+  }
   const note = page.getByTestId('item-notes-toggle').first();
   if (await note.count()) {
     const b = await note.boundingBox();
