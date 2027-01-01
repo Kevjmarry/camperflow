@@ -4654,6 +4654,14 @@
       "job_dropped": {
         "name": "Niekto odstúpil",
         "description": "Keď niekto odstúpi od upratovania alebo mechanickej úlohy."
+      },
+      "job_assigned": {
+        "name": "Priradená úloha",
+        "description": "Tebe, keď ti vedúci dá upratovanie alebo opravu, alebo zmení jej čas."
+      },
+      "job_to_assign": {
+        "name": "Úloha na rozdelenie",
+        "description": "Keď auto odíde do prenájmu a jeho upratovanie alebo oprava potrebuje niekoho, a znova 24 hodín pred ďalším odovzdaním, ak na nej stále nikto nie je."
       }
     },
     "guest": {
@@ -4864,7 +4872,17 @@
     "jobDropped": {
       "title": "Niekto odstúpil",
       "body": "{guest} odstúpil/a od {vehicle}."
-    }
+    },
+    "jobAssigned": {
+      "title": "Nová úloha pre teba",
+      "body": "{job}: {vehicle}, {window}. Podrobnosti v Moje úlohy."
+    },
+    "jobToAssign": {
+      "title": "Úloha na rozdelenie",
+      "body": "{job} pre {vehicle} potrebuje niekoho. Priraďte ju v Moje úlohy."
+    },
+    "jobTypeCleaning": "Upratovanie",
+    "jobTypeMechanical": "Technická kontrola"
   },
   "guestCheckin": {
     "whatsapp": {
@@ -9115,7 +9133,8 @@
       "booking_not_active": "Rezervácia je zrušená.",
       "too_late": "Neskoro: čas na odpoveď uplynul a miesto dostal niekto iný.",
       "failed": "Nepodarilo sa uložiť. Skúste znova.",
-      "trainee_full": "Táto úloha už má zaškoľovaného."
+      "trainee_full": "Táto úloha už má zaškoľovaného.",
+      "manager_assigns": "Tieto úlohy rozdeľuje vedúci."
     },
     "manageAdd": "Pridať",
     "managePick": "Pridať človeka…",
@@ -9135,8 +9154,33 @@
       "cannot_do": "Tento človek takú úlohu nerobí (zaškrtnite ju v jeho profile v Tíme).",
       "not_allowed": "Kto je na úlohe, môžu meniť len manažéri.",
       "not_found": "Medzitým sa to zmenilo. Obnovte stránku.",
-      "failed": "Nepodarilo sa uložiť. Skúste znova."
-    }
+      "failed": "Nepodarilo sa uložiť. Skúste znova.",
+      "bad_window": "Koniec musí byť po začiatku."
+    },
+    "introAssign": "Upratovanie a opravy rozdeľuje vedúci. Tvoje úlohy sú tu aj s časom.",
+    "modeLabel": "Ako sa rozdeľujú úlohy",
+    "modes": {
+      "assign": "Rozdeľuje vedúci",
+      "first_come": "Tím si berie, kto prv príde",
+      "earliest": "Tím si berie, skorší čas vyhráva"
+    },
+    "modeHelp": {
+      "assign": "Každú úlohu dáte konkrétnemu človeku s časovým oknom. Dostane notifikáciu a uvidí ju v Moje úlohy.",
+      "first_come": "Tím si berie voľné úlohy. Keď sú miesta obsadené, úloha je plná. Nikto nie je vytlačený.",
+      "earliest": "Tím si berie voľné úlohy; kto ponúkne skorší čas, získa miesto a ostatní sú požiadaní prispôsobiť sa. Ľudí, ktorých priradíte vy, nikto nevytlačí."
+    },
+    "modeSaved": "Uložené.",
+    "modeFailed": "Nepodarilo sa uložiť. Skúste znova.",
+    "openTitleAssign": "Úlohy na rozdelenie",
+    "assignPerson": "Človek",
+    "assignFrom": "Od",
+    "assignTo": "Do",
+    "assignButton": "Priradiť",
+    "assignPickFirst": "Najprv vyberte človeka.",
+    "assignDone": "Priradené. Dostal(a) správu.",
+    "assignedTag": "určil vedúci",
+    "windowTime": "{from}–{to}",
+    "cantDo": "Nemôžem"
   },
   "jobPay": {
     "periodLabel": "Obdobie",

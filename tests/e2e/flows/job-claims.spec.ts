@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { setJobMode } from '../fixtures/job-mode';
 import { zonedInput, zonedInputToIso } from '../../../lib/time/zonedInput';
 
 // My jobs (migration 239, Kevin 2026-12-31): cleaners and mechanics claim a booking's cleaning or
@@ -37,8 +38,10 @@ const claim = async (instance: string, when: Date) => {
   return data as { id?: string; error?: string; trainee?: boolean; job_time?: string };
 };
 
+let restoreJobMode: (() => Promise<void>) | null = null;
 test.beforeAll(async () => {
   ({ client: db } = await demoStaffClient()); // aborts unless the user is in the demo company
+  restoreJobMode = await setJobMode(db, 'earliest'); // 244: the demos start on 'assign'
   const { data: { user } } = await db.auth.getUser();
   const { data: p, error } = await db.from('staff_profiles')
     .select('profile_id, role, can_manage, can_clean, can_mechanical, is_trainee')
@@ -69,6 +72,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
+  if (restoreJobMode) await restoreJobMode();
   if (!db) return;
   await db.from('staff_unavailability').delete().eq('company_id', DEMO_COMPANY_ID).eq('note', NOTE);
   for (const id of [tb?.bookingId, nextId]) if (id) await db.from('bookings').delete().eq('id', id).eq('company_id', DEMO_COMPANY_ID);

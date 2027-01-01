@@ -4654,6 +4654,14 @@
       "job_dropped": {
         "name": "Ktoś zrezygnował",
         "description": "Gdy ktoś zrezygnuje ze sprzątania lub zadania mechanicznego."
+      },
+      "job_assigned": {
+        "name": "Przydzielone zadanie",
+        "description": "Do ciebie, gdy kierownik da ci sprzątanie lub naprawę albo zmieni jej godzinę."
+      },
+      "job_to_assign": {
+        "name": "Zadanie do przydzielenia",
+        "description": "Gdy pojazd wyjeżdża na wynajem, a jego sprzątanie lub naprawa potrzebuje kogoś, i ponownie 24 godziny przed kolejnym wydaniem, jeśli nadal nikt nie jest przypisany."
       }
     },
     "guest": {
@@ -4864,7 +4872,17 @@
     "jobDropped": {
       "title": "Ktoś zrezygnował",
       "body": "{guest} zrezygnował(a) z {vehicle}."
-    }
+    },
+    "jobAssigned": {
+      "title": "Nowe zadanie dla ciebie",
+      "body": "{job}: {vehicle}, {window}. Szczegóły w Moje zadania."
+    },
+    "jobToAssign": {
+      "title": "Zadanie do przydzielenia",
+      "body": "{job} dla {vehicle} potrzebuje kogoś. Przydziel je w Moje zadania."
+    },
+    "jobTypeCleaning": "Sprzątanie",
+    "jobTypeMechanical": "Przegląd techniczny"
   },
   "guestCheckin": {
     "whatsapp": {
@@ -9115,7 +9133,8 @@
       "booking_not_active": "Rezerwacja jest anulowana.",
       "too_late": "Za późno: czas na odpowiedź minął i miejsce dostał ktoś inny.",
       "failed": "Nie udało się zapisać. Spróbuj ponownie.",
-      "trainee_full": "To zadanie ma już praktykanta."
+      "trainee_full": "To zadanie ma już praktykanta.",
+      "manager_assigns": "Te zadania przydziela kierownik."
     },
     "manageAdd": "Dodaj",
     "managePick": "Dodaj osobę…",
@@ -9135,8 +9154,33 @@
       "cannot_do": "Ta osoba nie wykonuje takich zadań (zaznacz to w jej profilu w Zespole).",
       "not_allowed": "Tylko menedżerowie mogą zmieniać, kto jest przy zadaniu.",
       "not_found": "W międzyczasie coś się zmieniło. Odśwież stronę.",
-      "failed": "Nie udało się zapisać. Spróbuj ponownie."
-    }
+      "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+      "bad_window": "Koniec musi być po początku."
+    },
+    "introAssign": "Sprzątanie i naprawy przydziela kierownik. Twoje zadania są tutaj razem z godziną.",
+    "modeLabel": "Jak przydzielane są zadania",
+    "modes": {
+      "assign": "Przydziela kierownik",
+      "first_come": "Zespół wybiera, kto pierwszy",
+      "earliest": "Zespół wybiera, wcześniejsza godzina wygrywa"
+    },
+    "modeHelp": {
+      "assign": "Każde zadanie dajesz konkretnej osobie z przedziałem czasu. Dostaje powiadomienie i widzi je w Moje zadania.",
+      "first_come": "Zespół bierze wolne zadania. Gdy miejsca są zajęte, zadanie jest pełne. Nikt nie jest wypychany.",
+      "earliest": "Zespół bierze wolne zadania; kto zaproponuje wcześniejszą godzinę, zajmuje miejsce, a pozostali są proszeni o dopasowanie. Osób przydzielonych przez ciebie nikt nie wypchnie."
+    },
+    "modeSaved": "Zapisano.",
+    "modeFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "openTitleAssign": "Zadania do przydzielenia",
+    "assignPerson": "Osoba",
+    "assignFrom": "Od",
+    "assignTo": "Do",
+    "assignButton": "Przydziel",
+    "assignPickFirst": "Najpierw wybierz osobę.",
+    "assignDone": "Przydzielono. Osoba dostała wiadomość.",
+    "assignedTag": "przydzielił kierownik",
+    "windowTime": "{from}–{to}",
+    "cantDo": "Nie mogę"
   },
   "jobPay": {
     "periodLabel": "Okres",

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
+import { zonedInputToIso } from '@/lib/time/zonedInput'
 import { useCanManage } from '@/components/staff/useCanManage'
 import { useConfirm } from '@/components/ui/useConfirm'
 
@@ -16,12 +17,13 @@ import { useConfirm } from '@/components/ui/useConfirm'
 type JobType = 'cleaning' | 'mechanical'
 type Row = {
   id: string; profile_id: string; checklist_instance_id: string; job_type: JobType; planned_at: string; status: string; is_trainee: boolean
+  window_end: string | null; assigned: boolean
   staff: { name: string | null; email: string | null } | null
 }
 type Inst = { id: string; checklist_type: JobType; status: string }
 type Person = { profile_id: string; name: string | null; email: string | null; can_clean: boolean | null; can_mechanical: boolean | null; is_trainee: boolean | null }
 
-const ERRORS = ['full', 'trainee_full', 'already_on', 'cannot_do', 'not_allowed', 'not_found']
+const ERRORS = ['full', 'trainee_full', 'already_on', 'cannot_do', 'not_allowed', 'not_found', 'bad_window']
 const small: React.CSSProperties = { fontSize: 13, padding: '4px 10px', minHeight: 32 }
 
 export default function BookingJobClaims({ bookingId, companyId, locale }: { bookingId: string; companyId: string; locale: string }) {
@@ -42,7 +44,7 @@ export default function BookingJobClaims({ bookingId, companyId, locale }: { boo
   useEffect(() => {
     let off = false
     supabase.from('job_claims')
-      .select('id, profile_id, checklist_instance_id, job_type, planned_at, status, is_trainee, staff:staff_profiles!job_claims_profile_id_fkey(name, email)')
+      .select('id, profile_id, checklist_instance_id, job_type, planned_at, status, is_trainee, window_end, assigned, staff:staff_profiles!job_claims_profile_id_fkey(name, email)')
       .eq('company_id', companyId).eq('booking_id', bookingId).in('status', ['active', 'needs_reply'])
       .order('planned_at')
       .then(({ data }) => { if (!off) setRows((data ?? []) as unknown as Row[]) })
@@ -76,9 +78,16 @@ export default function BookingJobClaims({ bookingId, companyId, locale }: { boo
     const doneNote = inst.status === 'completed' ? `\n${t('manageDoneNote')}` : ''
     if (!(await askConfirm(question + doneNote, { danger: action === 'remove' }))) return
     setBusy(true); setMsg(null)
-    const { data, error } = await supabase.rpc('manage_job_claim', {
-      p_instance_id: inst.id, p_action: action, p_profile_id: profileId ?? null, p_claim_id: claim?.id ?? null,
-    })
+    // 244: Add with a from/to time gives the person that window (assign_job); without, the job's time.
+    const win = action === 'add' ? pick[`from:${inst.id}`] && pick[`to:${inst.id}`] ? { from: pick[`from:${inst.id}`], to: pick[`to:${inst.id}`] } : null : null
+    const { data, error } = win
+      ? await supabase.rpc('assign_job', {
+          p_instance_id: inst.id, p_profile_id: profileId ?? null,
+          p_start: zonedInputToIso(win.from, tz), p_end: zonedInputToIso(win.to, tz),
+        })
+      : await supabase.rpc('manage_job_claim', {
+          p_instance_id: inst.id, p_action: action, p_profile_id: profileId ?? null, p_claim_id: claim?.id ?? null,
+        })
     setBusy(false)
     const res = data as { ok?: boolean; error?: string } | null
     if (error || !res?.ok) {
@@ -86,7 +95,7 @@ export default function BookingJobClaims({ bookingId, companyId, locale }: { boo
       setMsg({ job: inst.id, ok: false, text: t(`manageErrors.${code}`) })
       return
     }
-    setPick((all) => ({ ...all, [inst.id]: '', [`swap:${claim?.id}`]: '' }))
+    setPick((all) => ({ ...all, [inst.id]: '', [`swap:${claim?.id}`]: '', [`from:${inst.id}`]: '', [`to:${inst.id}`]: '' }))
     setMsg({ job: inst.id, ok: true, text: t('manageSaved') })
     reload()
   }
@@ -96,6 +105,10 @@ export default function BookingJobClaims({ bookingId, companyId, locale }: { boo
   if (rows.length === 0 && !(manager && insts.length > 0)) return null
   const time = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date(iso))
   const nameOf = (r: Row) => r.staff?.name || r.staff?.email || '?'
+  const hhmm = (iso: string) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date(iso))
+  // 244: an assigned window shows as "Fri 3 May, 10:00–13:00"; a person a manager put on is marked.
+  const when = (r: Row) => (r.window_end ? t('windowTime', { from: time(r.planned_at), to: hhmm(r.window_end) }) : time(r.planned_at))
+    + (r.assigned ? ` (${t('assignedTag')})` : '')
   const canDo = (p: Person, type: JobType) => type === 'cleaning' ? !!(p.can_clean || p.is_trainee) : !!p.can_mechanical
 
   // Staff view (and jobs without a checklist row for managers): one line per job.
@@ -103,7 +116,7 @@ export default function BookingJobClaims({ bookingId, companyId, locale }: { boo
     const mine = rows.filter((r) => r.job_type === type)
     if (!mine.length) return null
     const names = mine.filter((r) => !r.is_trainee)
-      .map((r) => `${nameOf(r)} ${time(r.planned_at)}${r.status === 'needs_reply' ? ` (${t('asked')})` : ''}`).join(', ')
+      .map((r) => `${nameOf(r)} ${when(r)}${r.status === 'needs_reply' ? ` (${t('asked')})` : ''}`).join(', ')
     const trainees = mine.filter((r) => r.is_trainee).length
     return (
       <div key={type} data-testid={`booking-job-${type}`} style={{ fontSize: 14 }}>
@@ -141,7 +154,7 @@ export default function BookingJobClaims({ bookingId, companyId, locale }: { boo
           return (
             <div key={r.id} data-testid="booking-job-person" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
               <span style={{ minWidth: 0 }}>
-                {nameOf(r)}{r.is_trainee ? ` (${t('traineeTag')})` : ''} · {time(r.planned_at)}{r.status === 'needs_reply' ? ` (${t('asked')})` : ''}
+                {nameOf(r)}{r.is_trainee ? ` (${t('traineeTag')})` : ''} · {when(r)}{r.status === 'needs_reply' ? ` (${t('asked')})` : ''}
               </span>
               <button type="button" className="btn" style={small} disabled={busy} data-testid="booking-job-remove" onClick={() => manage(inst, 'remove', undefined, r)}>
                 {t('manageRemove')}
@@ -164,6 +177,12 @@ export default function BookingJobClaims({ bookingId, companyId, locale }: { boo
               <option value="">{t('managePick')}</option>
               {addable.map((p) => <option key={p.profile_id} value={p.profile_id}>{p.name || p.email}{p.is_trainee ? ` (${t('traineeTag')})` : ''}</option>)}
             </select>
+            <input type="datetime-local" className="input" aria-label={t('assignFrom')} data-testid="booking-job-add-from" disabled={busy}
+              value={pick[`from:${inst.id}`] ?? ''} style={{ ...small, maxWidth: 200 }}
+              onChange={(e) => setPick((all) => ({ ...all, [`from:${inst.id}`]: e.target.value }))} />
+            <input type="datetime-local" className="input" aria-label={t('assignTo')} data-testid="booking-job-add-to" disabled={busy}
+              value={pick[`to:${inst.id}`] ?? ''} style={{ ...small, maxWidth: 200 }}
+              onChange={(e) => setPick((all) => ({ ...all, [`to:${inst.id}`]: e.target.value }))} />
             <button type="button" className="btn btn-secondary" style={small} disabled={busy || !pick[inst.id]} data-testid="booking-job-add"
               onClick={() => manage(inst, 'add', pick[inst.id])}>
               {t('manageAdd')}

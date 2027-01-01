@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { setJobMode } from '../fixtures/job-mode';
 
 // Managers decide who is on a job (migration 243, Kevin 2026-12-31): add, remove or swap a person on
 // a booking's cleaning, before or after the work; after the work the change also changes pay. One
@@ -39,8 +40,10 @@ const myLiveClaim = async () => {
   return data as { id: string; status: string; counted_at: string | null; is_trainee: boolean } | null;
 };
 
+let restoreJobMode: (() => Promise<void>) | null = null;
 test.beforeAll(async () => {
   ({ client: db } = await demoStaffClient()); // aborts unless the user is in the demo company
+  restoreJobMode = await setJobMode(db, 'earliest'); // 244: the demos start on 'assign'
   const { data: { user } } = await db.auth.getUser();
   const { data: p, error } = await db.from('staff_profiles')
     .select('profile_id, role, can_manage, can_clean, can_mechanical, is_trainee')
@@ -60,6 +63,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
+  if (restoreJobMode) await restoreJobMode();
   if (!db) return;
   if (tb?.bookingId) await db.from('bookings').delete().eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
   if (original) await setMe(original);

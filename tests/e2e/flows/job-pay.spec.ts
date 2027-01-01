@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { setJobMode } from '../fixtures/job-mode';
 
 // Cleaning pay (migration 240, Kevin 2026-12-31): a manager sets a person's rate per cleaning; a
 // cleaning counts when the person claimed it, ticked an item and the checklist is completed, with the
@@ -42,8 +43,10 @@ const myRow = async (): Promise<PayRow | undefined> => {
   return (data as { rows: PayRow[] }).rows.find((r) => r.mine);
 };
 
+let restoreJobMode: (() => Promise<void>) | null = null;
 test.beforeAll(async () => {
   ({ client: db } = await demoStaffClient()); // aborts unless the user is in the demo company
+  restoreJobMode = await setJobMode(db, 'earliest'); // 244: the demos start on 'assign'
   const { data: { user } } = await db.auth.getUser();
   uid = user!.id;
   const { data: p, error } = await db.from('staff_profiles')
@@ -67,6 +70,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
+  if (restoreJobMode) await restoreJobMode();
   if (!db || !me?.manager) return;
   if (payoutId) await db.from('staff_payouts').delete().eq('id', payoutId).eq('company_id', DEMO_COMPANY_ID);
   if (tb) await db.from('bookings').delete().eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);

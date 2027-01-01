@@ -4654,6 +4654,14 @@
       "job_dropped": {
         "name": "Cleaner dropped out",
         "description": "When someone drops out of a cleaning or mechanical job."
+      },
+      "job_assigned": {
+        "name": "Job assigned to you",
+        "description": "To you, when a manager gives you a cleaning or repair job, or changes its time."
+      },
+      "job_to_assign": {
+        "name": "Job to give out",
+        "description": "When a van goes out on rent and its cleaning or repair job needs someone, and again 24 hours before the next handover if still nobody is on it."
       }
     },
     "guest": {
@@ -4864,7 +4872,17 @@
     "jobDropped": {
       "title": "Someone dropped out",
       "body": "{guest} dropped out of {vehicle}."
-    }
+    },
+    "jobAssigned": {
+      "title": "New job for you",
+      "body": "{job}: {vehicle}, {window}. Details on My jobs."
+    },
+    "jobToAssign": {
+      "title": "Job to give out",
+      "body": "{job} for {vehicle} needs someone. Assign it on My jobs."
+    },
+    "jobTypeCleaning": "Cleaning",
+    "jobTypeMechanical": "Repair check"
   },
   "guestCheckin": {
     "whatsapp": {
@@ -9115,7 +9133,8 @@
       "booking_not_active": "The booking is cancelled.",
       "too_late": "Too late: the answer time has passed and your place went to someone else.",
       "failed": "Could not save. Try again.",
-      "trainee_full": "This job already has its trainee."
+      "trainee_full": "This job already has its trainee.",
+      "manager_assigns": "Your manager gives out these jobs."
     },
     "manageAdd": "Add",
     "managePick": "Add a person…",
@@ -9135,8 +9154,33 @@
       "cannot_do": "That person doesn't do this kind of job (tick it on their Team profile).",
       "not_allowed": "Only managers can change who is on a job.",
       "not_found": "That changed meanwhile. Reload the page.",
-      "failed": "Could not save. Try again."
-    }
+      "failed": "Could not save. Try again.",
+      "bad_window": "The end time must be after the start time."
+    },
+    "introAssign": "Your manager gives out the cleaning and repair jobs. Yours show here with their time.",
+    "modeLabel": "How jobs are given out",
+    "modes": {
+      "assign": "Manager assigns",
+      "first_come": "Staff pick, first come first served",
+      "earliest": "Staff pick, earlier time wins"
+    },
+    "modeHelp": {
+      "assign": "You give each job to a person with a time window. They get a push and see it in My jobs.",
+      "first_come": "Staff take open jobs. Once the places are taken the job is full. Nobody is bumped.",
+      "earliest": "Staff take open jobs; someone offering an earlier time takes the place and the others are asked to match it. People you assign are never bumped."
+    },
+    "modeSaved": "Saved.",
+    "modeFailed": "Could not save. Try again.",
+    "openTitleAssign": "Jobs to give out",
+    "assignPerson": "Person",
+    "assignFrom": "From",
+    "assignTo": "Until",
+    "assignButton": "Assign",
+    "assignPickFirst": "Pick a person first.",
+    "assignDone": "Assigned. They have been told.",
+    "assignedTag": "set by manager",
+    "windowTime": "{from}–{to}",
+    "cantDo": "Can't do it"
   },
   "jobPay": {
     "periodLabel": "Period",

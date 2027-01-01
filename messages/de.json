@@ -4654,6 +4654,14 @@
       "job_dropped": {
         "name": "Jemand ist ausgestiegen",
         "description": "Wenn jemand aus einer Reinigung oder einem Werkstattauftrag aussteigt."
+      },
+      "job_assigned": {
+        "name": "Auftrag zugeteilt",
+        "description": "An dich, wenn die Leitung dir eine Reinigung oder Reparatur gibt oder ihre Zeit ändert."
+      },
+      "job_to_assign": {
+        "name": "Auftrag zu vergeben",
+        "description": "Wenn ein Fahrzeug vermietet wird und seine Reinigung oder Reparatur jemanden braucht, und erneut 24 Stunden vor der nächsten Übergabe, falls noch niemand eingeteilt ist."
       }
     },
     "guest": {
@@ -4864,7 +4872,17 @@
     "jobDropped": {
       "title": "Jemand ist ausgestiegen",
       "body": "{guest} ist aus {vehicle} ausgestiegen."
-    }
+    },
+    "jobAssigned": {
+      "title": "Neuer Auftrag für dich",
+      "body": "{job}: {vehicle}, {window}. Details unter Meine Aufträge."
+    },
+    "jobToAssign": {
+      "title": "Auftrag zu vergeben",
+      "body": "{job} für {vehicle} braucht jemanden. Teile ihn unter Meine Aufträge zu."
+    },
+    "jobTypeCleaning": "Reinigung",
+    "jobTypeMechanical": "Technik-Check"
   },
   "guestCheckin": {
     "whatsapp": {
@@ -9115,7 +9133,8 @@
       "booking_not_active": "Die Buchung ist storniert.",
       "too_late": "Zu spät: die Antwortzeit ist vorbei und dein Platz ging an jemand anderen.",
       "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
-      "trainee_full": "Dieser Auftrag hat schon seinen Azubi."
+      "trainee_full": "Dieser Auftrag hat schon seinen Azubi.",
+      "manager_assigns": "Diese Aufträge verteilt deine Leitung."
     },
     "manageAdd": "Hinzufügen",
     "managePick": "Person hinzufügen…",
@@ -9135,8 +9154,33 @@
       "cannot_do": "Diese Person macht diese Art Auftrag nicht (im Team-Profil ankreuzen).",
       "not_allowed": "Nur Manager können ändern, wer bei einem Auftrag ist.",
       "not_found": "Das hat sich inzwischen geändert. Seite neu laden.",
-      "failed": "Konnte nicht speichern. Bitte erneut versuchen."
-    }
+      "failed": "Konnte nicht speichern. Bitte erneut versuchen.",
+      "bad_window": "Das Ende muss nach dem Beginn liegen."
+    },
+    "introAssign": "Reinigungen und Reparaturen verteilt deine Leitung. Deine stehen hier mit ihrer Zeit.",
+    "modeLabel": "Wie Aufträge verteilt werden",
+    "modes": {
+      "assign": "Leitung teilt zu",
+      "first_come": "Team wählt, wer zuerst kommt",
+      "earliest": "Team wählt, frühere Zeit gewinnt"
+    },
+    "modeHelp": {
+      "assign": "Du gibst jeden Auftrag einer Person mit Zeitfenster. Sie bekommt eine Mitteilung und sieht ihn unter Meine Aufträge.",
+      "first_come": "Das Team nimmt offene Aufträge. Sind die Plätze vergeben, ist der Auftrag voll. Niemand wird verdrängt.",
+      "earliest": "Das Team nimmt offene Aufträge; wer eine frühere Zeit anbietet, bekommt den Platz und die anderen werden gebeten, mitzuziehen. Von dir zugeteilte Personen werden nie verdrängt."
+    },
+    "modeSaved": "Gespeichert.",
+    "modeFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+    "openTitleAssign": "Zu verteilende Aufträge",
+    "assignPerson": "Person",
+    "assignFrom": "Von",
+    "assignTo": "Bis",
+    "assignButton": "Zuteilen",
+    "assignPickFirst": "Wähle zuerst eine Person.",
+    "assignDone": "Zugeteilt. Die Person wurde benachrichtigt.",
+    "assignedTag": "von Leitung",
+    "windowTime": "{from}–{to}",
+    "cantDo": "Kann ich nicht"
   },
   "jobPay": {
     "periodLabel": "Zeitraum",

@@ -21,6 +21,13 @@ export type Job = {
   job_time: string | null; places: number; claims: JobClaim[]
 }
 type Board = { jobs: Job[]; me: { profile_id: string; can_clean: boolean; can_mechanical: boolean; is_trainee: boolean; can_manage: boolean } }
+// 244: how the company gives out jobs; the people a manager can give a job to; per claim, the window
+// end and whether a manager put the person on (they can't be bumped).
+export type JobMode = 'assign' | 'first_come' | 'earliest'
+type Person = { profile_id: string; name: string | null; email: string | null; can_clean: boolean | null; can_mechanical: boolean | null; is_trainee: boolean }
+type ClaimExtra = { window_end: string | null; assigned: boolean }
+const MODES: JobMode[] = ['assign', 'first_come', 'earliest']
+const ASSIGN_ERRORS = ['full', 'trainee_full', 'already_on', 'cannot_do', 'not_allowed', 'not_found', 'bad_window']
 
 const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-4)', border: '1px solid rgb(var(--border))', borderRadius: '12px', minWidth: 0 }
 const muted: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: 13 }
@@ -40,12 +47,24 @@ export default function JobBoard({ locale }: { locale: string }) {
     const planned = toLocalInput(Date.parse(j.job_time))
     return planned > min ? planned : min
   }
+  // 244: an assigned window ends 3 hours after it starts, or a minute before the next handover.
+  const defaultEnd = (j: Job, from: string) => {
+    const end = Date.parse(zonedInputToIso(from, tz)) + 3 * 3_600_000
+    const cap = j.next_pickup_at ? Date.parse(j.next_pickup_at) - 60_000 : Infinity
+    return toLocalInput(Math.min(end, cap))
+  }
   const supabase = useMemo(() => createClient(), [])
   const [board, setBoard] = useState<Board | null>(null)
   const [loaded, setLoaded] = useState(false)
   const [picked, setPicked] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ id: string; ok: boolean; text: string } | null>(null)
+  const companyId = useTheme().company?.id
+  const [mode, setMode] = useState<JobMode | null>(null)
+  const [modeMsg, setModeMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [extras, setExtras] = useState<Record<string, ClaimExtra>>({})
+  const [staffList, setStaffList] = useState<Person[]>([])
+  const [assignPick, setAssignPick] = useState<Record<string, { who?: string; from?: string; to?: string }>>({})
 
   // Reload after every claim, answer or drop-out.
   const [tick, setTick] = useState(0)
@@ -59,11 +78,43 @@ export default function JobBoard({ locale }: { locale: string }) {
     }).then(({ data }) => {
       if (off) return
       const res = data as (Board & { error?: string }) | null
-      setBoard(res && !res.error && Array.isArray(res.jobs) ? res : null)
+      const ok = res && !res.error && Array.isArray(res.jobs) ? res : null
+      setBoard(ok)
       setLoaded(true)
+      // 244: window end + "put on by a manager" of the claims shown.
+      const ids = (ok?.jobs ?? []).flatMap((j) => j.claims.map((c) => c.id))
+      if (ids.length) {
+        supabase.from('job_claims').select('id, window_end, assigned').in('id', ids).then(({ data: rows }) => {
+          if (off) return
+          setExtras(Object.fromEntries(((rows ?? []) as { id: string; window_end: string | null; assigned: boolean }[]).map((r) => [r.id, { window_end: r.window_end, assigned: r.assigned }])))
+        })
+      } else setExtras({})
     })
     return () => { off = true }
   }, [supabase, tick])
+
+  // 244: the company's job mode, and (managers) who can be given a job.
+  useEffect(() => {
+    if (!companyId) return
+    let off = false
+    supabase.from('company_settings').select('job_mode').eq('id', companyId).maybeSingle().then(({ data }) => {
+      if (!off) setMode(((data as { job_mode?: JobMode } | null)?.job_mode) ?? 'assign')
+    })
+    supabase.from('staff_profiles').select('profile_id, name, email, can_clean, can_mechanical, is_trainee')
+      .eq('company_id', companyId).eq('active', true).order('name').then(({ data }) => {
+        if (!off) setStaffList(((data ?? []) as Person[]).filter((x) => x.can_clean || x.can_mechanical || x.is_trainee))
+      })
+    return () => { off = true }
+  }, [supabase, companyId, tick])
+
+  const saveMode = async (next: JobMode) => {
+    if (!companyId) return
+    setModeMsg(null)
+    const { data, error } = await supabase.from('company_settings').update({ job_mode: next }).eq('id', companyId).select('id')
+    if (error || !data?.length) { setModeMsg({ ok: false, text: t('modeFailed') }); return }
+    setMode(next)
+    setModeMsg({ ok: true, text: t('modeSaved') })
+  }
 
   const fmt = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date(iso))
   const dayKey = (iso: string) => toLocalInput(Date.parse(iso)).slice(0, 10)
@@ -77,7 +128,7 @@ export default function JobBoard({ locale }: { locale: string }) {
     setBusy(null)
     const res = data as { id?: string; error?: string } | null
     if (error || !res?.id) {
-      const code = res?.error && ['outside_window', 'time_off', 'full', 'trainee_full', 'already_claimed', 'not_allowed', 'job_done', 'booking_not_active'].includes(res.error) ? res.error : 'failed'
+      const code = res?.error && ['outside_window', 'time_off', 'full', 'trainee_full', 'manager_assigns', 'already_claimed', 'not_allowed', 'job_done', 'booking_not_active'].includes(res.error) ? res.error : 'failed'
       setMsg({ id: job.instance_id, ok: false, text: t(`errors.${code}`) })
       return
     }
@@ -92,6 +143,27 @@ export default function JobBoard({ locale }: { locale: string }) {
     if (res?.error === 'too_late') setMsg({ id: claimId, ok: false, text: t('errors.too_late') })
     load()
   }
+  const assign = async (job: Job) => {
+    const pick = assignPick[job.instance_id] ?? {}
+    const from = pick.from || defaultTime(job)
+    const to = pick.to || defaultEnd(job, from)
+    if (!pick.who) { setMsg({ id: job.instance_id, ok: false, text: t('assignPickFirst') }); return }
+    setBusy(job.instance_id); setMsg(null)
+    const { data, error } = await supabase.rpc('assign_job', {
+      p_instance_id: job.instance_id, p_profile_id: pick.who,
+      p_start: zonedInputToIso(from, tz), p_end: zonedInputToIso(to, tz),
+    })
+    setBusy(null)
+    const res = data as { ok?: boolean; error?: string } | null
+    if (error || !res?.ok) {
+      const code = res?.error && ASSIGN_ERRORS.includes(res.error) ? res.error : 'failed'
+      setMsg({ id: job.instance_id, ok: false, text: t(`manageErrors.${code}`) })
+      return
+    }
+    setAssignPick((all) => ({ ...all, [job.instance_id]: {} }))
+    setMsg({ id: job.instance_id, ok: true, text: t('assignDone') })
+    load()
+  }
   const drop = async (claimId: string) => {
     setBusy(claimId)
     await supabase.rpc('withdraw_job_claim', { p_claim_id: claimId })
@@ -104,6 +176,7 @@ export default function JobBoard({ locale }: { locale: string }) {
   const { me } = board
   if (!me.can_clean && !me.can_mechanical && !me.is_trainee && !me.can_manage) return null
 
+  const assignMode = mode === 'assign'
   const mineOf = (j: Job) => j.claims.find((c) => c.mine)
   const asks = board.jobs.filter((j) => mineOf(j)?.status === 'needs_reply')
   const mine = board.jobs.filter((j) => mineOf(j)?.status === 'active')
@@ -118,16 +191,31 @@ export default function JobBoard({ locale }: { locale: string }) {
   const people = (j: Job) => {
     const regular = j.claims.filter((c) => !c.is_trainee)
     const trainees = j.claims.filter((c) => c.is_trainee)
-    const names = regular.map((c) => `${c.name ?? '?'}${c.status === 'needs_reply' ? ` (${t('asked')})` : ''}`).join(', ')
+    const names = regular.map((c) => `${c.name ?? '?'}${c.status === 'needs_reply' ? ` (${t('asked')})` : ''}${extras[c.id]?.assigned ? ` (${t('assignedTag')})` : ''}`).join(', ')
     const taken = t('places', { taken: regular.length, places: j.places })
     return [taken, names, trainees.length ? t('trainees', { count: trainees.length }) : ''].filter(Boolean).join(' · ')
   }
   const typeLabel = (j: Job) => t(j.job_type === 'mechanical' ? 'typeMechanical' : 'typeCleaning')
+  const timeOnly = (iso: string) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date(iso))
+  const claimTime = (c: JobClaim) => extras[c.id]?.window_end ? t('windowTime', { from: fmt(c.planned_at), to: timeOnly(extras[c.id]!.window_end!) }) : fmt(c.planned_at)
+  const canDoJob = (p: Person, j: Job) => j.job_type === 'cleaning' ? !!(p.can_clean || p.is_trainee) : !!p.can_mechanical
 
   return (
     <section data-testid="jobs-board" data-loaded="true" style={card}>
       <strong>{t('title')}</strong>
-      <p style={muted}>{t('intro')}</p>
+      <p style={muted}>{assignMode && !me.can_manage ? t('introAssign') : t('intro')}</p>
+
+      {me.can_manage && mode && (
+        <div data-testid="jobs-mode" data-mode={mode} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 'var(--space-3)', borderRadius: 10, background: 'rgb(var(--surface-2, var(--border)) / 0.35)' }}>
+          <label htmlFor="jobs-mode-select" style={{ fontWeight: 600, fontSize: 14 }}>{t('modeLabel')}</label>
+          <select id="jobs-mode-select" className="input" data-testid="jobs-mode-select" value={mode} style={{ maxWidth: 360 }}
+            onChange={(e) => saveMode(e.target.value as JobMode)}>
+            {MODES.map((m) => <option key={m} value={m}>{t(`modes.${m}`)}</option>)}
+          </select>
+          <span style={muted}>{t(`modeHelp.${mode}`)}</span>
+          {modeMsg && <span data-testid="jobs-mode-msg" role="status" style={{ fontSize: 13, color: modeMsg.ok ? 'rgb(var(--success))' : 'rgb(var(--error))' }}>{modeMsg.text}</span>}
+        </div>
+      )}
 
       {asks.length > 0 && (
         <div data-testid="jobs-asks" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
@@ -155,17 +243,18 @@ export default function JobBoard({ locale }: { locale: string }) {
           return (
             <div key={j.instance_id} data-testid="jobs-mine-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: 'var(--space-2) var(--space-3)', borderRadius: 10, background: 'rgb(var(--success) / 0.08)' }}>
               <span style={{ fontSize: 14, minWidth: 0 }}>
-                <strong>{fmt(c.planned_at)}</strong> · {typeLabel(j)} · {van(j)}
+                <strong data-testid="jobs-mine-time">{claimTime(c)}</strong> · {typeLabel(j)} · {van(j)}
                 <span style={{ ...muted, display: 'block' }}>{windowText(j)} · {people(j)}</span>
               </span>
-              <button type="button" className="btn" disabled={busy === c.id} data-testid="jobs-drop" onClick={() => drop(c.id)}>{t('drop')}</button>
+              <button type="button" className="btn" disabled={busy === c.id} data-testid="jobs-drop" onClick={() => drop(c.id)}>{assignMode || extras[c.id]?.assigned ? t('cantDo') : t('drop')}</button>
             </div>
           )
         })}
       </div>
 
+      {(!assignMode || me.can_manage) && (
       <div data-testid="jobs-open" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-        <span style={{ fontWeight: 600, fontSize: 14 }}>{t('openTitle')}</span>
+        <span style={{ fontWeight: 600, fontSize: 14 }}>{assignMode ? t('openTitleAssign') : t('openTitle')}</span>
         {open.length === 0 && <p style={muted}>{t('openEmpty')}</p>}
         {[...byDay.entries()].map(([k, jobs]) => (
           <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -183,7 +272,7 @@ export default function JobBoard({ locale }: { locale: string }) {
                   <span style={{ fontSize: 14 }}><strong>{typeLabel(j)}</strong> · {van(j)}</span>
                   <span style={muted}>{windowText(j)}</span>
                   <span style={muted} data-testid="jobs-people">{people(j)}{j.job_time ? ` · ${t('jobTime', { time: fmt(j.job_time) })}` : ''}</span>
-                  {canDo && (
+                  {canDo && !assignMode && (
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                       <input type="datetime-local" className="input" aria-label={t('whenLabel')} data-testid="jobs-when"
                         min={min} max={max} value={value}
@@ -195,11 +284,33 @@ export default function JobBoard({ locale }: { locale: string }) {
                       {full && !me.is_trainee && !earlier && <span style={muted}>{t('fullHint')}</span>}
                     </div>
                   )}
-                  {canDo && earlier && (
+                  {canDo && !assignMode && earlier && (
                     <span data-testid="jobs-earlier-note" style={{ fontSize: 13, color: 'rgb(var(--warning))' }}>
                       {t(j.job_type === 'mechanical' ? 'earlierNoteMechanical' : 'earlierNote')}
                     </span>
                   )}
+                  {me.can_manage && (() => {
+                    const pick = assignPick[j.instance_id] ?? {}
+                    const from = pick.from ?? defaultTime(j)
+                    const to = pick.to ?? defaultEnd(j, from)
+                    const onJob = new Set(j.claims.map((c) => c.profile_id))
+                    const choices = staffList.filter((p) => canDoJob(p, j) && !onJob.has(p.profile_id))
+                    const set = (patch: { who?: string; from?: string; to?: string }) => setAssignPick((all) => ({ ...all, [j.instance_id]: { ...all[j.instance_id], ...patch } }))
+                    return (
+                      <div data-testid="jobs-assign-box" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', paddingTop: 4, borderTop: '1px dashed rgb(var(--border))' }}>
+                        <select className="input" aria-label={t('assignPerson')} data-testid="jobs-assign-person" value={pick.who ?? ''} style={{ maxWidth: 200 }}
+                          onChange={(e) => set({ who: e.target.value || undefined })}>
+                          <option value="">{t('assignPerson')}</option>
+                          {choices.map((p) => <option key={p.profile_id} value={p.profile_id}>{(p.name || p.email || '?') + (p.is_trainee && j.job_type === 'cleaning' ? ` (${t('traineeTag')})` : '')}</option>)}
+                        </select>
+                        <input type="datetime-local" className="input" aria-label={t('assignFrom')} data-testid="jobs-assign-from" value={from}
+                          onChange={(e) => set({ from: e.target.value })} style={{ maxWidth: 210 }} />
+                        <input type="datetime-local" className="input" aria-label={t('assignTo')} data-testid="jobs-assign-to" value={to}
+                          onChange={(e) => set({ to: e.target.value })} style={{ maxWidth: 210 }} />
+                        <button type="button" className="btn" disabled={busy === j.instance_id} data-testid="jobs-assign" onClick={() => assign(j)}>{t('assignButton')}</button>
+                      </div>
+                    )
+                  })()}
                   {msg?.id === j.instance_id && (
                     <span data-testid="jobs-msg" role="status" style={{ fontSize: 13, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--error))' }}>{msg.text}</span>
                   )}
@@ -209,6 +320,7 @@ export default function JobBoard({ locale }: { locale: string }) {
           </div>
         ))}
       </div>
+      )}
     </section>
   )
 }
