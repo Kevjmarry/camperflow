@@ -83,6 +83,8 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
   const [range, setRange] = useState<Range>('all')
   const [onlyOpen, setOnlyOpen] = useState(false)
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
+  // Team tab: one line per job; the assign form opens for one job at a time.
+  const [assignOpen, setAssignOpen] = useState<string | null>(null)
 
   // Reload after every claim, answer or drop-out.
   const [tick, setTick] = useState(0)
@@ -184,6 +186,7 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
       return
     }
     setAssignPick((all) => ({ ...all, [job.instance_id]: {} }))
+    setAssignOpen(null)
     setMsg({ id: job.instance_id, ok: true, text: t('assignDone') })
     load()
   }
@@ -274,11 +277,29 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
     const value = picked[j.instance_id] ?? defaultTime(j)
     const earlier = mode === 'earliest' && !me.is_trainee && beatsPlanned(j, value)
     const claimable = view === 'mine' && canDo && mode && !assignMode
+    const team = view === 'team'
+    const canAssign = team && me.can_manage
+    const isOpen = canAssign && assignOpen === j.instance_id
+    const peopleText = `${people(j)}${j.job_time ? ` · ${t('jobTime', { time: fmt(j.job_time) })}` : ''}`
     return (
-      <div key={j.instance_id} data-testid="jobs-open-row" data-job-type={j.job_type} data-unassigned={unassigned(j) ? 'true' : 'false'} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 'var(--space-3)', borderRadius: 10, border: `1px solid ${view === 'team' && unassigned(j) ? 'rgb(var(--warning) / 0.6)' : 'rgb(var(--border))'}` }}>
-        <span style={{ fontSize: 14 }}><strong>{typeLabel(j)}</strong> · {van(j)}</span>
-        <span style={muted}>{windowText(j)}</span>
-        <span style={muted} data-testid="jobs-people">{people(j)}{j.job_time ? ` · ${t('jobTime', { time: fmt(j.job_time) })}` : ''}</span>
+      <div key={j.instance_id} data-testid="jobs-open-row" data-job-type={j.job_type} data-unassigned={unassigned(j) ? 'true' : 'false'} data-open={isOpen ? 'true' : 'false'} style={{ display: 'flex', flexDirection: 'column', gap: team ? 4 : 6, padding: team ? 'var(--space-2) var(--space-3)' : 'var(--space-3)', borderRadius: 10, border: `1px solid ${team && unassigned(j) ? 'rgb(var(--warning) / 0.6)' : 'rgb(var(--border))'}` }}>
+        {team ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 14, flex: '1 1 220px', minWidth: 0 }}>
+              <strong>{typeLabel(j)}</strong> · {van(j)} <span style={muted}>· {windowText(j)} · <span data-testid="jobs-people">{peopleText}</span></span>
+            </span>
+            {canAssign && (
+              <button type="button" className="btn" style={{ padding: '4px 12px', fontSize: 13 }} data-testid="jobs-assign-open" aria-expanded={isOpen}
+                onClick={() => setAssignOpen(isOpen ? null : j.instance_id)}>{t('assignButton')}</button>
+            )}
+          </div>
+        ) : (
+          <>
+            <span style={{ fontSize: 14 }}><strong>{typeLabel(j)}</strong> · {van(j)}</span>
+            <span style={muted}>{windowText(j)}</span>
+            <span style={muted} data-testid="jobs-people">{peopleText}</span>
+          </>
+        )}
         {claimable && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <input type="datetime-local" className="input" aria-label={t('whenLabel')} data-testid="jobs-when"
@@ -296,7 +317,7 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
             {t(j.job_type === 'mechanical' ? 'earlierNoteMechanical' : 'earlierNote')}
           </span>
         )}
-        {view === 'team' && me.can_manage && (() => {
+        {isOpen && (() => {
           const pick = assignPick[j.instance_id] ?? {}
           const from = pick.from || defaultTime(j)
           const to = pick.to || defaultEnd(j, from)

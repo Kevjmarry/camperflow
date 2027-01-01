@@ -58,6 +58,20 @@ test('manager: Team tab has the setting, filters and who-works-when; Mine has my
   const open = await page.getByTestId('jobs-open-row').evaluateAll((els) => els.map((e) => e.getAttribute('data-unassigned')));
   expect(open.every((u) => u === 'true')).toBe(true);
 
+  // One line per job: the assign form stays closed until the manager taps "Assign", one job at a time.
+  await expect(page.getByTestId('jobs-assign-box')).toHaveCount(0);
+  const rows = page.getByTestId('jobs-open-row');
+  if (await rows.count()) {
+    const first = rows.first();
+    await first.getByTestId('jobs-assign-open').click();
+    await expect(first.getByTestId('jobs-assign-open')).toHaveAttribute('aria-expanded', 'true');
+    await expect(first.getByTestId('jobs-assign-box')).toBeVisible();
+    await expect(first.getByTestId('jobs-assign-person')).toBeVisible();
+    await expect(page.getByTestId('jobs-assign-box')).toHaveCount(1);
+    await first.getByTestId('jobs-assign-open').click();
+    await expect(page.getByTestId('jobs-assign-box')).toHaveCount(0);
+  }
+
   // Who works when: a week, and it moves a week at a time.
   const week = page.getByTestId('jobs-week');
   const start = await week.getAttribute('data-start');
