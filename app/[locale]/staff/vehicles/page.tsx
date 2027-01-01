@@ -200,14 +200,16 @@ export default function VehiclesPage() {
         : { data: [] as { id: string; booking_id: string }[] };
       const cleaningRows = (cleaningData || []) as { id: string; booking_id: string }[];
       const cleaningBookingIds = [...new Set(cleaningRows.map((r) => r.booking_id))];
-      const { data: returnedData } = cleaningBookingIds.length
-        ? await staffBookings(supabase)
-            .select('id, vehicle_id')
-            .in('id', cleaningBookingIds)
-            .eq('status', 'completed')
-            .in('vehicle_id', enrichIds)
-        : { data: [] as { id: string; vehicle_id: string | null }[] };
-      const vanOfBooking = new Map(((returnedData || []) as { id: string; vehicle_id: string | null }[]).map((b) => [b.id, b.vehicle_id]));
+      // In batches of 200 ids, so the request stays short however many open checklists there are.
+      const vanOfBooking = new Map<string, string | null>();
+      for (let i = 0; i < cleaningBookingIds.length; i += 200) {
+        const { data: returnedData } = await staffBookings(supabase)
+          .select('id, vehicle_id')
+          .in('id', cleaningBookingIds.slice(i, i + 200))
+          .eq('status', 'completed')
+          .in('vehicle_id', enrichIds);
+        for (const b of (returnedData || []) as { id: string; vehicle_id: string | null }[]) vanOfBooking.set(b.id, b.vehicle_id);
+      }
       const cleaningByVehicle = new Map<string, string>();
       for (const r of cleaningRows) {
         const van = vanOfBooking.get(r.booking_id);

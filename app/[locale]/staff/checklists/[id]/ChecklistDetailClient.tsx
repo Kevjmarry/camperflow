@@ -1891,7 +1891,7 @@ export default function ChecklistDetailClient({
       : `/${locale}/staff/checklists?scope=${listScope}&status=${listStatus}`;
 
   const contextLine = instance.bookings
-    ? `${instance.bookings.booking_number} – ${instance.bookings.customer_name}`
+    ? [instance.bookings.booking_number, instance.bookings.customer_name].filter(Boolean).join(' – ')
     : instance.vehicles
     ? instance.vehicles.name
     : t('noBookingLinked');

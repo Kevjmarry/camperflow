@@ -137,6 +137,7 @@ AS $function$
   order by b.pickup_at desc;
 $function$;
 
+DROP FUNCTION IF EXISTS public.booking_deposit_request(uuid);
 DROP FUNCTION IF EXISTS public.staff_booking_folder_ok(text);
 DROP FUNCTION IF EXISTS public.staff_booking_requests();
 DROP FUNCTION IF EXISTS public.staff_booking_advance(uuid, text);

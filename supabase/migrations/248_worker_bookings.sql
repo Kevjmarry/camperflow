@@ -15,14 +15,18 @@
 --   4. staff_booking_advance(): the handover puts a booking on rent, the return closes it.
 --      Managers and handover staff only, and only with that checklist on the booking. Before,
 --      only managers could write bookings, so workers could not finish a handover or return.
---   5. patch_booking_staff_meta(_keys): now SECURITY DEFINER (same body, same company check),
---      so staff who are not managers can save km, evidence and extras on a checklist.
+--   5. patch_booking_staff_meta(_keys): now SECURITY DEFINER, so handover staff can save km,
+--      evidence and extras on a checklist. Managers: any key, as before. Handover staff: only the
+--      8 checklist keys, and only on a booking with a handover or return checklist.
 --   6. get_staff_booking_redacted / list_staff_bookings_redacted: also for admins, handover
 --      staff and trainees (they got "not found" on the booking page).
 --   7. staff_booking_requests(): the booking requests of the company, managers and handover
 --      staff only (the contract reads the request's guests, packages and discount).
 --   8. Base tables: bookings and booking_requests are read by managers only; renters and drivers
 --      (licence, date of birth, address) by managers and handover staff only.
+--   9. The booking-documents upload rule and the booking_extras rules ask the checked functions.
+--  10. booking_deposit_request(): the handover's "Show payment QR" (open transfer deposit).
+--  11. Safety check: stops if any rule or invoker trigger still reads the closed tables itself.
 --
 -- Rollback: supabase/rollback/248_rollback.sql
 
@@ -95,6 +99,8 @@ AS $$
         'agreed_price', NULL, 'discount_type', NULL, 'discount_value', NULL, 'discount_note', NULL,
         'one_way_fee', NULL, 'payment_type', NULL, 'internal_notes', NULL,
         'booking_code', NULL, 'guest_access_token', NULL, 'guest_group_token', NULL, 'rebook_code', NULL,
+        'staff_metadata', CASE WHEN jsonb_typeof(b.staff_metadata) = 'object'
+                               THEN b.staff_metadata - 'booking_request' - 'voucher_payment' ELSE b.staff_metadata END,
         'source_metadata', (
           SELECT jsonb_object_agg(e.key, e.value)
             FROM jsonb_each(CASE WHEN jsonb_typeof(b.source_metadata) = 'object' THEN b.source_metadata ELSE '{}'::jsonb END) e
@@ -275,6 +281,13 @@ AS $function$
          END
   WHERE  id = p_booking_id
     AND  company_id = public.current_staff_company_id()
+    AND  (public.current_staff_can_manage()
+          OR (public.current_staff_sees_guests()
+              AND p_key = ANY (ARRAY['handover_vehicle_data', 'return_vehicle_data', 'handover_evidence_photos', 'return_evidence_photos',
+                          'handed_over_extras', 'extras_returned', 'handover_express', 'handover_catch_up'])
+              AND EXISTS (SELECT 1 FROM public.checklist_instances ci
+                         WHERE ci.booking_id = p_booking_id AND ci.company_id = public.current_staff_company_id()
+                           AND ci.checklist_type IN ('handover', 'pickup', 'return'))))
   RETURNING staff_metadata;
 $function$;
 REVOKE ALL ON FUNCTION public.patch_booking_staff_meta(uuid, text, jsonb) FROM PUBLIC, anon;
@@ -294,6 +307,14 @@ AS $function$
   WHERE  id = p_booking_id
     AND  company_id = public.current_staff_company_id()
     AND  jsonb_typeof(p_patch) = 'object'
+    AND  (public.current_staff_can_manage()
+          OR (public.current_staff_sees_guests()
+              AND NOT EXISTS (SELECT 1 FROM jsonb_object_keys(p_patch) k
+                               WHERE k <> ALL (ARRAY['handover_vehicle_data', 'return_vehicle_data', 'handover_evidence_photos', 'return_evidence_photos',
+                          'handed_over_extras', 'extras_returned', 'handover_express', 'handover_catch_up']))
+              AND EXISTS (SELECT 1 FROM public.checklist_instances ci
+                         WHERE ci.booking_id = p_booking_id AND ci.company_id = public.current_staff_company_id()
+                           AND ci.checklist_type IN ('handover', 'pickup', 'return'))))
   RETURNING staff_metadata;
 $function$;
 REVOKE ALL ON FUNCTION public.patch_booking_staff_meta_keys(uuid, jsonb) FROM PUBLIC, anon;
@@ -432,5 +453,50 @@ CREATE POLICY booking_extras_staff_update ON public.booking_extras
   USING      (company_id = public.current_staff_company_id())
   WITH CHECK (company_id = public.current_staff_company_id()
               AND public.staff_booking_in_company(booking_id, company_id));
+
+-- ── 10. booking_deposit_request(): the handover's "Show payment QR" ─────────
+CREATE OR REPLACE FUNCTION public.booking_deposit_request(p_booking_id uuid)
+RETURNS TABLE (id uuid, number text, amount numeric, paid_amount numeric, currency text, method text, status text, kind text, created_at timestamptz)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT bp.id, bp.number::text, bp.amount, bp.paid_amount, bp.currency::text, bp.method::text, bp.status::text, bp.kind::text, bp.created_at
+    FROM public.booking_payments bp
+   WHERE bp.booking_id = p_booking_id
+     AND bp.company_id = public.current_staff_company_id()
+     AND bp.kind = 'deposit'
+     AND public.current_staff_sees_guests()
+   ORDER BY bp.created_at
+$$;
+REVOKE ALL ON FUNCTION public.booking_deposit_request(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.booking_deposit_request(uuid) TO authenticated;
+
+-- ── 11. safety check ────────────────────────────────────────────────────────
+-- Live check 2027-01-01: checklist_submissions, issues, photos and signatures are old tables the
+-- app no longer uses; the listed invoker triggers run only on manager or nightly paths.
+DO $$
+DECLARE v_list text;
+BEGIN
+  SELECT string_agg(schemaname || '.' || tablename || ' / ' || policyname, ', ') INTO v_list
+    FROM pg_policies
+   WHERE (coalesce(qual, '') || coalesce(with_check, '')) ~* '\m(bookings|booking_requests|booking_renters|booking_drivers)\M'
+     AND tablename NOT IN ('bookings', 'booking_requests', 'booking_renters', 'booking_drivers',
+                           'checklist_submissions', 'issues', 'photos', 'signatures');
+  IF v_list IS NOT NULL THEN
+    RAISE EXCEPTION '248 stopped: rules still read bookings themselves: %', v_list;
+  END IF;
+
+  SELECT string_agg(DISTINCT p.proname, ', ') INTO v_list
+    FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid
+    JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+   WHERE n.nspname = 'public' AND NOT t.tgisinternal AND NOT p.prosecdef
+     AND p.prosrc ~* '\m(bookings|booking_requests|booking_renters|booking_drivers)\M'
+     AND p.proname NOT IN ('bookings_no_overlap', 'sync_balance_invoice_sent', 'vehicles_block_delete_with_bookings');
+  IF v_list IS NOT NULL THEN
+    RAISE EXCEPTION '248 stopped: invoker triggers read bookings: %', v_list;
+  END IF;
+END $$;
 
 COMMIT;
