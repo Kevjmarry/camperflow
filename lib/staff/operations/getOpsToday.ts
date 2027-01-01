@@ -161,14 +161,13 @@ async function todayJobs(
   boardRes: { data: unknown; error: { message: string } | null },
   nowMs: number, nowIso: string, jobsSince: string, timeZone: string,
 ): Promise<OpsTodayJobs> {
-  const board = boardRes.data as { jobs?: BoardJob[]; me?: { can_manage?: boolean }; error?: string } | null
+  const board = boardRes.data as { jobs?: BoardJob[]; me?: { can_manage?: boolean; profile_id?: string }; error?: string } | null
   if (boardRes.error || !board || board.error) {
     if (boardRes.error) console.error('getOpsToday job board', boardRes.error.message)
     return NO_JOBS
   }
   const all = board.jobs ?? []
   const manager = board.me?.can_manage === true
-  if (!all.length) return { ...NO_JOBS, manager }
 
   // The bookings behind the jobs (same company): is the rental over, and on which van.
   const bookingIds = [...new Set(all.map((j) => j.booking_id))]
@@ -193,14 +192,13 @@ async function todayJobs(
   }
   const wentOut = (j: BoardJob) => {
     const van = bookingOf.get(j.booking_id)?.vehicle_id
-    return !!van && !!j.return_at && later.some((b) => b.vehicle_id === van && b.id !== j.booking_id && b.pickup_at >= j.return_at!)
+    return !!van && !!j.return_at && later.some((b) => b.vehicle_id === van && b.id !== j.booking_id && Date.parse(b.pickup_at) >= Date.parse(j.return_at!))
   }
 
   const dayOf = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso))
   const todayDay = dayOf(nowIso)
   const out: OpsTodayJobs = { manager, cleaning: 0, mechanical: 0, unassigned: 0, urgent: false, mine: [] }
   for (const j of all) {
-    if (wentOut(j)) continue
     const mine = j.claims.find((c) => c.mine && c.status === 'active')
     if (mine && dayOf(mine.planned_at) <= todayDay) {
       out.mine.push({
@@ -209,8 +207,8 @@ async function todayJobs(
         plannedAt: mine.planned_at, today: dayOf(mine.planned_at) === todayDay, started: j.started,
       })
     }
-    // The count line: jobs whose rental is over (the van is back).
-    if (!manager || bookingOf.get(j.booking_id)?.status !== 'completed') continue
+    // The count line: jobs whose rental is over (the van is back) and that has not gone out again.
+    if (!manager || bookingOf.get(j.booking_id)?.status !== 'completed' || wentOut(j)) continue
     if (j.job_type === 'mechanical') out.mechanical += 1
     else out.cleaning += 1
     if (!j.claims.some((c) => c.status === 'active' && !c.is_trainee)) {
@@ -218,6 +216,41 @@ async function todayJobs(
       if (j.next_pickup_at && Date.parse(j.next_pickup_at) - nowMs < 2 * DAY) out.urgent = true
     }
   }
+  await olderOwnJobs(supabase, companyId, board.me?.profile_id, new Set(all.map((j) => j.instance_id)), nowMs, dayOf, todayDay, out)
   out.mine.sort((a, b) => a.plannedAt.localeCompare(b.plannedAt))
   return out
+}
+
+/** A person's own job shows whatever the van's return date: a manager may put a cleaner on an older
+ *  job (a van back since last season). The 14 days only limit what is counted for managers. */
+async function olderOwnJobs(
+  supabase: SupabaseClient, companyId: string, profileId: string | undefined, seen: Set<string>,
+  nowMs: number, dayOf: (iso: string) => string, todayDay: string, out: OpsTodayJobs,
+) {
+  if (!profileId) return
+  const { data: claims, error } = await supabase.from('job_claims')
+    .select('checklist_instance_id, booking_id, job_type, planned_at')
+    .eq('company_id', companyId).eq('profile_id', profileId).eq('status', 'active')
+    .lte('planned_at', new Date(nowMs + DAY).toISOString())
+    .order('planned_at').limit(20)
+  if (error) { console.error('getOpsToday own jobs', error.message); return }
+  const rows = ((claims ?? []) as { checklist_instance_id: string; booking_id: string; job_type: 'cleaning' | 'mechanical'; planned_at: string }[])
+    .filter((c) => !seen.has(c.checklist_instance_id) && dayOf(c.planned_at) <= todayDay)
+  if (!rows.length) return
+  const [{ data: lists }, { data: bks }] = await Promise.all([
+    supabase.from('checklist_instances').select('id, status').eq('company_id', companyId).in('id', rows.map((r) => r.checklist_instance_id)),
+    supabase.from('bookings').select('id, booking_number, return_at, vehicles(name)').eq('company_id', companyId).in('id', rows.map((r) => r.booking_id)),
+  ])
+  const statusOf = new Map(((lists ?? []) as { id: string; status: string }[]).map((l) => [l.id, l.status]))
+  const bookingOf = new Map(((bks ?? []) as unknown as { id: string; booking_number: string | null; return_at: string | null; vehicles: { name: string } | { name: string }[] | null }[]).map((b) => [b.id, b]))
+  for (const r of rows) {
+    const status = statusOf.get(r.checklist_instance_id)
+    if (!status || status === 'completed') continue
+    const b = bookingOf.get(r.booking_id)
+    out.mine.push({
+      checklistId: r.checklist_instance_id, bookingId: r.booking_id, type: r.job_type,
+      vehicleName: one(b?.vehicles)?.name || b?.booking_number || '', returnAt: b?.return_at ?? null,
+      plannedAt: r.planned_at, today: dayOf(r.planned_at) === todayDay, started: status !== 'pending',
+    })
+  }
 }

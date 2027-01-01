@@ -131,7 +131,7 @@ export default async function OperationsToday({
                 jobs.cleaning ? t('jobsClean', { count: jobs.cleaning }) : '',
                 jobs.mechanical ? t('jobsMech', { count: jobs.mechanical }) : '',
                 jobs.unassigned ? t('jobsOpen', { count: jobs.unassigned }) : '',
-              ].filter(Boolean).join(' · ')} ›
+              ].filter(Boolean).join(' Â· ')} â€º
             </Link>
           )}
           {officeJobs > 0 && (

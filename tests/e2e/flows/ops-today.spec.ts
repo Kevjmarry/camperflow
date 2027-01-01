@@ -145,9 +145,25 @@ test('Today shows my own cleaning as a row and the rest as one line; old cleanin
   };
   const recent = await finished(3, 0.05); // back about an hour ago
   test.skip(!recent.cleaningId, 'the demo company has no cleaning checklist template');
+  await putMeOn(recent.cleaningId);
+
+  await page.goto(`/${LOCALE}/staff/operations`);
+  const today = page.getByTestId('ops-today');
+  await expect(today).toBeVisible({ timeout: 60_000 });
+  const rowFor = (id: string) => today.locator(`[data-testid="ops-today-clean"]:has(a[href*="${id}"])`);
+  // My own job: a row with one button into the checklist.
+  await expect(rowFor(recent.cleaningId)).toHaveCount(1, { timeout: 30_000 });
+  await expect(rowFor(recent.cleaningId).getByTestId('ops-today-go')).toHaveText(/Start cleaning|Continue cleaning/);
+  // The manager's count line opens the Jobs page.
+  const line = today.getByTestId('ops-today-jobs');
+  await expect(line).toHaveAttribute('href', `/${LOCALE}/staff/availability`);
+  await expect(line).toContainText(/\d+ vans? to clean/);
+  const counted = Number(await line.getAttribute('data-clean'));
+  expect(counted).toBeGreaterThanOrEqual(1);
+
+  // A cleaning older than 14 days, and one whose van has gone out (and come back) since: not counted.
   const old = await finished(24, 20);
   const covered = await finished(12, 10);
-  // A later rental on the covered booking's van, already out and back: its old cleaning is done with.
   let wentOut = false;
   if (covered.van) {
     const { data: later, error } = await db.from('bookings').insert({
@@ -158,19 +174,16 @@ test('Today shows my own cleaning as a row and the rest as one line; old cleanin
     }).select('id').single();
     if (!error && later) { extra.push(later.id as string); wentOut = true; }
   }
-  await putMeOn(recent.cleaningId);
+  if (!wentOut) test.info().annotations.push({ type: 'note', description: 'no later rental could be added: the went-out-again rule was not checked' });
+  // My own job still shows however old the return is (a manager may put a cleaner on last season's van).
   if (old.cleaningId) await putMeOn(old.cleaningId);
-  if (wentOut && covered.cleaningId) await putMeOn(covered.cleaningId);
-
-  await page.goto(`/${LOCALE}/staff/operations`);
-  const today = page.getByTestId('ops-today');
-  await expect(today).toBeVisible({ timeout: 60_000 });
-  const rowFor = (id: string) => today.locator(`[data-testid="ops-today-clean"]:has(a[href*="${id}"])`);
-  // My own job: a row with one button into the checklist.
+  await page.reload();
   await expect(rowFor(recent.cleaningId)).toHaveCount(1, { timeout: 30_000 });
-  await expect(rowFor(recent.cleaningId).getByTestId('ops-today-go')).toHaveText(/Start cleaning|Continue cleaning/);
-  if (old.cleaningId) await expect(rowFor(old.cleaningId)).toHaveCount(0);
-  if (wentOut && covered.cleaningId) await expect(rowFor(covered.cleaningId)).toHaveCount(0);
+  if (old.cleaningId) await expect(rowFor(old.cleaningId)).toHaveCount(1);
+  if (covered.cleaningId) await expect(rowFor(covered.cleaningId)).toHaveCount(0); // not mine: never a row
+  // The later rental's own cleaning (none: inserted as completed) adds nothing; old and covered are not counted.
+  if (wentOut) await expect(line).toHaveAttribute('data-clean', String(counted));
+
   // Every cleaning row on Today is one of mine: other people's jobs are only counted.
   const mineIds = new Set([recent.cleaningId]);
   const { data: myClaims } = await db.from('job_claims').select('checklist_instance_id')
@@ -181,9 +194,4 @@ test('Today shows my own cleaning as a row and the rest as one line; old cleanin
     const id = /checklists\/([0-9a-f-]{36})/.exec(href)?.[1] ?? '';
     expect(mineIds.has(id), `job row ${href} belongs to the signed-in person`).toBe(true);
   }
-  // The manager's count line opens the Jobs page.
-  const line = today.getByTestId('ops-today-jobs');
-  await expect(line).toHaveAttribute('href', `/${LOCALE}/staff/availability`);
-  expect(Number(await line.getAttribute('data-clean'))).toBeGreaterThanOrEqual(1);
-  await expect(line).toContainText(/\d+ vans? to clean/);
 });
