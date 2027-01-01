@@ -15,15 +15,24 @@ test.describe.configure({ mode: 'serial' });
 
 let db: SupabaseClient;
 let manager = false;
+const TITLE = 'e2e 247 delete check';
 
 test.beforeAll(async () => {
   ({ client: db } = await demoStaffClient()); // aborts unless the user is in the demo company
   const { data: { user } } = await db.auth.getUser();
   const { data: p } = await db.from('staff_profiles').select('role, can_manage').eq('auth_user_id', user!.id).eq('company_id', DEMO_COMPANY_ID).single();
   manager = p?.role === 'admin' || p?.can_manage === true;
+  // A run stopped halfway may have left the test problem behind.
+  if (manager) await db.from('vehicle_issues').delete().eq('company_id', DEMO_COMPANY_ID).eq('title', TITLE);
 });
 
-async function workerClient() {
+// One sign-in per run for the worker login (each sign-in costs disk IO on the hosted project).
+let worker: Promise<{ staff: SupabaseClient; mine: { profile_id: string; company_id: string } }> | null = null;
+function workerClient() {
+  worker ??= signInWorker();
+  return worker;
+}
+async function signInWorker() {
   const staff = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: auth, error } = await staff.auth.signInWithPassword({ email: process.env.E2E_NONMANAGER_EMAIL!, password: process.env.E2E_NONMANAGER_PASSWORD! });
   expect(error).toBeNull();
@@ -33,13 +42,13 @@ async function workerClient() {
 
 test('managers still read guest contacts, payments and checklists', async () => {
   test.skip(!manager, 'managers only');
+  // Demo B starts each run with no bookings or guests, so this checks access, not counts.
   const customers = await db.from('customers').select('id', { count: 'exact', head: true }).eq('company_id', DEMO_COMPANY_ID);
   expect(customers.error, JSON.stringify(customers.error)).toBeNull();
-  expect(customers.count ?? 0).toBeGreaterThan(0);
   const payments = await db.from('booking_payments').select('id').eq('company_id', DEMO_COMPANY_ID).limit(1);
   expect(payments.error, JSON.stringify(payments.error)).toBeNull();
   const checklists = await db.from('checklist_instances').select('id', { count: 'exact', head: true }).eq('company_id', DEMO_COMPANY_ID);
-  expect(checklists.count ?? 0).toBeGreaterThan(0);
+  expect(checklists.error, JSON.stringify(checklists.error)).toBeNull();
 });
 
 test('workers see no guest contacts or payments, but still see checklists and problems', async () => {
@@ -61,9 +70,13 @@ test('workers see no guest contacts or payments, but still see checklists and pr
     expect(typeof paid.data).toBe('boolean');
   }
 
+  // Workers see the same checklists as managers (read stays company-wide).
   const checklists = await staff.from('checklist_instances').select('id', { count: 'exact', head: true }).eq('company_id', DEMO_COMPANY_ID);
   expect(checklists.error).toBeNull();
-  expect(checklists.count ?? 0).toBeGreaterThan(0);
+  if (manager) {
+    const all = await db.from('checklist_instances').select('id', { count: 'exact', head: true }).eq('company_id', DEMO_COMPANY_ID);
+    expect(checklists.count).toBe(all.count);
+  }
   const issues = await staff.from('vehicle_issues').select('id').eq('company_id', DEMO_COMPANY_ID).limit(1);
   expect(issues.error).toBeNull();
 });
@@ -75,7 +88,7 @@ test('only managers delete van problems', async () => {
   test.skip(mine.company_id !== DEMO_COMPANY_ID, 'the non-manager login is in the other demo company');
   const { data: van } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).limit(1).single();
   const ins = await db.from('vehicle_issues').insert({
-    company_id: DEMO_COMPANY_ID, vehicle_id: van!.id, title: 'e2e 247 delete check', resolved: false, severity: 'low', blocking: false,
+    company_id: DEMO_COMPANY_ID, vehicle_id: van!.id, title: TITLE, resolved: false, severity: 'low', blocking: false,
   }).select('id').single();
   expect(ins.error, JSON.stringify(ins.error)).toBeNull();
   const id = ins.data!.id as string;

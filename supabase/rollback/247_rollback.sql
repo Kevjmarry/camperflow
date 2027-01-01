@@ -12,7 +12,8 @@ DROP POLICY IF EXISTS booking_payments_managers_select ON public.booking_payment
 CREATE POLICY "Staff read own company payments" ON public.booking_payments
   FOR SELECT TO authenticated
   USING (company_id = (SELECT current_staff_company_id()));
-DROP FUNCTION IF EXISTS public.booking_deposit_paid(uuid);
+-- booking_deposit_paid(uuid) is kept: the live app calls it (deposit auto-tick); it is company-scoped
+-- and answers only yes or no.
 
 DROP POLICY IF EXISTS vehicle_issues_delete_managers ON public.vehicle_issues;
 CREATE POLICY "Staff can delete vehicle issues" ON public.vehicle_issues
