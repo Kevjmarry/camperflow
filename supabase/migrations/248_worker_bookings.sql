@@ -395,6 +395,42 @@ CREATE POLICY "Staff delete own company drivers" ON public.booking_drivers
   FOR DELETE TO authenticated
   USING (company_id = (SELECT public.current_staff_company_id()) AND (SELECT public.current_staff_sees_guests()));
 
--- ── 9. other rules that read bookings (filled in from the live check) ───────
+-- ── 9. other rules that looked at bookings themselves (live check 2027-01-01) ─
+-- They asked "does this booking exist in my company?" by reading bookings as the caller, which
+-- handover staff no longer can. Same question, asked through the checked functions.
+CREATE OR REPLACE FUNCTION public.staff_booking_folder_ok(p_folder text)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.bookings b
+     WHERE b.id::text = p_folder
+       AND b.company_id = public.current_staff_company_id()
+  )
+$$;
+REVOKE ALL ON FUNCTION public.staff_booking_folder_ok(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.staff_booking_folder_ok(text) TO authenticated;
+
+DROP POLICY IF EXISTS "Staff upload own company booking documents" ON storage.objects;
+CREATE POLICY "Staff upload own company booking documents" ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'booking-documents'
+              AND (storage.foldername(name))[1] = (public.current_staff_company_id())::text
+              AND public.staff_booking_folder_ok((storage.foldername(name))[2]));
+
+DROP POLICY IF EXISTS booking_extras_staff_insert ON public.booking_extras;
+CREATE POLICY booking_extras_staff_insert ON public.booking_extras
+  FOR INSERT TO authenticated
+  WITH CHECK (company_id = public.current_staff_company_id()
+              AND public.staff_booking_in_company(booking_id, company_id));
+DROP POLICY IF EXISTS booking_extras_staff_update ON public.booking_extras;
+CREATE POLICY booking_extras_staff_update ON public.booking_extras
+  FOR UPDATE TO authenticated
+  USING      (company_id = public.current_staff_company_id())
+  WITH CHECK (company_id = public.current_staff_company_id()
+              AND public.staff_booking_in_company(booking_id, company_id));
 
 COMMIT;

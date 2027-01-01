@@ -47,6 +47,27 @@ CREATE POLICY "Staff edit own company drivers" ON public.booking_drivers
 CREATE POLICY "Staff delete own company drivers" ON public.booking_drivers
   FOR DELETE TO authenticated USING (company_id = current_staff_company_id());
 
+DROP POLICY IF EXISTS "Staff upload own company booking documents" ON storage.objects;
+CREATE POLICY "Staff upload own company booking documents" ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'booking-documents'
+              AND (storage.foldername(name))[1] = (current_staff_company_id())::text
+              AND EXISTS (SELECT 1 FROM bookings b
+                           WHERE (b.id)::text = (storage.foldername(objects.name))[2]
+                             AND b.company_id = current_staff_company_id()));
+
+DROP POLICY IF EXISTS booking_extras_staff_insert ON public.booking_extras;
+CREATE POLICY booking_extras_staff_insert ON public.booking_extras
+  FOR INSERT TO authenticated
+  WITH CHECK (company_id = current_staff_company_id() AND EXISTS (SELECT 1 FROM bookings b
+               WHERE b.id = booking_extras.booking_id AND b.company_id = booking_extras.company_id));
+DROP POLICY IF EXISTS booking_extras_staff_update ON public.booking_extras;
+CREATE POLICY booking_extras_staff_update ON public.booking_extras
+  FOR UPDATE TO authenticated
+  USING (company_id = current_staff_company_id())
+  WITH CHECK (company_id = current_staff_company_id() AND EXISTS (SELECT 1 FROM bookings b
+               WHERE b.id = booking_extras.booking_id AND b.company_id = booking_extras.company_id));
+
 -- functions back to their live definitions
 CREATE OR REPLACE FUNCTION public.patch_booking_staff_meta(p_booking_id uuid, p_key text, p_value jsonb)
  RETURNS jsonb
@@ -116,6 +137,7 @@ AS $function$
   order by b.pickup_at desc;
 $function$;
 
+DROP FUNCTION IF EXISTS public.staff_booking_folder_ok(text);
 DROP FUNCTION IF EXISTS public.staff_booking_requests();
 DROP FUNCTION IF EXISTS public.staff_booking_advance(uuid, text);
 DROP FUNCTION IF EXISTS public.staff_ops_bookings();
