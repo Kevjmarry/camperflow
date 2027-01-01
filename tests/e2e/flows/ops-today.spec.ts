@@ -15,6 +15,7 @@ const LOCALE = 'en';
 let db: SupabaseClient;
 let handover: TestBooking | null = null;
 let ret: TestBooking | null = null;
+const extra: string[] = []; // cleaning-window bookings (Kevin 2027-01-01)
 
 test.beforeAll(async () => {
   ({ client: db } = await demoStaffClient()); // aborts unless the user is in a demo company
@@ -28,7 +29,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   if (!db) return;
-  const ids = [handover, ret].filter(Boolean).map((b) => b!.bookingId);
+  const ids = [...[handover, ret].filter(Boolean).map((b) => b!.bookingId), ...extra];
   if (ids.length) await db.from('bookings').delete().in('id', ids).eq('company_id', DEMO_COMPANY_ID);
 });
 
@@ -109,4 +110,43 @@ test('phones: no Card / List switch, and on-rent cards skip "comfortable" prep w
   await expect(page.getByTestId('ops-today')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('next-up-view-switch')).toBeHidden();
   await expect(page.locator('#ops-section-on-rent .on-rent-mobile-only').filter({ hasText: 'Comfortable' })).toHaveCount(0);
+});
+
+// Kevin 2027-01-01 (Epic saw ~40 old season cleanings): Today lists a cleaning only while the van came
+// back in the last 14 days and has not gone out on a later rental since.
+test('Today lists recent cleanings only: not one older than 14 days, not one whose van went out again', async ({ page }) => {
+  const now = await companyNowMs(db);
+  const D = 86_400_000;
+  const finished = async (fromDays: number, toDays: number) => {
+    const b = await createTestBooking(db, { pickupAt: new Date(now - fromDays * D), returnAt: new Date(now - toDays * D) });
+    extra.push(b.bookingId);
+    expect((await db.from('bookings').update({ status: 'completed' }).eq('id', b.bookingId).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
+    const { data } = await db.from('checklist_instances').select('id').eq('company_id', DEMO_COMPANY_ID)
+      .eq('booking_id', b.bookingId).eq('checklist_type', 'cleaning').maybeSingle();
+    const { data: bk } = await db.from('bookings').select('vehicle_id').eq('id', b.bookingId).eq('company_id', DEMO_COMPANY_ID).single();
+    return { cleaningId: (data?.id as string | undefined) ?? '', van: (bk?.vehicle_id as string | null) ?? null };
+  };
+  const recent = await finished(5, 2);
+  test.skip(!recent.cleaningId, 'the demo company has no cleaning checklist template');
+  const old = await finished(24, 20);
+  const covered = await finished(12, 10);
+  // A later rental on the covered booking's van, already picked up: its old cleaning is done with.
+  let wentOut = false;
+  if (covered.van) {
+    const { data: later, error } = await db.from('bookings').insert({
+      company_id: DEMO_COMPANY_ID, vehicle_id: covered.van, booking_number: `E2E-CLEANLATER-${Date.now()}`, status: 'completed',
+      pickup_at: new Date(now - 9.5 * D).toISOString(), return_at: new Date(now - 9 * D).toISOString(),
+      customer_name: 'E2E Test Customer', customer_phone: '+000000000',
+      internal_notes: 'Created by the Playwright e2e suite (ops-today). Safe to delete.',
+    }).select('id').single();
+    if (!error && later) { extra.push(later.id as string); wentOut = true; }
+  }
+
+  await page.goto(`/${LOCALE}/staff/operations`);
+  const today = page.getByTestId('ops-today');
+  await expect(today).toBeVisible({ timeout: 60_000 });
+  const rowFor = (id: string) => today.locator(`[data-testid="ops-today-clean"]:has(a[href*="${id}"])`);
+  await expect(rowFor(recent.cleaningId)).toHaveCount(1, { timeout: 30_000 });
+  if (old.cleaningId) await expect(rowFor(old.cleaningId)).toHaveCount(0);
+  if (wentOut && covered.cleaningId) await expect(rowFor(covered.cleaningId)).toHaveCount(0);
 });

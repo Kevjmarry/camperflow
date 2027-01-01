@@ -1,10 +1,12 @@
 import { createClient } from '@/lib/supabase/server'
 import { opsProfile } from '@/lib/staff/operations/opsLookups'
+import { getDemoToday } from '@/lib/helpers/demoDate'
 
 // Today list on Operations (usability audit, Kevin 2026-12-31): the jobs of the day that the other
 // loaders don't already bring. Today's handovers come from getOpsPickupsToday on the page. This adds:
 //   - returns due today or overdue, with their return checklist (one tap to start it);
-//   - vans to clean: cleaning checklists not finished whose rental has ended;
+//   - vans to clean: cleaning checklists not finished whose rental has ended, back in the last 14 days
+//     and still the van's latest rental (Kevin 2027-01-01: old season cleanings never ticked off stay off);
 //   - guest problem reports still open (a guest who "needs help" first).
 // Every read is scoped to the staff member's company, on top of RLS.
 
@@ -48,6 +50,8 @@ export interface OpsToday {
   reports: OpsTodayReport[]
 }
 
+const CLEAN_DAYS = 14
+
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null)
 
 export async function getOpsToday(): Promise<OpsToday> {
@@ -56,6 +60,10 @@ export async function getOpsToday(): Promise<OpsToday> {
   const profile = user ? await opsProfile(supabase, user.id) : null
   const companyId = profile?.company_id
   if (!companyId) return { returns: [], cleaning: [], reports: [] }
+
+  const nowMs = (await getDemoToday(companyId)).getTime()
+  const nowIso = new Date(nowMs).toISOString()
+  const cleanSince = new Date(nowMs - CLEAN_DAYS * 86_400_000).toISOString()
 
   const [returnsRes, cleaningRes, reportsRes] = await Promise.all([
     supabase.from('ops_bookings')
@@ -66,12 +74,13 @@ export async function getOpsToday(): Promise<OpsToday> {
       .order('return_at', { ascending: true })
       .limit(30),
     supabase.from('checklist_instances')
-      .select('id, status, booking_id, bookings!inner(id, booking_number, status, return_at, company_id, vehicles(name))')
+      .select('id, status, booking_id, bookings!inner(id, booking_number, status, return_at, vehicle_id, company_id, vehicles(name))')
       .eq('company_id', companyId)
       .eq('checklist_type', 'cleaning')
       .neq('status', 'completed')
       .eq('bookings.company_id', companyId)
       .eq('bookings.status', 'completed')
+      .gte('bookings.return_at', cleanSince)
       .limit(30),
     supabase.from('guest_reports')
       .select('id, kind, details, booking_id, created_at, bookings(booking_number, customer_name, customer_phone, vehicles(name))')
@@ -107,9 +116,11 @@ export async function getOpsToday(): Promise<OpsToday> {
   }))
 
   type CleanRow = { id: string; status: string; booking_id: string; bookings: unknown }
-  const cleaning: OpsTodayCleaning[] = ((cleaningRes.data ?? []) as CleanRow[])
+  const vanOf = new Map<string, string | null>()
+  let cleaning: OpsTodayCleaning[] = ((cleaningRes.data ?? []) as CleanRow[])
     .map((c) => {
-      const b = one(c.bookings as { booking_number: string | null; return_at: string | null; vehicles: { name: string } | { name: string }[] | null } | null)
+      const b = one(c.bookings as { booking_number: string | null; return_at: string | null; vehicle_id: string | null; vehicles: { name: string } | { name: string }[] | null } | null)
+      vanOf.set(c.id, b?.vehicle_id ?? null)
       return {
         checklistId: c.id,
         bookingId: c.booking_id,
@@ -122,6 +133,26 @@ export async function getOpsToday(): Promise<OpsToday> {
       }
     })
     .sort((a, b) => (a.returnAt ?? '').localeCompare(b.returnAt ?? ''))
+
+  // Kevin 2027-01-01: once the same van has gone out on a later rental, its old cleaning is no job for today.
+  const vans = [...new Set([...vanOf.values()].filter((v): v is string => !!v))]
+  if (cleaning.length && vans.length) {
+    const earliest = cleaning.reduce((m, c) => (c.returnAt && (!m || c.returnAt < m) ? c.returnAt : m), '' as string)
+    const { data: later, error: laterError } = await supabase.from('bookings')
+      .select('id, vehicle_id, pickup_at')
+      .eq('company_id', companyId)
+      .in('vehicle_id', vans)
+      .in('status', ['confirmed', 'on_rent', 'completed'])
+      .lte('pickup_at', nowIso)
+      .gt('pickup_at', earliest || cleanSince)
+    // A failed lookup keeps the cleanings listed, never hides the page.
+    if (laterError) console.error('getOpsToday later rentals', laterError.message)
+    const out = (later ?? []) as { id: string; vehicle_id: string; pickup_at: string }[]
+    cleaning = cleaning.filter((c) => {
+      const van = vanOf.get(c.checklistId)
+      return !van || !c.returnAt || !out.some((b) => b.vehicle_id === van && b.id !== c.bookingId && b.pickup_at > c.returnAt!)
+    })
+  }
 
   // 239: who is on each cleaning (job claims of the same company).
   if (cleaning.length) {
