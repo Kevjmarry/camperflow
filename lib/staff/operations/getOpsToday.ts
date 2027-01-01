@@ -25,6 +25,9 @@ export interface OpsTodayCleaning {
   vehicleName: string
   returnAt: string | null
   started: boolean
+  /** 239: who claimed the cleaning and when (trainees counted apart). */
+  people: { name: string; plannedAt: string }[]
+  trainees: number
 }
 
 export interface OpsTodayReport {
@@ -114,9 +117,29 @@ export async function getOpsToday(): Promise<OpsToday> {
         vehicleName: one(b?.vehicles)?.name ?? '',
         returnAt: b?.return_at ?? null,
         started: c.status === 'in_progress',
+        people: [] as { name: string; plannedAt: string }[],
+        trainees: 0,
       }
     })
     .sort((a, b) => (a.returnAt ?? '').localeCompare(b.returnAt ?? ''))
+
+  // 239: who is on each cleaning (job claims of the same company).
+  if (cleaning.length) {
+    const { data: claims, error: claimsError } = await supabase.from('job_claims')
+      .select('checklist_instance_id, planned_at, is_trainee, staff:staff_profiles!job_claims_profile_id_fkey(name, email)')
+      .eq('company_id', companyId).eq('status', 'active')
+      .in('checklist_instance_id', cleaning.map((c) => c.checklistId))
+      .order('planned_at')
+    // Who is on a cleaning is extra: a failed lookup leaves the names out, never the whole page.
+    if (claimsError) console.error('getOpsToday job_claims', claimsError.message)
+    const byId = new Map(cleaning.map((c) => [c.checklistId, c]))
+    for (const cl of (claims ?? []) as unknown as { checklist_instance_id: string; planned_at: string; is_trainee: boolean; staff: { name: string | null; email: string | null } | null }[]) {
+      const c = byId.get(cl.checklist_instance_id)
+      if (!c) continue
+      if (cl.is_trainee) c.trainees += 1
+      else c.people.push({ name: cl.staff?.name || cl.staff?.email || '?', plannedAt: cl.planned_at })
+    }
+  }
 
   type ReportRow = { id: string; kind: OpsTodayReport['kind']; details: { urgency?: string } | null; booking_id: string; created_at: string; bookings: unknown }
   const reports: OpsTodayReport[] = ((reportsRes.data ?? []) as ReportRow[])

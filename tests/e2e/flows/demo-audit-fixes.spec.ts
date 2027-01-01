@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { openBookingActions } from '../fixtures/booking-page';
 
 // Demo audit fixes (Kevin 2026-12-28, Cowork's check of the demo for screenshots):
 // 1. Guest page: "Balance invoice sent" shows while the balance is open, not once it is paid.
@@ -77,8 +78,10 @@ test('booking page: no WhatsApp button for a "don\'t contact" client', async ({ 
 
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
   await expect(page.getByTestId('booking-dnc-warning')).toBeVisible({ timeout: 60_000 });
+  await openBookingActions(page); // Usability PR 4: the jumps are in the More menu
   await expect(page.getByTestId('booking-action-checklists')).toBeVisible();
   await expect(page.getByTestId('booking-action-whatsapp')).toHaveCount(0);
+  await expect(page.getByTestId('booking-action-call')).toHaveCount(0);
 });
 
 test('Vehicle condition lists an open vehicle issue, like Operations', async ({ page }) => {

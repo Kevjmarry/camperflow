@@ -15,6 +15,7 @@ import { getStaffProfileShared } from "@/lib/supabase/staffMe";
 import { DRIVER_RULE_COLUMNS } from "@/lib/booking/driverEligibility";
 import { getStatusChipStyle } from "@/lib/statusChip";
 import { BookingChecklistsSection, ChecklistInstance } from "@/components/bookings/BookingChecklistsSection";
+import BookingJobClaims from '@/components/staff/jobs/BookingJobClaims'
 import { BookingSummaryCard } from "@/components/bookings/BookingSummaryCard";
 import type { BookingFormData } from "@/components/bookings/BookingEditForm";
 import { locales, type Locale } from "@/i18n";
@@ -25,7 +26,8 @@ import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 import BookingAgreedPriceCard from "@/components/staff/BookingAgreedPriceCard";
 import PaymentsBox from "@/components/staff/booking/PaymentsBox";
-import BookingSteps, { type BookingStage } from "@/components/staff/booking/BookingSteps";
+import BookingSteps, { type BookingStage, type NextStep } from "@/components/staff/booking/BookingSteps";
+import BookingMoreMenu from "@/components/staff/booking/BookingMoreMenu";
 import BookingStickyHeader from "@/components/staff/booking/BookingStickyHeader";
 import CancellationFee from "@/components/staff/booking/CancellationFee";
 import BookingSites from "@/components/staff/booking/BookingSites";
@@ -422,6 +424,20 @@ export default function BookingDetailPage() {
   // Density audit: folded sections of the booking page.
   const [shareOpen, setShareOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  // Usability PR 4 (Kevin 2026-12-31): the one next step from the steps bar, and an open guest report on top.
+  const [nextStep, setNextStep] = useState<NextStep | null>(null);
+  // null until known: the panel mounts once, in its place (top when a guest report is still open).
+  const [reportsOnTop, setReportsOnTop] = useState<boolean | null>(null);
+  const reportsBookingId = booking?.id ?? null;
+  const reportsCompanyId = booking?.company_id ?? null;
+  useEffect(() => {
+    if (!reportsBookingId || !reportsCompanyId) return;
+    let off = false;
+    void createClient().from('guest_reports').select('id', { count: 'exact', head: true })
+      .eq('booking_id', reportsBookingId).eq('company_id', reportsCompanyId).eq('status', 'open')
+      .then(({ count, error }) => { if (!off) setReportsOnTop(!error && (count ?? 0) > 0); });
+    return () => { off = true; };
+  }, [reportsBookingId, reportsCompanyId]);
   // Quick actions (Kevin #3): the section a jump button scrolled to is outlined for a moment.
   const [flashId, setFlashId] = useState<string | null>(null);
   const jumpTo = (id: string) => {
@@ -1698,7 +1714,18 @@ export default function BookingDetailPage() {
             statusLabel={getStatusLabel((operationalStatus as BookingStatus | null) ?? booking.status) ?? ''}
             backToTopLabel={t("layout.stickyBackToTop")}
           />
-          <div ref={summaryRef}>
+          {/* Usability PR 4: the summary opens the edit fields when tapped (links inside it still work). */}
+          <div ref={summaryRef} data-testid="booking-summary-tap" style={{ position: 'relative', cursor: 'pointer' }}
+            onClick={(e) => {
+              if ((e.target as HTMLElement).closest('a, button, input, select, textarea')) return;
+              if (!editOpen) { setEditOpen(true); jumpTo('booking-edit'); }
+            }}>
+            <button type="button" className="btn btn-secondary" data-testid="booking-action-edit"
+              aria-expanded={editOpen} aria-pressed={editOpen}
+              onClick={() => { const open = !editOpen; setEditOpen(open); if (open) jumpTo('booking-edit'); }}
+              style={{ position: 'absolute', top: 'var(--space-2)', right: 'var(--space-2)', zIndex: 1, fontSize: '14px', minHeight: 36, padding: '4px 12px' }}>
+              ✎ {t("layout.edit")} {editOpen ? '▴' : '▾'}
+            </button>
             <BookingSummaryCard
               booking={booking}
               selectedVehicle={getSelectedVehicle()}
@@ -1718,39 +1745,67 @@ export default function BookingDetailPage() {
             </div>
           )}
 
-          {/* Quick actions: the things staff do most, one tap away (density audit). */}
-          <div data-testid="booking-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-            <button type="button" className="btn btn-secondary" data-testid="booking-action-checklists"
-              onClick={() => jumpTo('booking-checklists')} style={{ fontSize: '14px' }}>{t("layout.checklists")} ↓</button>
+          <BookingSteps bookingId={booking.id} companyId={booking.company_id} status={booking.status} pickupAt={booking.pickup_at ?? null}
+            freeStay={freeStay ?? booking.free_stay ?? null} freeStayDeposit={booking.free_stay_deposit ?? null}
+            checklists={checklistInstances} reloadKey={extrasKey} onReady={setStepsReady} onStage={setStage} onNext={setNextStep}
+            onJump={(id) => { if (id === 'booking-edit') setEditOpen(true); jumpTo(id); }} />
+
+          {/* Usability PR 4: ONE big next-step button, WhatsApp and Call beside it, everything else under More. */}
+          <div data-testid="booking-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center', marginTop: 'calc(-1 * var(--space-3))' }}>
+            {nextStep && (nextStep.href ? (
+              <Link href={nextStep.href} className="btn btn-primary" data-testid="booking-next-action" data-kind={nextStep.kind}
+                style={{ flex: '1 1 220px', minHeight: 48, fontSize: '16px', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                {nextStep.label} →
+              </Link>
+            ) : (
+              <button type="button" className="btn btn-primary" data-testid="booking-next-action" data-kind={nextStep.kind}
+                onClick={() => { if (nextStep.target === 'booking-edit') setEditOpen(true); if (nextStep.target) jumpTo(nextStep.target); }}
+                style={{ flex: '1 1 220px', minHeight: 48, fontSize: '16px', fontWeight: 600 }}>
+                {nextStep.label} ↓
+              </button>
+            ))}
             {(() => {
               // WhatsApp the renter (needs a country code on the number); opens the staff member's own WhatsApp.
               const first = (booking.customer_name ?? '').replace(/^(\[\?\]|\?)\s*/, '').trim().split(/\s+/)[0] ?? '';
               const href = whatsappLink(booking.customer_phone, t("layout.whatsappGreeting", { name: first, number: booking.booking_number }));
-              // Don't-contact clients get no WhatsApp button (demo audit 2026-12-28).
-              return href && !linkedCustomer?.do_not_contact_at && (
-                <WhatsAppLink href={href} testId="booking-action-whatsapp">WhatsApp</WhatsAppLink>
+              // Don't-contact clients get no WhatsApp or Call button (demo audit 2026-12-28).
+              if (linkedCustomer?.do_not_contact_at) return null;
+              const tel = (booking.customer_phone ?? '').replace(/[^\d+]/g, '');
+              return (
+                <>
+                  {href && <WhatsAppLink href={href} testId="booking-action-whatsapp">WhatsApp</WhatsAppLink>}
+                  {tel && (
+                    <a href={`tel:${tel}`} className="btn btn-secondary" data-testid="booking-action-call"
+                      style={{ fontSize: '14px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>📞 {t("layout.call")}</a>
+                  )}
+                </>
               );
             })()}
-            <button type="button" className="btn btn-secondary" data-testid="booking-action-contract"
-              onClick={() => jumpTo('booking-contract')} style={{ fontSize: '14px' }}>{t("layout.contract")} ↓</button>
-            {/* Share and Edit open a panel: the button stays pressed while it is open. */}
-            <button type="button" className={shareOpen ? 'btn btn-primary' : 'btn btn-secondary'} data-testid="booking-action-share"
-              aria-expanded={shareOpen} aria-pressed={shareOpen}
-              onClick={() => { const open = !shareOpen; setShareOpen(open); if (open) jumpTo('booking-share'); }}
-              style={{ fontSize: '14px' }}>{t("layout.share")} {shareOpen ? '▴' : '▾'}</button>
-            <button type="button" className={editOpen ? 'btn btn-primary' : 'btn btn-secondary'} data-testid="booking-action-edit"
-              aria-expanded={editOpen} aria-pressed={editOpen}
-              onClick={() => { const open = !editOpen; setEditOpen(open); if (open) jumpTo('booking-edit'); }}
-              style={{ fontSize: '14px' }}>{t("layout.edit")} {editOpen ? '▴' : '▾'}</button>
+            <BookingMoreMenu
+              label={t("layout.moreActions")}
+              items={[
+                { key: 'checklists', testId: 'booking-action-checklists', label: `${t("layout.checklists")} ↓`, onClick: () => jumpTo('booking-checklists') },
+                { key: 'contract', testId: 'booking-action-contract', label: `${t("layout.contract")} ↓`, onClick: () => jumpTo('booking-contract') },
+                { key: 'share', testId: 'booking-action-share', label: `${t("layout.share")} ${shareOpen ? '▴' : '▾'}`, pressed: shareOpen,
+                  onClick: () => { const open = !shareOpen; setShareOpen(open); if (open) jumpTo('booking-share'); } },
+                ...(booking.status !== 'cancelled' && booking.status !== 'completed' ? [{ key: 'cancel', testId: 'booking-action-cancel', label: t("layout.cancelBooking"),
+                  onClick: () => { setEditOpen(true); jumpTo('booking-edit'); setTimeout(() => document.getElementById('status')?.focus(), 400); } }] : []),
+                { key: 'pdf', testId: 'booking-evidence-pdf', label: t("action.downloadEvidenceReport"), href: `/api/staff/bookings/${id}/evidence-pdf`, newTab: true, group: 'files' },
+                { key: 'zip', testId: 'download-evidence-zip', label: t("action.downloadEvidencePhotos"), href: `/api/staff/bookings/${id}/evidence-zip`, group: 'files' },
+                ...(booking.status === 'on_rent' ? [{ key: 'revert', testId: 'booking-revert', label: t("revert.button"), hint: th('revert'), group: 'files' as const,
+                  onClick: () => { setRevertError(""); setRevertModalOpen(true); } }] : []),
+                { key: 'delete', testId: 'booking-delete', label: t("action.delete"), hint: th('deleteBooking'), danger: true, disabled: saving, onClick: handleDelete },
+              ]}
+              error={error || null}
+            />
           </div>
-          <p data-testid="booking-actions-hint" style={{ margin: 'calc(-1 * var(--space-4)) 0 0', fontSize: '12px', color: 'rgb(var(--muted))' }}>
-            {t("layout.actionsHint")}
-          </p>
 
-          <BookingSteps bookingId={booking.id} companyId={booking.company_id} status={booking.status} pickupAt={booking.pickup_at ?? null}
-            freeStay={freeStay ?? booking.free_stay ?? null} freeStayDeposit={booking.free_stay_deposit ?? null}
-            checklists={checklistInstances} reloadKey={extrasKey} onReady={setStepsReady} onStage={setStage}
-            onJump={(id) => { if (id === 'booking-edit') setEditOpen(true); jumpTo(id); }} />
+          {/* Usability PR 4: an open guest report (a problem on the trip) comes first, under the summary. */}
+          {reportsOnTop === true && (
+            <GuestReportsPanel bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true}
+              vehicleId={booking.vehicle_id ?? null} guestPhone={linkedCustomer?.do_not_contact_at ? null : booking.customer_phone ?? null}
+              guestName={booking.customer_name ?? ''} bookingNumber={booking.booking_number ?? ''} />
+          )}
 
           {/* ── Guest Access: opened by "Share with guest", right under the buttons ── */}
           {shareOpen && (
@@ -1784,6 +1839,8 @@ export default function BookingDetailPage() {
             locale={locale}
             t={t as (key: string, values?: Record<string, unknown>) => string}
           />
+          {/* 239: who does the cleaning / mechanical job, and when. */}
+          <BookingJobClaims bookingId={booking.id} companyId={booking.company_id} locale={locale} />
           </div>
           </div>
 
@@ -1824,7 +1881,11 @@ export default function BookingDetailPage() {
             pickupChosenAt={(booking as { pickup_slot_chosen_at?: string | null }).pickup_slot_chosen_at ?? null}
             returnChosenAt={(booking as { return_slot_chosen_at?: string | null }).return_slot_chosen_at ?? null} />
           {/* What the guest reported from the trip page (migration 123) */}
-          <GuestReportsPanel bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
+          {reportsOnTop === false && (
+            <GuestReportsPanel bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true}
+              vehicleId={booking.vehicle_id ?? null} guestPhone={linkedCustomer?.do_not_contact_at ? null : booking.customer_phone ?? null}
+              guestName={booking.customer_name ?? ''} bookingNumber={booking.booking_number ?? ''} />
+          )}
           {/* Trip photos the guest shared with marketing consent (migration 124) */}
           <GuestTripPhotos bookingId={booking.id} companyId={booking.company_id} />
           <BookingArrivalCard bookingId={booking.id} companyId={booking.company_id} />
@@ -2553,51 +2614,6 @@ export default function BookingDetailPage() {
                 {saving ? t("action.saving") : t("action.saveChanges")}
               </button>)}
 
-              <button
-                type="button"
-                onClick={handleDelete}
-                data-testid="booking-delete" {...hint(th('deleteBooking'))}
-                className="btn btn-secondary"
-                disabled={saving}
-                style={{
-                  minWidth: '120px',
-                  color: 'rgb(var(--error))',
-                  borderColor: 'rgb(var(--error))',
-                }}
-              >
-                {t("action.delete")}
-              </button>
-
-              <a
-                href={`/api/staff/bookings/${id}/evidence-pdf`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-secondary"
-                style={{ minWidth: '120px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-              >
-                {t("action.downloadEvidenceReport")}
-              </a>
-
-              <a
-                href={`/api/staff/bookings/${id}/evidence-zip`}
-                data-testid="download-evidence-zip"
-                className="btn btn-secondary"
-                style={{ minWidth: '120px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-              >
-                {t("action.downloadEvidencePhotos")}
-              </a>
-
-              {booking.status === 'on_rent' && (
-                <button {...hint(th('revert'))}
-                  type="button"
-                  onClick={() => { setRevertError(""); setRevertModalOpen(true); }}
-                  className="btn btn-secondary"
-                  disabled={saving}
-                  style={{ minWidth: '120px' }}
-                >
-                  {t("revert.button")}
-                </button>
-              )}
             </div>
           </form>
 

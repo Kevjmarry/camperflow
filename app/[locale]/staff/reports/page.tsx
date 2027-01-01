@@ -3,6 +3,9 @@ import EarningsReport from '@/components/staff/reports/EarningsReport'
 import PaymentsTools from '@/components/staff/reports/PaymentsTools'
 import VouchersReport from '@/components/staff/reports/VouchersReport'
 import OccupancyReport from '@/components/staff/reports/OccupancyReport'
+import MoneyToDo from '@/components/staff/reports/MoneyToDo'
+import JobPayReport from '@/components/staff/reports/JobPayReport'
+import ReportsJump from '@/components/staff/reports/ReportsJump'
 import { createClient } from '@/lib/supabase/server'
 
 // Reports → Earnings (finance page, migration 157): what the company and each van earn.
@@ -34,10 +37,14 @@ export default async function ReportsPage() {
   const today = await companyToday()
   return (
     <PageContainer maxWidth="1400px">
+      {/* Usability PR 5: the money jobs first, then one row of tabs to jump to each report. */}
+      <MoneyToDo today={today} />
+      <ReportsJump />
       <EarningsReport today={today} />
       <OccupancyReport today={today} />
       <PaymentsTools today={today} />
       <VouchersReport today={today} />
+      <JobPayReport today={today} />
     </PageContainer>
   )
 }

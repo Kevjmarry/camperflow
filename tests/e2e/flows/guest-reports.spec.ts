@@ -154,9 +154,9 @@ test('staff see the reports on the booking, reply, and the guest sees the reply'
   await expect(panel.locator('[data-testid="guest-report"][data-kind="self_return"]').getByTestId('guest-report-photos')).toHaveAttribute('data-count', '4');
 
   const lost = panel.locator('[data-testid="guest-report"][data-kind="lost_item"]');
-  await lost.getByTestId('guest-report-status').selectOption('found');
+  // Usability PR 4: one tap ("Found"); the reply typed first goes with it.
   await lost.getByTestId('guest-report-reply').fill('E2E: found them, we will post them.');
-  await lost.getByTestId('guest-report-save').click();
+  await lost.getByTestId('guest-report-found').click();
   await expect(lost.getByTestId('guest-report-msg')).toHaveAttribute('data-ok', 'true', { timeout: 20_000 });
   await expect(panel.locator('[data-testid="guest-report"][data-kind="lost_item"]')).toHaveAttribute('data-status', 'found');
 

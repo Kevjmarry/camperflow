@@ -109,7 +109,7 @@ test('switched off (the default): nothing in the widget, codes not checked', asy
 });
 
 test('Pricing → Vouchers: a manager switches vouchers on; the widget sells them (222: no separate widget switch)', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
+  await page.goto(`/${LOCALE}/staff/vouchers`);
   const settings = page.getByTestId('vouchers-settings');
   await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await expect(settings.getByTestId('vouchers-in-widget')).toHaveCount(0);
@@ -214,7 +214,7 @@ test('a request with the code keeps the voucher; approving it uses the voucher o
 });
 
 test('no minimum (223) + quick amounts (228, Kevin 2026-12-27): the tick saves 0; the widget says "Any amount", offers the company\'s amounts, none picked', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
+  await page.goto(`/${LOCALE}/staff/vouchers`);
   const settings = page.getByTestId('vouchers-settings');
   await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await settings.getByTestId('vouchers-no-min').check();
@@ -262,7 +262,7 @@ test('quick amounts default (228): no own amounts = 100 / 250 / 500 at or above 
 });
 
 test('translated terms (224, Kevin 2026-12-26): written in Slovak, saved, the English widget shows them in English', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
+  await page.goto(`/${LOCALE}/staff/vouchers`);
   const settings = page.getByTestId('vouchers-settings');
   await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   const sk = `E2E podmienky ${WHO}.`;
@@ -283,7 +283,7 @@ test('translated terms (224, Kevin 2026-12-26): written in Slovak, saved, the En
     await page.goto(`/sk/widget/${DEMO_COMPANY_ID}?view=voucher`);
     await expect(page.getByTestId('voucher-order-terms')).toContainText(sk, { timeout: 60_000 });
     // Back in the staff screen the language is remembered.
-    await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
+    await page.goto(`/${LOCALE}/staff/vouchers`);
     await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
     await expect(settings.getByTestId('vouchers-terms-lang')).toHaveValue('sk');
   } finally {

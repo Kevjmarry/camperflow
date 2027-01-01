@@ -14,6 +14,7 @@ import { isPlaceholderName, isPlaceholderPhone } from "@/lib/customers/placehold
 import { CONTACT_FILTERS, filterContacts, type ContactFilter } from "@/lib/customers/contactFilters";
 import ContactRowEditor from "@/components/staff/customers/ContactRowEditor";
 import { hint } from '@/lib/ui/hint'
+import { isEmail, OFFER_MAX_RECIPIENTS } from "@/lib/customers/offer";
 
 const TIDY_FILTERS = new Set<ContactFilter>(["noEmail", "noPhone", "sharedPhone", "checkNames"]);
 
@@ -35,6 +36,9 @@ interface Customer {
   do_not_contact_at: string | null;
   /** Friends & family: their bookings are free stays (179). */
   friends_family_at: string | null;
+  /** Imported leads (171): offers only with an explicit opt-in from the file. */
+  source_type?: string | null;
+  marketing_opt_in?: boolean | null;
 }
 
 interface BookingRow {
@@ -144,7 +148,7 @@ export default function CustomersPage() {
           return out;
         };
         const [cs, bs, vs, st, cm] = await Promise.all([
-          all<Customer>((from) => supabase.from("customers").select("id, full_name, first_name, last_name, email, phone, created_at, marketing_opt_out_at, do_not_contact_at, friends_family_at")
+          all<Customer>((from) => supabase.from("customers").select("id, full_name, first_name, last_name, email, phone, created_at, marketing_opt_out_at, do_not_contact_at, friends_family_at, source_type, marketing_opt_in")
             .eq("company_id", companyId).order("id").range(from, from + 999)),
           all<BookingRow>((from) => supabase.from("bookings").select("customer_id, status, pickup_at, return_at, vehicle_id")
             .eq("company_id", companyId).not("customer_id", "is", null).not("status", "in", "(cancelled,blocked,draft)")
@@ -237,6 +241,27 @@ export default function CustomersPage() {
         onChange={(e) => toggle([id], e.target.checked)}
         style={{ width: 18, height: 18, flexShrink: 0, margin: 0 }} />
     );
+  };
+  // Usability PR 5: who the offer reaches, live (the same rules the send uses: no e-mail, unsubscribed,
+  // don't contact, or an imported lead without opt-in are skipped).
+  const reach = useMemo(() => {
+    let n = 0;
+    for (const id of selected) {
+      const c = byId.get(id);
+      if (c && !noOffers(c) && !(c.source_type && c.marketing_opt_in !== true) && isEmail(c.email)) n++;
+    }
+    return { n, skipped: selected.size - n };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, byId]);
+  // Offer presets: pick a usual audience in one tap (ticks stay editable).
+  const PRESETS = ["pastGuests", "returning", "everyone"] as const;
+  const applyPreset = (k: (typeof PRESETS)[number]) => {
+    const ids = rows.filter((r) => !noOffers(r.customer) && (
+      k === "everyone" ? true
+        : k === "returning" ? r.trips >= 2
+        : returning.has(r.customer.id) && r.group !== "onRent" && r.group !== "upcoming"
+    )).map((r) => r.customer.id).slice(0, OFFER_MAX_RECIPIENTS);
+    setSelected(new Set(ids));
   };
   const pickAll = (g: Group | "filtered", list: Row[]) => {
     if (!picking) return null;
@@ -420,6 +445,7 @@ export default function CustomersPage() {
       {selecting && selected.size > 0 && (
         <div data-testid="offer-bar" className="offer-bar" style={{ position: "fixed", left: 0, right: 0, zIndex: 60, display: "flex", justifyContent: "center", gap: "var(--space-3)", alignItems: "center", padding: "var(--space-3)", background: "rgb(var(--surface))", borderTop: "1px solid rgb(var(--border))", boxShadow: "0 -4px 12px rgb(0 0 0 / 0.08)" }}>
           <span data-testid="offer-count" data-count={selected.size} style={{ fontSize: "14px" }}>{t("offer.selected", { n: selected.size })}</span>
+          <span data-testid="offer-reach" data-n={reach.n} data-skipped={reach.skipped} style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>{t("offer.reach", { n: reach.n, m: reach.skipped })}</span>
           <button type="button" className="btn btn-primary" data-testid="offer-write" onClick={() => setComposing(true)}>{t("offer.write")}</button>
         </div>
       )}
@@ -498,6 +524,15 @@ export default function CustomersPage() {
           />
           {selecting && (
             <p data-testid="offer-help" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("offer.help")}</p>
+          )}
+          {selecting && (
+            <div data-testid="offer-presets" style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
+              <span style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{t("offer.presets")}</span>
+              {PRESETS.map((k) => (
+                <button key={k} type="button" className="btn btn-secondary" data-testid={`offer-preset-${k}`} onClick={() => applyPreset(k)}
+                  style={{ fontSize: "13px", padding: "4px 12px", minHeight: 32 }}>{t(`offer.preset.${k}`)}</button>
+              ))}
+            </div>
           )}
           {grouping && (
             <p data-testid="group-help" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("group.help")}</p>

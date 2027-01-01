@@ -96,6 +96,7 @@ test('confirming creates exactly one booking with the final price', async ({ pag
   await page.goto(`/${LOCALE}/staff/requests`);
   const card = page.getByTestId(`request-card-${confirmId}`);
   await expect(card).toBeVisible({ timeout: 15_000 });
+  await card.getByTestId('request-change').click(); // Usability PR 4: price and note open under "Change"
   await card.getByTestId('confirm-price').fill('345.67');
   await card.getByTestId('confirm-note').fill('See you soon');
   await card.getByTestId('confirm-request').click();
@@ -139,6 +140,7 @@ test('declining frees the dates', async ({ page, isMobile }) => {
   await page.goto(`/${LOCALE}/staff/requests`);
   const card = page.getByTestId(`request-card-${id}`);
   await expect(card).toBeVisible({ timeout: 15_000 });
+  await card.getByTestId('request-decline-open').click(); // Usability PR 4: Decline opens its reason first
   await card.getByTestId('decline-reason').fill('Vehicle in service');
   await card.getByTestId('decline-request').click();
   await page.getByTestId('confirm-dialog').getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's

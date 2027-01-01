@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { appNowMs } from '@/lib/time/appNow'
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -102,6 +102,35 @@ interface Props {
 }
 
 const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
+const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+/** Usability PR 4: is the van still free on the request's dates? The same rule as the database's
+ *  check on approval (156): an active booking on the van whose company-local dates overlap. null = unknown. */
+function useVanFree(req: RequestRow, active: boolean): { free: boolean; number: string | null } | null {
+  const [res, setRes] = useState<{ free: boolean; number: string | null } | null>(null);
+  useEffect(() => {
+    if (!active || !req.company_id) return;
+    let off = false;
+    const sb = createClient();
+    void Promise.all([
+      sb.from("company_settings").select("company_timezone").eq("id", req.company_id).maybeSingle(),
+      sb.from("bookings").select("booking_number, pickup_at, return_at").eq("company_id", req.company_id).eq("vehicle_id", req.vehicle_id)
+        .neq("status", "cancelled").lt("pickup_at", `${addDays(req.return_date, 2)}T00:00:00Z`).gt("return_at", `${addDays(req.pickup_date, -2)}T00:00:00Z`),
+    ]).then(([cs, bk]) => {
+      if (off || bk.error) return;
+      const tz = (cs.data as { company_timezone?: string | null } | null)?.company_timezone || "UTC";
+      const local = (iso: string) => { try { return new Date(iso).toLocaleDateString("en-CA", { timeZone: tz }); } catch { return iso.slice(0, 10); } };
+      const clash = ((bk.data ?? []) as { booking_number: string | null; pickup_at: string; return_at: string }[]).find((b) => {
+        const from = local(b.pickup_at);
+        const to = [local(b.return_at), addDays(from, 1)].sort().pop()!;
+        return from < req.return_date && to > req.pickup_date;
+      });
+      setRes({ free: !clash, number: clash?.booking_number ?? null });
+    });
+    return () => { off = true; };
+  }, [active, req.company_id, req.vehicle_id, req.pickup_date, req.return_date]);
+  return res;
+}
 
 export default function RequestCard({ req, locale, isAdmin, vehicleName, extraName, pricing, currency, onDone, flagged, family, stay }: Props) {
   const t = useTranslations("staffRequests");
@@ -135,6 +164,9 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // Usability PR 4: Change (price + note) and Decline (reason) open under the one Approve button.
+  const [changeOpen, setChangeOpen] = useState(false);
+  const [declineOpen, setDeclineOpen] = useState(false);
 
   const money = (n: number | null) => (n == null ? "–" : formatMoney(Number(n), req.currency ?? currency, locale));
   const expired = req.status === "expired" || (req.status === "pending" && Date.parse(req.expires_at) <= appNowMs());
@@ -186,10 +218,22 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
 
   const row: React.CSSProperties = { display: "flex", justifyContent: "space-between", gap: "var(--space-3)", fontSize: "14px" };
   const muted: React.CSSProperties = { color: "rgb(var(--muted))" };
+  const linkBtn: React.CSSProperties = { background: "none", border: "none", padding: "6px 0", minHeight: 36, color: "rgb(var(--brand))", textDecoration: "underline", cursor: "pointer", font: "inherit" };
   const badgeColor: Record<string, string> = { pending: "var(--warning)", confirmed: "var(--success)", declined: "var(--danger)", expired: "var(--muted)", cancelled: "var(--muted)" };
   const nights = nightsBetween(req.pickup_date, req.return_date);
   const terms = req.terms_acceptances?.[0];
   const [deleting, setDeleting] = useState(false);
+  const vanFree = useVanFree(req, status === "pending");
+  const minStayFail = q && !q.ok && q.reason === "min_stay" ? (q.minNights ?? null) : null;
+  const shownPrice = price.trim() !== "" && Number.isFinite(Number(price)) ? Number(price) : (req.estimated_total != null ? Number(req.estimated_total) : null);
+  const message = req.guest_whatsapp === true && whatsappLink(req.guest_phone)
+    ? whatsappLink(req.guest_phone)!
+    : `mailto:${req.guest_email}`;
+  const check = (ok: boolean, testId: string, text: string) => (
+    <div data-testid={testId} data-ok={ok ? "true" : "false"} style={{ display: "flex", gap: 6, fontSize: "14px", color: ok ? "rgb(var(--success))" : "rgb(var(--danger))" }}>
+      <span aria-hidden>{ok ? "✓" : "✗"}</span><span style={{ color: ok ? "rgb(var(--text))" : undefined }}>{text}</span>
+    </div>
+  );
   const deleteTest = async () => {
     setDeleting(true);
     const { error } = await createClient().from("booking_requests").delete().eq("id", req.id).eq("company_id", req.company_id ?? "").eq("is_test", true);
@@ -272,6 +316,21 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         </span>
       </div>
 
+      {/* Usability PR 4: the request in two lines, then the checks that decide it. */}
+      <div data-testid="request-summary" style={{ display: "flex", flexDirection: "column", gap: 2, padding: "var(--space-3)", borderRadius: "var(--radius)", background: "rgb(var(--muted) / 0.08)" }}>
+        <span style={{ fontWeight: 600, fontSize: "15px" }}>
+          {[req.guest_name, pricing?.unit === "day" ? t("days", { count: nights + 1 }) : t("nights", { count: nights }),
+            req.adults != null ? t("summaryTravellers", { adults: req.adults, children: req.children ?? 0 }) : null].filter(Boolean).join(" · ")}
+        </span>
+        <span style={{ fontSize: "14px" }}>{[vehicleName, `${req.pickup_date} → ${req.return_date}`, shownPrice != null ? money(shownPrice) : null].filter(Boolean).join(" · ")}</span>
+      </div>
+      {status === "pending" && (vanFree || minStayFail != null || q?.ok) && (
+        <div data-testid="request-checks" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          {vanFree && check(vanFree.free, "request-check-free", vanFree.free ? t("checks.free") : t("checks.taken", { number: vanFree.number ?? "–" }))}
+          {minStayFail != null ? check(false, "request-check-minstay", t("checks.minStayFail", { count: minStayFail }))
+            : q?.ok ? check(true, "request-check-minstay", t("checks.minStayOk")) : null}
+        </div>
+      )}
       <div style={row}><span style={muted}>{t("vehicle")}</span><span>{vehicleName}</span></div>
       <div style={row}>
         <span style={muted}>{t("dates")}</span>
@@ -378,36 +437,50 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", borderTop: "1px solid rgb(var(--border))", paddingTop: "var(--space-3)" }}>
           {/* Kevin 2026-12-28: the request's own decision, apart from approving single extras above. */}
           <strong data-testid="request-actions-title" style={{ fontSize: 15 }}>{t("actionsTitle")}</strong>
-          <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "flex-end" }}>
-            <div>
-              <label htmlFor={`price-${req.id}`} className="label">{t("confirm.price", { currency: req.currency ?? currency })}</label>
-              <input id={`price-${req.id}`} data-testid="confirm-price" className="input" type="number" min={0} step="0.01" inputMode="decimal"
-                value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: 140 }} disabled={busy} />
-            </div>
-            <div style={{ flex: "1 1 220px" }}>
-              <label htmlFor={`note-${req.id}`} className="label">{t("confirm.note")}</label>
-              <input id={`note-${req.id}`} data-testid="confirm-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} disabled={busy} />
-            </div>
-            {family && (
-              <label data-testid="confirm-deposit-label" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: "14px", minHeight: 36 }}>
-                <input type="checkbox" data-testid="confirm-deposit" checked={askDeposit} disabled={busy}
-                  onChange={(e) => setAskDeposit(e.target.checked)} style={{ width: 18, height: 18 }} />
-                {t("askDeposit")}
-              </label>
-            )}
-            <button type="button" className="btn btn-primary" data-testid="confirm-request" {...hint(th('requestConfirm'))} disabled={busy || !!flagged} title={flagged ? t("blockedNoApprove") : undefined} onClick={() => act("confirm")}>
-              {t("confirm.button")}
+          {family && (
+            <label data-testid="confirm-deposit-label" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: "14px", minHeight: 36 }}>
+              <input type="checkbox" data-testid="confirm-deposit" checked={askDeposit} disabled={busy}
+                onChange={(e) => setAskDeposit(e.target.checked)} style={{ width: 18, height: 18 }} />
+              {t("askDeposit")}
+            </label>
+          )}
+          <button type="button" className="btn btn-primary" data-testid="confirm-request" {...hint(th('requestConfirm'))} disabled={busy || !!flagged} title={flagged ? t("blockedNoApprove") : undefined} onClick={() => act("confirm")}
+            style={{ minHeight: 48, fontSize: "16px", fontWeight: 600 }}>
+            {shownPrice != null ? t("approvePrice", { price: money(shownPrice) }) : t("approve")}
+          </button>
+          <div style={{ display: "flex", gap: "var(--space-4)", flexWrap: "wrap", alignItems: "center", fontSize: "14px" }}>
+            <button type="button" data-testid="request-change" aria-expanded={changeOpen} disabled={busy} onClick={() => setChangeOpen((o) => !o)} style={linkBtn}>
+              {t("change")} {changeOpen ? "▴" : "▾"}
             </button>
-          </div>
-          <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "flex-end" }}>
-            <div style={{ flex: "1 1 220px" }}>
-              <label htmlFor={`reason-${req.id}`} className="label">{t("decline.reason")}</label>
-              <input id={`reason-${req.id}`} data-testid="decline-reason" className="input" value={reason} onChange={(e) => setReason(e.target.value)} disabled={busy} />
-            </div>
-            <button type="button" className="btn btn-secondary" data-testid="decline-request" {...hint(th('requestDecline'))} disabled={busy} onClick={() => act("decline")}>
-              {t("decline.button")}
+            <button type="button" data-testid="request-decline-open" aria-expanded={declineOpen} disabled={busy} onClick={() => setDeclineOpen((o) => !o)} style={linkBtn}>
+              {t("declineLink")} {declineOpen ? "▴" : "▾"}
             </button>
+            <a href={message} target={message.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" data-testid="request-message" style={linkBtn}>{t("message")}</a>
           </div>
+          {changeOpen && (
+            <div data-testid="request-change-panel" style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "flex-end" }}>
+              <div>
+                <label htmlFor={`price-${req.id}`} className="label">{t("confirm.price", { currency: req.currency ?? currency })}</label>
+                <input id={`price-${req.id}`} data-testid="confirm-price" className="input" type="number" min={0} step="0.01" inputMode="decimal"
+                  value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: 140 }} disabled={busy} />
+              </div>
+              <div style={{ flex: "1 1 220px" }}>
+                <label htmlFor={`note-${req.id}`} className="label">{t("confirm.note")}</label>
+                <input id={`note-${req.id}`} data-testid="confirm-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} disabled={busy} />
+              </div>
+            </div>
+          )}
+          {declineOpen && (
+            <div data-testid="request-decline-panel" style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "flex-end" }}>
+              <div style={{ flex: "1 1 220px" }}>
+                <label htmlFor={`reason-${req.id}`} className="label">{t("decline.reason")}</label>
+                <input id={`reason-${req.id}`} data-testid="decline-reason" className="input" value={reason} onChange={(e) => setReason(e.target.value)} disabled={busy} />
+              </div>
+              <button type="button" className="btn btn-secondary" data-testid="decline-request" {...hint(th('requestDecline'))} disabled={busy} onClick={() => act("decline")}>
+                {t("decline.button")}
+              </button>
+            </div>
+          )}
         </div>
       )}
 

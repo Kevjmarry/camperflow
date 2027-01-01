@@ -129,13 +129,13 @@ test('a confirmed request from a Google ad click lands in the Google Ads file; t
   expect(bookingId).toBeTruthy();
   expect(req!.attribution).toMatchObject({ gclid: GCLID });
 
-  await page.goto(`/${LOCALE}/staff/reports`);
-  await expect(page.getByTestId('earnings-report')).toHaveAttribute('data-state', 'ready', { timeout: 60_000 });
-  const box = page.getByTestId('reports-export');
-  await expect(box).toBeVisible();
-  await box.getByTestId('reports-conversion-name').fill('Camper booking');
+  // Usability PR 5: the Google Ads file lives with the widget settings (Add-ons), not on Reports.
+  await page.goto(`/${LOCALE}/staff/addons#google-ads-export`);
+  const ads = page.getByTestId('ads-export');
+  await expect(ads).toBeVisible({ timeout: 60_000 });
+  await ads.getByTestId('ads-conversion-name').fill('Camper booking');
 
-  const google = await download(page, 'reports-export-google');
+  const google = await download(page, 'ads-export-google');
   const lines = google.split('\r\n');
   expect(lines[0]).toMatch(/^Parameters:TimeZone=.+/);
   expect(lines[1]).toContain('Google Click ID,');
@@ -145,7 +145,15 @@ test('a confirmed request from a Google ad click lands in the Google Ads file; t
   expect(mine).toContain(',777.00,');
   expect(google).not.toContain(GUEST);
   expect(google).not.toContain('resend.dev');
-  await expect(box.getByTestId('reports-export-msg')).toBeVisible();
+  await expect(ads.getByTestId('ads-export-msg')).toBeVisible();
+
+  // Reports keeps the bookings file and points to the moved Google Ads file.
+  await page.goto(`/${LOCALE}/staff/reports`);
+  await expect(page.getByTestId('earnings-report')).toHaveAttribute('data-state', 'ready', { timeout: 60_000 });
+  const box = page.getByTestId('reports-export');
+  await expect(box).toBeVisible();
+  await expect(box.getByTestId('reports-export-google')).toHaveCount(0);
+  await expect(box.getByTestId('reports-google-moved').locator('a')).toHaveAttribute('href', `/${LOCALE}/staff/addons#google-ads-export`);
 
   // The bookings file for the booking's year: the booking is there with its source, no guest data.
   await page.getByTestId('reports-period').selectOption('custom');

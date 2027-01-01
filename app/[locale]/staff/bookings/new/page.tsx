@@ -16,6 +16,7 @@ import { findOrCreateCustomer } from "@/lib/customers/findOrCreateCustomer";
 import { joinName } from "@/lib/customers/names";
 import { cleanPhone } from "@/lib/customers/whatsapp";
 import AddressFields, { withDefaultCountry } from "@/components/address/AddressFields";
+import CheckDates from "@/components/staff/booking/CheckDates";
 import { EMPTY_ADDRESS, addressComplete, type AddressParts } from "@/lib/address/lookup";
 
 interface Vehicle {
@@ -94,6 +95,9 @@ export default function NewBookingPage() {
   // Friends & family (179): their booking is a free stay; the manager chooses whether to ask for the deposit.
   const [familyClients, setFamilyClients] = useState<FlaggedClient[]>([]);
   const [askDeposit, setAskDeposit] = useState(false);
+  // Usability PR 5: vans already booked on the chosen dates are not offered (the chosen van stays).
+  const [busyVans, setBusyVans] = useState<Set<string>>(new Set());
+  const [times, setTimes] = useState<{ pickup: string; dropoff: string } | null>(null);
 
   useEffect(() => {
     checkAdminAccess();
@@ -115,15 +119,20 @@ export default function NewBookingPage() {
         .select("pickup_time, dropoff_time")
         .eq("id", companyId)
         .maybeSingle();
-      if (!data) return;
       const dateParam = searchParams.get('date')
-      const baseDate = dateParam
-        ? (() => { const [y, m, d] = dateParam.split('-').map(Number); return new Date(y, m - 1, d) })()
-        : new Date()
+      const toParam = searchParams.get('to') // usability PR 5: "Check dates" hands over both dates
+      // Dates handed over in the link are kept even when the times can't be read (fallback 12:00).
+      if (!data && !dateParam) return;
+      const asDate = (v: string) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d) }
+      const baseDate = dateParam ? asDate(dateParam) : new Date()
+      const returnDate = toParam && dateParam && toParam > dateParam ? asDate(toParam) : baseDate
+      if (data?.pickup_time) setTimes({ pickup: data.pickup_time, dropoff: data.dropoff_time ?? data.pickup_time });
+      const pickupTime = data?.pickup_time || (dateParam ? "12:00" : "");
+      const dropoffTime = data?.dropoff_time || (dateParam ? "12:00" : "");
       setFormData((prev) => ({
         ...prev,
-        pickup_at: prev.pickup_at || (data.pickup_time ? toDatetimeLocal(baseDate, data.pickup_time) : ""),
-        return_at: prev.return_at || (data.dropoff_time ? toDatetimeLocal(baseDate, data.dropoff_time) : ""),
+        pickup_at: prev.pickup_at || (pickupTime ? toDatetimeLocal(baseDate, pickupTime) : ""),
+        return_at: prev.return_at || (dropoffTime ? toDatetimeLocal(returnDate, dropoffTime) : ""),
       }));
     };
     applyDefaults();
@@ -171,9 +180,21 @@ export default function NewBookingPage() {
   const pairFee = pickupSite && returnSite && pickupSite !== returnSite
     ? siteFees.find((p) => p.from_location_id === pickupSite && p.to_location_id === returnSite)?.fee ?? null
     : null;
-  const shownVehicles = sitesOn && pickupSite
+  const shownVehicles = (sitesOn && pickupSite
     ? vehicles.filter((v) => !v.home_location_id || v.home_location_id === pickupSite)
-    : vehicles;
+    : vehicles);
+  const freeVehicles = shownVehicles.filter((v) => !busyVans.has(v.id));
+  const bookedVehicles = shownVehicles.filter((v) => busyVans.has(v.id));
+  const pickFromCheck = (vehicleId: string, from: string, to: string) => {
+    const [fy, fm, fd] = from.split("-").map(Number);
+    const [ty, tm, td] = to.split("-").map(Number);
+    setFormData((prev) => ({
+      ...prev,
+      vehicle_id: vehicleId,
+      pickup_at: toDatetimeLocal(new Date(fy, fm - 1, fd), times?.pickup ?? (prev.pickup_at.slice(11, 16) || "12:00")),
+      return_at: toDatetimeLocal(new Date(ty, tm - 1, td), times?.dropoff ?? (prev.return_at.slice(11, 16) || "10:00")),
+    }));
+  };
   const moneyText = (n: number) => {
     try { return new Intl.NumberFormat(locale, { style: "currency", currency }).format(n); } catch { return `${n} ${currency}`; }
   };
@@ -303,6 +324,19 @@ export default function NewBookingPage() {
       return true;
     }
   };
+
+  useEffect(() => {
+    let stale = false;
+    const from = new Date(formData.pickup_at);
+    const to = new Date(formData.return_at);
+    if (!companyId || Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || to <= from) { setBusyVans(new Set()); return; }
+    supabase.from("bookings").select("vehicle_id").eq("company_id", companyId)
+      .in("status", ["draft", "confirmed", "blocked", "on_rent"]).not("vehicle_id", "is", null)
+      .lt("pickup_at", to.toISOString()).gt("return_at", from.toISOString())
+      .then(({ data }) => { if (!stale) setBusyVans(new Set((data ?? []).map((b) => (b as { vehicle_id: string }).vehicle_id))); });
+    return () => { stale = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId, formData.pickup_at, formData.return_at]);
 
   useEffect(() => {
     if (formData.vehicle_id && formData.pickup_at && formData.return_at) {
@@ -579,6 +613,8 @@ export default function NewBookingPage() {
             </p>
           </div>
 
+          {companyId && <CheckDates companyId={companyId} locale={locale} onPick={pickFromCheck} />}
+
           <form
             onSubmit={handleSubmit}
             style={{
@@ -671,33 +707,33 @@ export default function NewBookingPage() {
                     style={{ width: "100%" }}
                   >
                     <option value="">{t("vehicle.unassigned")}</option>
-                    {shownVehicles.map((vehicle) => (
+                    {freeVehicles.map((vehicle) => (
                       <option key={vehicle.id} value={vehicle.id}>
                         {vehicle.name}{vehicle.registration_plate ? ` (${vehicle.registration_plate})` : ''}
                       </option>
                     ))}
+                    {/* Usability PR 5: free vans first; vans already booked on these dates sit apart (the clash check still stops a double booking). */}
+                    {bookedVehicles.length > 0 && (
+                      <optgroup label={t("vehicle.bookedGroup")} data-testid="booking-new-booked-vans">
+                        {bookedVehicles.map((vehicle) => (
+                          <option key={vehicle.id} value={vehicle.id}>
+                            {vehicle.name}{vehicle.registration_plate ? ` (${vehicle.registration_plate})` : ''}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
                   </select>
                   <p className="helper-text">{t("vehicle.helper")}</p>
                 </div>
 
+                {/* Usability PR 5: no Status field; a new booking is confirmed, or blocks dates with no guest. */}
                 <div>
-                  <label htmlFor="status" className="label">
-                    {t("fields.status")}
+                  <label style={{ display: "flex", gap: "var(--space-2)", alignItems: "center", marginTop: "var(--space-6)", cursor: "pointer" }}>
+                    <input type="checkbox" data-testid="booking-new-block" checked={formData.status === "blocked"}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.checked ? "blocked" : "confirmed" }))} />
+                    {t("blockDates")}
                   </label>
-                  {/* Values are strictly the DB enum tokens: draft | confirmed | blocked */}
-                  <select
-                    id="status"
-                    name="status"
-                    className="input"
-                    value={formData.status}
-                    onChange={handleChange}
-                    style={{ width: "100%" }}
-                  >
-                    <option value="draft">{t("statusOptions.pending")}</option>
-                    <option value="confirmed">{t("statusOptions.confirmed")}</option>
-                    <option value="blocked">{t("statusOptions.blocked")}</option>
-                  </select>
-                  <p className="helper-text">{t("statusHelper")}</p>
+                  <p className="helper-text">{t("blockDatesHelper")}</p>
                 </div>
               </div>
             </div>

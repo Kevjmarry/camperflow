@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { demoTermsId } from '../fixtures/terms';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { openBookingActions } from '../fixtures/booking-page';
 import { diffLines, type SavedLine, type BookingExtraLine } from '../../../lib/booking/bookingExtras';
 import { blockEndToDay } from '../../../lib/widget/availability';
 
@@ -183,9 +184,9 @@ test('A3: a booking with money received cannot be deleted; staff are told to can
   const first = await payment(tb.bookingId, 'first', 200);
   expect((await db.rpc('update_payment', { p_payment_id: first, p_action: 'received', p_amount: 200, p_due_date: null, p_method: null, p_path: null })).error).toBeNull();
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
-  await page.getByTestId('booking-action-edit').click();
+  await openBookingActions(page); // Usability PR 4: Delete is at the bottom of the More menu
   await page.getByTestId('booking-delete').click();
-  await expect(page.getByText('This booking has payments received or guest reports')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('booking-detail-error')).toContainText('This booking has payments received or guest reports', { timeout: 30_000 });
   expect((await db.from('bookings').select('id').eq('id', tb.bookingId)).data?.length).toBe(1);
 });
 

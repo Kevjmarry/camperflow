@@ -181,7 +181,7 @@ export async function emailVoucherInvoiceTask(v: VoucherRow, co: VoucherCompany,
       'Your vouchers are set as single-purpose, so VAT is due on the sale: please issue the tax invoice',
       'in your accounting software, then mark it sent on Pricing → Vouchers in CamperFlow.',
       '',
-      `Open vouchers: ${origin}/en/staff/pricing#vouchers`,
+      `Open vouchers: ${origin}/en/staff/vouchers`,
     ].join('\n'),
   })
 }

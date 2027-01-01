@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { openBookingActions } from '../fixtures/booking-page';
 
 // Booking page layout (density audit): quick actions at the top, checklists first, and the guest
 // link, the edit fields, the reminders and an empty renter form folded until opened. Editing still
@@ -46,6 +47,8 @@ test('checklists come first; guest link, edit fields and reminders are folded', 
   await expect(page.getByText(/Remind me to send the pre-arrival WhatsApp/)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Save changes' })).toHaveCount(0);
 
+  // Usability PR 4: Share lives in the More menu.
+  await openBookingActions(page);
   await page.getByTestId('booking-action-share').click();
   await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
 
@@ -78,13 +81,15 @@ test('a link from an Operations reminder (#reminders) opens the reminders', asyn
 });
 
 // Kevin #3: clear quick actions. ↓ jumps to a section, ▾ opens a panel that stays pressed.
+// Usability PR 4: the jumps and Share sit in the More menu; Edit stays on the summary.
 test('jump buttons scroll to their section; Share opens right under the buttons and stays pressed', async ({ page }) => {
-  await expect(page.getByTestId('booking-actions-hint')).toBeVisible();
   // The steps bar puts the sections in stage order once it has loaded; jump after that.
   await expect(page.getByTestId('booking-steps')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
+  await openBookingActions(page);
   await page.getByTestId('booking-action-contract').click();
   await expect(page.locator('#booking-contract')).toBeInViewport({ timeout: 10_000 });
 
+  await openBookingActions(page);
   const share = page.getByTestId('booking-action-share');
   await expect(share).toHaveAttribute('aria-pressed', 'false');
   await share.click();

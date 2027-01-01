@@ -178,6 +178,7 @@ test('the request through the link uses its price and closes the link', async ({
   await expect(card).toBeVisible({ timeout: 60_000 });
   await expect(card.getByTestId('request-stay')).toContainText('Personal link');
   await expect(card.getByTestId('request-stay')).toContainText('(set on the link)');
+  await card.getByTestId('request-change').click(); // Usability PR 4: the price opens under "Change"
   await expect(card.getByTestId('confirm-price')).toHaveValue(Number(req!.estimated_total).toFixed(2));
 
   // The used link opens the normal widget: no offer line.

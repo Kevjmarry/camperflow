@@ -13,7 +13,7 @@ import { usePendingTimeOffCount } from './usePendingTimeOffCount'
 import TextSizeControl from '@/components/staff/TextSizeControl'
 
 // Paths that are "owned" by the More sheet
-const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing', '/staff/requests', '/staff/reports', '/staff/availability', '/staff/setup', '/staff/guest-content']
+const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing', '/staff/requests', '/staff/reports', '/staff/vouchers', '/staff/availability', '/staff/setup', '/staff/guest-content']
 
 // Auth/unauthenticated pages where the nav should not appear
 const AUTH_PATH_FRAGMENTS = ['/staff/login', '/staff/reset', '/staff/invite']
@@ -121,6 +121,7 @@ export default function MobileBottomNav() {
       // Set-up and company pages are for managers only.
       ...(manager ? [
         { key: 'reports',    href: `/${locale}/staff/reports`         },
+        { key: 'vouchers',   href: `/${locale}/staff/vouchers`        },
         { key: 'setupGuide', href: `/${locale}/staff/setup`           },
         { key: 'pricing',   href: `/${locale}/staff/pricing`          },
         { key: 'guestContent', href: `/${locale}/staff/guest-content` },
@@ -137,7 +138,7 @@ export default function MobileBottomNav() {
     ] : []),
     { key: 'notifications', href: `/${locale}/staff/settings/notifications` },
   ]
-  const DAILY = new Set(['requests', 'availability', 'customers', 'reports'])
+  const DAILY = new Set(['requests', 'availability', 'customers', 'reports', 'vouchers'])
   const moreLinks = [...moreLinksAll.filter(l => DAILY.has(l.key)), ...moreLinksAll.filter(l => !DAILY.has(l.key))]
   const firstSetup = moreLinks.find(l => !DAILY.has(l.key))?.key
   const hasDaily = moreLinks.some(l => DAILY.has(l.key))

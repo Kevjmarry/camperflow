@@ -325,9 +325,9 @@
       "completed": "Dokončeno"
     },
     "issues": {
-      "title": "Označení v kontrolních seznamech",
+      "title": "Problémy",
       "loading": "Načítání…",
-      "empty": "Žádná označení v kontrolních seznamech",
+      "empty": "Žádné otevřené problémy",
       "fallbackTitle": "Označení v kontrolním seznamu",
       "blocking": "Blokující",
       "attention": "Pozornost",
@@ -380,7 +380,26 @@
       "none": "Zatím žádný odkaz pro export. Admin ho může vytvořit.",
       "error": "Uložení se nezdařilo. Zkuste to znovu."
     },
-    "plateToFollow": "SPZ bude doplněna"
+    "plateToFollow": "SPZ bude doplněna",
+    "attention": {
+      "title": "Potřebuje pozornost",
+      "none": "U této dodávky není nic k vyřízení.",
+      "problems": "{n, plural, one {# otevřený problém} few {# otevřené problémy} other {# otevřených problémů}}",
+      "documents": "{n, plural, one {# doklad nebo servis na řadě} few {# doklady nebo servisy na řadě} other {# dokladů nebo servisů na řadě}}",
+      "reportProblem": "Nahlásit problém",
+      "closeDates": "Zavřít termín",
+      "problemTitle": "Co je špatně?",
+      "problemDetails": "Podrobnosti (nepovinné)",
+      "problemBlocking": "Dodávku nelze pronajmout, dokud se to neopraví",
+      "save": "Uložit",
+      "problemSaved": "Problém uložen.",
+      "problemFailed": "Problém se nepodařilo uložit. Zkuste to znovu.",
+      "closeFrom": "Od",
+      "closeTo": "Do",
+      "closeSaved": "Termín zavřen.",
+      "closeFailed": "Termín se nepodařilo zavřít. Zkuste to znovu."
+    },
+    "specsFold": "Údaje o dodávce"
   },
   "bookings": {
     "backToDashboardArrow": "Zpět na přehled",
@@ -610,7 +629,7 @@
       "account": "Účet",
       "setupGuide": "Průvodce nastavením",
       "reports": "Přehledy",
-      "availability": "Moje dostupnost",
+      "availability": "Moje úkoly",
       "textSize": "Velikost písma",
       "textSmaller": "Menší písmo",
       "textLarger": "Větší písmo",
@@ -620,7 +639,8 @@
       "guestMessages": "Zprávy pro hosty",
       "checklistsShort": "Stav",
       "groupDaily": "Každý den",
-      "groupSetup": "Nastavení"
+      "groupSetup": "Nastavení",
+      "vouchers": "Poukázky"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
@@ -990,7 +1010,9 @@
         "officeJobs": "{count, plural, one {# úkol v kanceláři (platby, smlouvy)} few {# úkoly v kanceláři (platby, smlouvy)} other {# úkolů v kanceláři (platby, smlouvy)}}",
         "tomorrow": "Zítra ({count})",
         "onRent": "Na cestě ({count})",
-        "calendar": "Kalendář"
+        "calendar": "Kalendář",
+        "cleanNobody": "Zatím nikdo",
+        "cleanTrainees": "+{count, plural, one {# zaučovaný} few {# zaučovaní} other {# zaučovaných}}"
       }
     },
     "checklistsPage": {
@@ -1135,7 +1157,8 @@
         },
         "vehicle": {
           "unassigned": "Nepřiřazeno",
-          "helper": "Lze přiřadit později"
+          "helper": "Lze přiřadit později",
+          "bookedGroup": "V tomto termínu obsazené"
         },
         "statusOptions": {
           "pending": "Čekající",
@@ -1177,7 +1200,9 @@
           "fee": "Cena za jednosměrnou cestu pro tuto dvojici: {fee}. Připočte se k ceně rezervace.",
           "feeWithAgreed": "Cena za jednosměrnou cestu pro tuto dvojici: {fee}. Dohodnutá cena je celková částka, poplatek se k ní nepřipočítá."
         },
-        "requestHoldWarning": "Na tyto termíny a toto vozidlo čeká žádost o rezervaci od {name}. Pokud přes ni vytvoříte rezervaci, žádost už nepůjde schválit."
+        "requestHoldWarning": "Na tyto termíny a toto vozidlo čeká žádost o rezervaci od {name}. Pokud přes ni vytvoříte rezervaci, žádost už nepůjde schválit.",
+        "blockDates": "Blokovat termín (bez hosta)",
+        "blockDatesHelper": "Dodávka bude v těchto dnech nedostupná, bez údajů o hostovi."
       }
     },
     "vehicles": {
@@ -1620,7 +1645,10 @@
       "groupSites": "Převzetí a vrácení",
       "groupMoney": "Peníze",
       "groupGuest": "Od hosta",
-      "stickyBackToTop": "Zpět na začátek rezervace"
+      "stickyBackToTop": "Zpět na začátek rezervace",
+      "call": "Zavolat",
+      "moreActions": "Více",
+      "cancelBooking": "Zrušit rezervaci"
     },
     "afterChange": {
       "priceCleared": "Schválená cena žádosti ({price}) platila pro původní termín nebo vozidlo, proto už neurčuje celkovou částku. Pokud ji chcete zachovat, zadejte dohodnutou cenu.",
@@ -1681,7 +1709,8 @@
     },
     "capabilities": {
       "cleaning": "Úklid",
-      "mechanical": "Mechanika"
+      "mechanical": "Mechanika",
+      "trainee": "Zaučovaný"
     },
     "roles": {
       "staff": "Zaměstnanec",
@@ -1701,7 +1730,8 @@
       "photoUrl": "URL fotografie",
       "notes": "Poznámky",
       "active": "Aktivní",
-      "canOverridePrices": "Může měnit ceny u rezervací"
+      "canOverridePrices": "Může měnit ceny u rezervací",
+      "isTrainee": "Zaučovaný (přidá se k jakémukoli úklidu, nad rámec míst)"
     },
     "errors": {
       "profileNotFound": "Profil uživatele nenalezen",
@@ -3273,7 +3303,14 @@
       "code": "Slevový kód (nepovinné)",
       "codeNone": "Bez kódu",
       "codeHint": "Zobrazí se v e-mailu jako zvýrazněný rámeček se slevou a datem platnosti.",
-      "codesNone": "Zatím žádné aktivní kódy: vytvořte je v Ceník → Slevy."
+      "codesNone": "Zatím žádné aktivní kódy: vytvořte je v Ceník → Slevy.",
+      "reach": "Dostane {n} · {m} vynecháno",
+      "presets": "Rychlý výběr:",
+      "preset": {
+        "pastGuests": "Bývalí hosté",
+        "returning": "Přišli 2+ krát",
+        "everyone": "Všichni"
+      }
     },
     "importButton": "Importovat klienty",
     "edit": {
@@ -4448,7 +4485,19 @@
       "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
     },
     "actionsTitle": "Přijmout nebo zamítnout tuto žádost",
-    "settingsTitle": "Nastavení poptávek"
+    "settingsTitle": "Nastavení poptávek",
+    "summaryTravellers": "{adults, plural, one {# dospělý} few {# dospělí} other {# dospělých}}{children, plural, =0 {} one { + # dítě} few { + # děti} other { + # dětí}}",
+    "checks": {
+      "free": "Vozidlo je volné",
+      "taken": "Vozidlo je v těchto dnech obsazené (rezervace {number})",
+      "minStayOk": "Splňuje minimální pobyt",
+      "minStayFail": "Kratší než minimální pobyt ({count, plural, one {# noc} few {# noci} other {# nocí}})"
+    },
+    "approve": "Schválit",
+    "approvePrice": "Schválit · {price}",
+    "change": "Změnit cenu nebo poznámku",
+    "declineLink": "Odmítnout",
+    "message": "Napsat"
   },
   "staffNotifications": {
     "back": "Zpět",
@@ -4581,6 +4630,38 @@
       "voucher_expiring": {
         "name": "Poukaz brzy vyprší",
         "description": "30 dní před vypršením zaplaceného dárkového poukazu se zůstatkem."
+      },
+      "job_open": {
+        "name": "Nový volný úkol",
+        "description": "Když vůz odjede na pronájem: jeho úklid a mechanický úkol lze převzít v Moje úkoly."
+      },
+      "job_time_beaten": {
+        "name": "Nabídnut dřívější čas",
+        "description": "Vám, když někdo nabídne dřívější čas pro váš úkol: přijměte ho, nebo odstupte."
+      },
+      "job_replaced": {
+        "name": "Přišli jste o místo na úkolu",
+        "description": "Vám, když vaše místo na úkolu zabere dřívější čas nebo vypršel čas na odpověď na dřívější čas."
+      },
+      "job_back": {
+        "name": "Znovu na úkolu",
+        "description": "Vám, když člověk s dřívějším časem odstoupí a vaše místo na úkolu se vrátí."
+      },
+      "job_unclaimed": {
+        "name": "Úkol stále bez nikoho",
+        "description": "24 hodin před dalším předáním, pokud úklid ještě nikdo nepřevzal."
+      },
+      "job_dropped": {
+        "name": "Někdo odstoupil",
+        "description": "Když někdo odstoupí od úklidu nebo mechanického úkolu."
+      },
+      "job_assigned": {
+        "name": "Přiřazený úkol",
+        "description": "Tobě, když ti vedoucí dá úklid nebo opravu, nebo změní jeho čas."
+      },
+      "job_to_assign": {
+        "name": "Úkol k rozdělení",
+        "description": "Když auto odjede do pronájmu a jeho úklid nebo oprava potřebuje někoho, a znovu 24 hodin před dalším předáním, pokud na něm stále nikdo není."
       }
     },
     "guest": {
@@ -4767,7 +4848,41 @@
     "voucherExpiring": {
       "title": "Poukaz brzy vyprší",
       "body": "Poukaz {number}: zbývá {amount}, platí do {date}."
-    }
+    },
+    "jobOpen": {
+      "title": "Nový volný úkol",
+      "body": "{vehicle} se vrací {dates}. Převezměte úkol v Moje úkoly."
+    },
+    "jobTimeBeaten": {
+      "title": "Nabídnut dřívější čas",
+      "body": "{guest} může {vehicle} udělat dřív. Přijměte nový čas, nebo odstupte."
+    },
+    "jobReplaced": {
+      "title": "Už nejste na tomto úkolu",
+      "body": "{vehicle}: vaše místo zabral dřívější čas. Další úkoly jsou otevřené v Moje úkoly."
+    },
+    "jobBack": {
+      "title": "Jste zpět na úkolu",
+      "body": "{vehicle}: dřívější čas byl zrušen, úkol je opět váš. Zkontrolujte čas v Moje úkoly."
+    },
+    "jobUnclaimed": {
+      "title": "Na úklidu zatím nikdo",
+      "body": "{vehicle}: další předání {dates}. Převezměte ho v Moje úkoly."
+    },
+    "jobDropped": {
+      "title": "Někdo odstoupil",
+      "body": "{guest} odstoupil/a od {vehicle}."
+    },
+    "jobAssigned": {
+      "title": "Nový úkol pro tebe",
+      "body": "{job}: {vehicle}, {window}. Podrobnosti v Moje úkoly."
+    },
+    "jobToAssign": {
+      "title": "Úkol k rozdělení",
+      "body": "{job} pro {vehicle} potřebuje někoho. Přiřaďte ho v Moje úkoly."
+    },
+    "jobTypeCleaning": "Úklid",
+    "jobTypeMechanical": "Technická kontrola"
   },
   "guestCheckin": {
     "whatsapp": {
@@ -5837,7 +5952,20 @@
     "save": "Uložit",
     "saved": "Uloženo",
     "saveFailed": "Nepodařilo se uložit. Zkuste znovu.",
-    "managersOnly": "Toto mohou měnit pouze manažeři."
+    "managersOnly": "Toto mohou měnit pouze manažeři.",
+    "whatsappGreeting": "Dobrý den {name}, k vašemu hlášení k rezervaci {number}:",
+    "call": "Zavolat",
+    "replyOptional": "Odpověď hostovi (nepovinné, uvidí ji)",
+    "markHandled": "Označit jako vyřízené",
+    "markFound": "Nalezeno",
+    "markNotFound": "Nenalezeno",
+    "saveReply": "Uložit odpověď",
+    "addIssue": "Přidat k problémům vozidla",
+    "issueOnList": "V seznamu problémů vozidla",
+    "issueNoVan": "Tato rezervace ještě nemá vozidlo.",
+    "issueAdded": "Přidáno k problémům vozidla.",
+    "issueFailed": "Problém se nepodařilo přidat. Zkuste to znovu.",
+    "issueSource": "Z hlášení hosta (rezervace {number})."
   },
   "selfReturnSettings": {
     "label": "Nabídnout vrácení mimo otevírací dobu",
@@ -6075,9 +6203,12 @@
       "conversionName": "Název konverze Google Ads",
       "google": "Konverze Google Ads (CSV)",
       "bookings": "Potvrzené rezervace (CSV)",
-      "googleHelp": "Soubor pro Google Ads obsahuje rezervace potvrzené z žádostí z widgetu za posledních 90 dní, které přišly z kliknutí na reklamu Google. V Google Ads ho nahrajte v části Cíle → Konverze → Nahrávání. Název konverze se musí přesně shodovat s vaší konverzní akcí. Soubor rezervací pokrývá období výše.",
+      "googleHelp": "Obsahuje rezervace potvrzené z žádostí z widgetu za posledních 90 dní, které přišly z kliknutí na reklamu Google. V Google Ads jej nahrajte v části Cíle → Konverze → Nahrávání. Název konverze se musí přesně shodovat s vaší konverzní akcí.",
       "done": "{n, plural, =0 {Žádné řádky k exportu: soubor obsahuje jen záhlaví.} one {Exportován # řádek.} few {Exportovány # řádky.} other {Exportováno # řádků.}}",
-      "failed": "Soubor se nepodařilo vytvořit. Zkuste to znovu."
+      "failed": "Soubor se nepodařilo vytvořit. Zkuste to znovu.",
+      "googleTitle": "Soubor konverzí Google Ads",
+      "googleMoved": "Soubor konverzí Google Ads je nyní v nastavení widgetu.",
+      "googleMovedLink": "Otevřít"
     },
     "tabs": {
       "label": "Přehled",
@@ -6121,6 +6252,23 @@
         "expired": "Vypršelé",
         "cancelled": "Zrušené"
       }
+    },
+    "moneyToDo": {
+      "title": "Peníze k vyřízení",
+      "loading": "Načítám…",
+      "none": "Nic k vyřízení: žádné platby po splatnosti, faktury ani vrácení.",
+      "late": "{n, plural, one {# platba po splatnosti} few {# platby po splatnosti} other {# plateb po splatnosti}}",
+      "invoice": "{n, plural, one {# daňová faktura k odeslání} few {# daňové faktury k odeslání} other {# daňových faktur k odeslání}}",
+      "refund": "{n, plural, one {# částka k vrácení} few {# částky k vrácení} other {# částek k vrácení}}"
+    },
+    "jump": {
+      "label": "Přehledy",
+      "money": "Peníze k vyřízení",
+      "earnings": "Výdělky",
+      "occupancy": "Obsazenost",
+      "payments": "Platby",
+      "vouchers": "Poukázky",
+      "pay": "Odměny za úklid"
     }
   },
   "webmasterLink": {
@@ -6569,11 +6717,16 @@
       "sentAuto": "Posláno automaticky",
       "sentByYou": "Poslali jste vy",
       "goesAuto": "Půjde automaticky",
-      "together": "(jeden e-mail spolu s {list})"
+      "together": "(jeden e-mail spolu s {list})",
+      "fold": "E-maily: {count, plural, =0 {zatím žádný} one {# odeslaný} few {# odeslané} other {# odeslaných}}"
     },
     "plannedDeposit": "Žádost o kauci: CamperFlow ji pošle hostovi automaticky ráno {date} v samostatném e-mailu, splatná {due}.",
     "plannedDepositIfPaid": "Počká, až bude zaplacena první platba, a pak odejde další ráno.",
     "plannedDepositManual": "Žádost o kauci (splatná {due}): ve vaší firmě není automatická. Až přijde čas, pošlete ji sami.",
+    "more": "Více",
+    "refundDeposit": "Vrátit kauci",
+    "confirmRefund": "Potvrdit vrácení",
+    "voucherLeft": "Zůstatek na poukazu: {amount}",
     "voucherKeptOnCancel": "Faktura k poukazu už byla odeslána, poukaz se proto nevrátil. Uvolněte ho zde, pokud má host hodnotu ponechat."
   },
   "paymentSettings": {
@@ -7119,7 +7272,7 @@
     "testHelp": "Otevřete tento odkaz a vyzkoušejte widget jako host. Platí 24 hodin. Žádosti přes něj jsou v Žádostech označeny TEST, neposílají se e-maily a smažete je jedním klikem. Nesdílejte ho."
   },
   "staffAvailability": {
-    "title": "Moje dostupnost",
+    "title": "Moje úkoly",
     "intro": "Zablokujte dny nebo hodiny, kdy nemůžete pracovat. Váš manažer je uvidí v týmovém kalendáři.",
     "form": {
       "title": "Zablokovat čas",
@@ -7546,8 +7699,8 @@
       },
       "booking": {
         "actions": {
-          "tip": "Hlavní úkoly rezervace: kontroly, smlouva, sdílení s hostem, úprava.",
-          "more": "Každé tlačítko skočí na svou část stránky."
+          "tip": "Jediný další krok pro tuto rezervaci, vedle něj WhatsApp a Zavolat.",
+          "more": "Vše ostatní (checklisty, smlouva, odkaz pro hosta, stažení, smazání) je pod Více."
         },
         "checklists": {
           "tip": "Kontroly při předání a vrácení, na telefonu nebo tabletu u auta.",
@@ -8248,8 +8401,8 @@
         "words": "klienti hosté nájemci kontakty"
       },
       "availability": {
-        "title": "Moje dostupnost",
-        "words": "volno dovolená kalendář týmu"
+        "title": "Moje úkoly",
+        "words": "volno dovolená kalendář úkoly úklid"
       },
       "reports": {
         "title": "Přehledy",
@@ -8522,6 +8675,10 @@
       "requestHold": {
         "title": "Doba držení žádosti",
         "words": "držet termíny vypršení žádost"
+      },
+      "googleAdsExport": {
+        "title": "Soubor konverzí Google Ads",
+        "words": "google ads konverze nahrát export csv reklama"
       }
     },
     "label": "Hledat"
@@ -8589,6 +8746,16 @@
       "name": "Vrácení",
       "done": "Vozidlo je zpět.",
       "todo": "Zatím nevráceno."
+    },
+    "nextAction": {
+      "approve": "Schválit rezervaci",
+      "request": "Poslat výzvu k platbě",
+      "received": "Označit platbu jako přijatou",
+      "handover": "Zahájit předání",
+      "continueHandover": "Pokračovat v předání",
+      "contract": "Podepsat smlouvu",
+      "return": "Zahájit vrácení",
+      "continueReturn": "Pokračovat ve vrácení"
     }
   },
   "support": {
@@ -8904,5 +9071,175 @@
   },
   "copyright": {
     "notice": "© {year} Kevin Marry. Všechna práva vyhrazena."
+  },
+  "staffCheckDates": {
+    "title": "Zkontrolovat termín",
+    "hint": "volné dodávky a ceny",
+    "from": "Převzetí",
+    "to": "Vrácení",
+    "badDates": "Vrácení musí být po převzetí.",
+    "loading": "Kontroluji…",
+    "count": "Volné: {free} z {all} dodávek",
+    "minStay": "Minimálně {n} nocí",
+    "noPrice": "Cena není nastavena",
+    "use": "Použít",
+    "book": "Rezervovat",
+    "taken": "Nejsou volné: {vans}",
+    "closed": "zavřeno",
+    "booked": "obsazeno"
+  },
+  "staffVouchersPage": {
+    "title": "Dárkové poukázky",
+    "subtitle": "Prodávejte a sledujte dárkové poukázky a podívejte se, co je ještě otevřené."
+  },
+  "staffJobs": {
+    "title": "Úkoly k převzetí",
+    "intro": "Úklidy a mechanické úkoly od vrácení vozu do jeho dalšího předání. Vyberte, kdy to uděláte: nejdřívější čas vyhrává a ostatní ho mohou přijmout.",
+    "loading": "Načítám úkoly…",
+    "typeCleaning": "Úklid",
+    "typeMechanical": "Mechanický úkol",
+    "window": "{from} → před {until}",
+    "windowOpen": "Od {from} (zatím bez dalšího předání)",
+    "places": "Obsazeno {taken} z {places} míst",
+    "trainees": "{count, plural, one {# zaučovaný} few {# zaučovaní} other {# zaučovaných}}",
+    "plusTrainees": "+{count, plural, one {# zaučovaný} few {# zaučovaní} other {# zaučovaných}}",
+    "asked": "dotázán",
+    "jobTime": "plán {time}",
+    "whenLabel": "Kdy to uděláte?",
+    "claimCleaning": "Tento úklid udělám já",
+    "claimMechanical": "Tento úkol udělám já",
+    "claimed": "Uloženo: úkol je váš.",
+    "fullHint": "Plno: dřívější čas může stále získat místo.",
+    "claimEarlier": "Přihlásit se s tímto dřívějším časem",
+    "earlierNote": "Dříve než plánovaný čas: ostatní na tomto úkolu dostanou dotaz, zda se přizpůsobí, jinak dřívější čas zabere jejich místo.",
+    "earlierNoteMechanical": "Dříve než plánovaný čas: úkol převezmete vy a dosavadní člověk dostane zprávu.",
+    "mineTitle": "Moje úkoly",
+    "mineEmpty": "Zatím nemáte žádné úkoly.",
+    "drop": "Odstoupit",
+    "openTitle": "Volné úkoly",
+    "openEmpty": "Momentálně žádné volné úkoly.",
+    "askText": "{type} · {van}: někdo nabídl dřívější čas, {time}. Můžete přijít tehdy?",
+    "replyBy": "Odpovězte do {time}, jinak vaše místo dostane někdo jiný.",
+    "accept": "Ano, přijdu tehdy",
+    "decline": "Ne, odstupuji",
+    "openMyJobs": "Otevřít Moje úkoly",
+    "errors": {
+      "outside_window": "Vyberte čas po vrácení a před dalším předáním vozu.",
+      "time_off": "V tu dobu máte volno.",
+      "full": "V tu dobu jsou obě místa obsazena. Nabídněte dřívější čas.",
+      "already_claimed": "Tento úkol už máte.",
+      "not_allowed": "Tento typ úkolu nemáte v profilu zaškrtnutý.",
+      "job_done": "Tento úkol je už hotový.",
+      "booking_not_active": "Rezervace je zrušena.",
+      "too_late": "Pozdě: čas na odpověď uplynul a místo dostal někdo jiný.",
+      "failed": "Nepodařilo se uložit. Zkuste to znovu.",
+      "trainee_full": "Tento úkol už má zaučovaného.",
+      "manager_assigns": "Tyto úkoly rozděluje vedoucí."
+    },
+    "manageAdd": "Přidat",
+    "managePick": "Přidat člověka…",
+    "manageRemove": "Odebrat",
+    "manageSwap": "Vyměnit za…",
+    "manageConfirmAdd": "Přidat {name} na tento úkol?",
+    "manageConfirmRemove": "Odebrat {name} z tohoto úkolu?",
+    "manageConfirmSwap": "Vyměnit {from} za {to}?",
+    "manageDoneNote": "Úkol je hotový: změny tady mění i výplatu.",
+    "manageNobody": "Na tomto úkolu zatím nikdo není.",
+    "manageSaved": "Uloženo.",
+    "traineeTag": "zaučovaný",
+    "manageErrors": {
+      "full": "Všechna místa jsou obsazená: nejdřív někoho odeberte nebo vyměňte.",
+      "trainee_full": "Tento úkol už má zaučovaného.",
+      "already_on": "Tento člověk už je na tomto úkolu.",
+      "cannot_do": "Tento člověk takový úkol nedělá (zaškrtněte ho v jeho profilu v Týmu).",
+      "not_allowed": "Kdo je na úkolu, mohou měnit jen manažeři.",
+      "not_found": "Mezitím se to změnilo. Obnovte stránku.",
+      "failed": "Nepodařilo se uložit. Zkuste to znovu.",
+      "bad_window": "Konec musí být po začátku."
+    },
+    "introAssign": "Úklid a opravy rozděluje vedoucí. Tvoje úkoly jsou tady i s časem.",
+    "modeLabel": "Jak se rozdělují úkoly",
+    "modes": {
+      "assign": "Rozděluje vedoucí",
+      "first_come": "Tým si bere, kdo dřív přijde",
+      "earliest": "Tým si bere, dřívější čas vyhrává"
+    },
+    "modeHelp": {
+      "assign": "Každý úkol dáte konkrétnímu člověku s časovým oknem. Dostane oznámení a uvidí ho v Moje úkoly.",
+      "first_come": "Tým si bere volné úkoly. Když jsou místa obsazená, úkol je plný. Nikdo není vytlačen.",
+      "earliest": "Tým si bere volné úkoly; kdo nabídne dřívější čas, získá místo a ostatní jsou požádáni přizpůsobit se. Lidi, které přiřadíte vy, nikdo nevytlačí."
+    },
+    "modeSaved": "Uloženo.",
+    "modeFailed": "Nepodařilo se uložit. Zkuste to znovu.",
+    "openTitleAssign": "Úkoly k rozdělení",
+    "assignPerson": "Člověk",
+    "assignFrom": "Od",
+    "assignTo": "Do",
+    "assignButton": "Přiřadit",
+    "assignPickFirst": "Nejdřív vyberte člověka.",
+    "assignDone": "Přiřazeno. Dostal(a) zprávu.",
+    "assignedTag": "určil vedoucí",
+    "windowTime": "{from}–{to}",
+    "cantDo": "Nemůžu"
+  },
+  "jobPay": {
+    "periodLabel": "Období",
+    "period": {
+      "week": "Týden",
+      "month": "Měsíc",
+      "season": "Sezóna",
+      "custom": "Vlastní"
+    },
+    "previous": "Předchozí období",
+    "next": "Další období",
+    "from": "Od",
+    "to": "Do",
+    "seasonNote": "Sezóna = 1. dubna až 31. října.",
+    "myTitle": "Moje výdělky",
+    "myHelp": "Práce se započítá, když je její kontrolní seznam dokončen a odškrtli jste v něm alespoň jednu položku.",
+    "jobs": "Práce",
+    "owed": "K vyplacení",
+    "paid": "Vyplaceno",
+    "left": "Zbývá vyplatit",
+    "balance": "Celkem zbývá vyplatit: {amount}",
+    "noJobs": "V tomto období žádné započítané práce.",
+    "rateMissing": "při dokončení nebyla nastavena sazba (použita aktuální)",
+    "type": {
+      "cleaning": "Úklid",
+      "mechanical": "Technická práce"
+    },
+    "reportTitle": "Odměny za úklid",
+    "reportHelp": "Započítané práce podle osoby, co jim náleží, co bylo vyplaceno a co zbývá. Sazbu nastavíte v profilu osoby v Týmu. „Označit jako vyplacené\" platbu jen zaznamená; CamperFlow nikdy neposílá peníze.",
+    "reportEmpty": "Zatím nikdo nemá sazbu ani započítané práce. Nastavte sazby v profilech uklízečů a mechaniků v Týmu.",
+    "col": {
+      "person": "Osoba",
+      "cleanings": "Úklidy",
+      "mechanicalJobs": "Technické",
+      "owed": "Náleží",
+      "paid": "Vyplaceno",
+      "left": "Zbývá",
+      "balanceCol": "Celkem"
+    },
+    "trainee": "zaučení",
+    "noRate": "bez sazby",
+    "markPaid": "Označit jako vyplacené",
+    "markPaidFor": "Platba pro {name} za {from} – {to}",
+    "amount": "Částka",
+    "paidOn": "Vyplaceno dne",
+    "note": "Poznámka (nepovinné)",
+    "save": "Uložit",
+    "cancel": "Zrušit",
+    "badAmount": "Zadejte částku, např. 25 nebo 25,50.",
+    "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
+    "paidSaved": "Platba pro {name} zaznamenána.",
+    "jobsOf": "Práce osoby {name} v tomto období",
+    "payoutsTitle": "Platby zaznamenané za toto období",
+    "remove": "Odstranit",
+    "removeConfirm": "Odstranit tuto zaznamenanou platbu? Částka se opět bude počítat jako nevyplacená.",
+    "ratesTitle": "Odměna za práci",
+    "ratesHelp": "Tyto částky vidí jen manažeři a tato osoba. Dokončená práce si ponechá sazbu, se kterou byla započítána.",
+    "perCleaning": "Za úklid",
+    "perMechanical": "Za technickou práci",
+    "ratesSaved": "Sazby uloženy."
   }
 }

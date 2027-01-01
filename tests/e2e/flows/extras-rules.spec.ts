@@ -234,6 +234,7 @@ test('approvals: decided on the request, carried to the booking, changed there w
   await expect(reqCard.getByTestId('extra-decline')).toHaveText("Don't allow");
   if (await reqCard.getByTestId('confirm-request').count()) {
     await expect(reqCard.getByTestId('request-actions-title')).toHaveText('Accept or decline this request');
+    await reqCard.getByTestId('request-decline-open').click(); // Usability PR 4: Decline opens its reason first
     await expect(reqCard.getByTestId('decline-request')).toHaveText('Decline request');
   }
 

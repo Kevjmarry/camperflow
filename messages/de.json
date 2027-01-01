@@ -325,9 +325,9 @@
       "completed": "Abgeschlossen"
     },
     "issues": {
-      "title": "Checklisten-Markierungen",
+      "title": "Probleme",
       "loading": "Wird geladen…",
-      "empty": "Keine Checklisten-Markierungen",
+      "empty": "Keine offenen Probleme",
       "fallbackTitle": "Checklisten-Markierung",
       "blocking": "Blockierend",
       "attention": "Achtung",
@@ -380,7 +380,26 @@
       "none": "Noch kein Export-Link. Ein Admin kann einen erstellen.",
       "error": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut."
     },
-    "plateToFollow": "Kennzeichen folgt"
+    "plateToFollow": "Kennzeichen folgt",
+    "attention": {
+      "title": "Zu erledigen",
+      "none": "Bei diesem Camper ist nichts zu tun.",
+      "problems": "{n, plural, one {# offenes Problem} other {# offene Probleme}}",
+      "documents": "{n, plural, one {# Dokument oder Service fällig} other {# Dokumente oder Services fällig}}",
+      "reportProblem": "Problem melden",
+      "closeDates": "Termin schließen",
+      "problemTitle": "Was ist kaputt?",
+      "problemDetails": "Details (optional)",
+      "problemBlocking": "Der Camper kann erst nach der Reparatur vermietet werden",
+      "save": "Speichern",
+      "problemSaved": "Problem gespeichert.",
+      "problemFailed": "Das Problem konnte nicht gespeichert werden. Bitte erneut versuchen.",
+      "closeFrom": "Von",
+      "closeTo": "Bis",
+      "closeSaved": "Termin geschlossen.",
+      "closeFailed": "Der Termin konnte nicht geschlossen werden. Bitte erneut versuchen."
+    },
+    "specsFold": "Camper-Daten"
   },
   "bookings": {
     "backToDashboardArrow": "Zurück zum Dashboard",
@@ -610,7 +629,7 @@
       "account": "Konto",
       "setupGuide": "Einrichtungsassistent",
       "reports": "Berichte",
-      "availability": "Meine Verfügbarkeit",
+      "availability": "Meine Aufträge",
       "textSize": "Schriftgröße",
       "textSmaller": "Kleinere Schrift",
       "textLarger": "Größere Schrift",
@@ -620,7 +639,8 @@
       "guestMessages": "Gästenachrichten",
       "checklistsShort": "Zustand",
       "groupDaily": "Täglich",
-      "groupSetup": "Einrichtung"
+      "groupSetup": "Einrichtung",
+      "vouchers": "Gutscheine"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -990,7 +1010,9 @@
         "officeJobs": "{count, plural, one {# Büroaufgabe (Zahlungen, Verträge)} other {# Büroaufgaben (Zahlungen, Verträge)}}",
         "tomorrow": "Morgen ({count})",
         "onRent": "Unterwegs ({count})",
-        "calendar": "Kalender"
+        "calendar": "Kalender",
+        "cleanNobody": "Noch niemand",
+        "cleanTrainees": "+{count, plural, one {# Azubi} other {# Azubis}}"
       }
     },
     "checklistsPage": {
@@ -1135,7 +1157,8 @@
         },
         "vehicle": {
           "unassigned": "Nicht zugewiesen",
-          "helper": "Kann später zugewiesen werden"
+          "helper": "Kann später zugewiesen werden",
+          "bookedGroup": "In diesem Zeitraum gebucht"
         },
         "statusOptions": {
           "pending": "Ausstehend",
@@ -1177,7 +1200,9 @@
           "fee": "Einwegpreis für dieses Paar: {fee}. Er wird zum Buchungsbetrag addiert.",
           "feeWithAgreed": "Einwegpreis für dieses Paar: {fee}. Der vereinbarte Preis ist der Gesamtbetrag, daher wird die Gebühr nicht zusätzlich addiert."
         },
-        "requestHoldWarning": "Für diese Daten und dieses Fahrzeug wartet eine Buchungsanfrage von {name}. Wenn Sie darüber buchen, kann diese Anfrage nicht mehr bestätigt werden."
+        "requestHoldWarning": "Für diese Daten und dieses Fahrzeug wartet eine Buchungsanfrage von {name}. Wenn Sie darüber buchen, kann diese Anfrage nicht mehr bestätigt werden.",
+        "blockDates": "Termin sperren (ohne Gast)",
+        "blockDatesHelper": "Der Camper ist an diesen Tagen nicht verfügbar, ohne Gastdaten."
       }
     },
     "vehicles": {
@@ -1620,7 +1645,10 @@
       "groupSites": "Abholung & Rückgabe",
       "groupMoney": "Geld",
       "groupGuest": "Vom Gast",
-      "stickyBackToTop": "Zurück zum Anfang der Buchung"
+      "stickyBackToTop": "Zurück zum Anfang der Buchung",
+      "call": "Anrufen",
+      "moreActions": "Mehr",
+      "cancelBooking": "Buchung stornieren"
     },
     "afterChange": {
       "priceCleared": "Der bestätigte Anfragepreis ({price}) galt für die alten Daten oder das alte Fahrzeug und bestimmt die Summe nicht mehr. Geben Sie einen vereinbarten Preis ein, wenn Sie ihn behalten möchten.",
@@ -1681,7 +1709,8 @@
     },
     "capabilities": {
       "cleaning": "Reinigung",
-      "mechanical": "Technik"
+      "mechanical": "Technik",
+      "trainee": "Azubi"
     },
     "roles": {
       "staff": "Mitarbeiter",
@@ -1701,7 +1730,8 @@
       "photoUrl": "Foto-URL",
       "notes": "Notizen",
       "active": "Aktiv",
-      "canOverridePrices": "Darf Preise in Buchungen ändern"
+      "canOverridePrices": "Darf Preise in Buchungen ändern",
+      "isTrainee": "Azubi (macht bei jeder Reinigung mit, zusätzlich zu den Plätzen)"
     },
     "errors": {
       "profileNotFound": "Benutzerprofil nicht gefunden",
@@ -3273,7 +3303,14 @@
       "code": "Rabattcode (optional)",
       "codeNone": "Kein Code",
       "codeHint": "Wird in der E-Mail als hervorgehobenes Feld mit Rabatt und Ablaufdatum angezeigt.",
-      "codesNone": "Noch keine aktiven Codes: Legen Sie einen unter Preise → Rabatte an."
+      "codesNone": "Noch keine aktiven Codes: Legen Sie einen unter Preise → Rabatte an.",
+      "reach": "Geht an {n} · {m} übersprungen",
+      "presets": "Schnellauswahl:",
+      "preset": {
+        "pastGuests": "Frühere Gäste",
+        "returning": "2+ Mal da",
+        "everyone": "Alle"
+      }
     },
     "importButton": "Kunden importieren",
     "edit": {
@@ -4448,7 +4485,19 @@
       "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
     },
     "actionsTitle": "Diese Anfrage annehmen oder ablehnen",
-    "settingsTitle": "Anfrage-Einstellungen"
+    "settingsTitle": "Anfrage-Einstellungen",
+    "summaryTravellers": "{adults, plural, one {# Erwachsener} other {# Erwachsene}}{children, plural, =0 {} one { + # Kind} other { + # Kinder}}",
+    "checks": {
+      "free": "Fahrzeug ist frei",
+      "taken": "Fahrzeug ist an diesen Tagen belegt (Buchung {number})",
+      "minStayOk": "Mindestaufenthalt erfüllt",
+      "minStayFail": "Kürzer als der Mindestaufenthalt ({count, plural, one {# Nacht} other {# Nächte}})"
+    },
+    "approve": "Bestätigen",
+    "approvePrice": "Bestätigen · {price}",
+    "change": "Preis oder Notiz ändern",
+    "declineLink": "Ablehnen",
+    "message": "Nachricht"
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -4581,6 +4630,38 @@
       "voucher_expiring": {
         "name": "Gutschein läuft bald ab",
         "description": "30 Tage bevor ein bezahlter Geschenkgutschein mit Restguthaben abläuft."
+      },
+      "job_open": {
+        "name": "Neuer offener Auftrag",
+        "description": "Wenn ein Fahrzeug vermietet wird: seine Reinigung und sein Werkstattauftrag können unter Meine Aufträge übernommen werden."
+      },
+      "job_time_beaten": {
+        "name": "Frühere Zeit angeboten",
+        "description": "An dich, wenn jemand für deinen Auftrag eine frühere Zeit anbietet: annehmen oder aussteigen."
+      },
+      "job_replaced": {
+        "name": "Platz bei einem Auftrag verloren",
+        "description": "An dich, wenn eine frühere Zeit deinen Platz bei einem Auftrag einnimmt oder deine Antwortfrist auf eine frühere Zeit abgelaufen ist."
+      },
+      "job_back": {
+        "name": "Wieder beim Auftrag",
+        "description": "An dich, wenn die Person mit der früheren Zeit absagt und du deinen Platz beim Auftrag zurückbekommst."
+      },
+      "job_unclaimed": {
+        "name": "Auftrag noch ohne jemanden",
+        "description": "24 Stunden vor der nächsten Übergabe, wenn noch niemand die Reinigung übernommen hat."
+      },
+      "job_dropped": {
+        "name": "Jemand ist ausgestiegen",
+        "description": "Wenn jemand aus einer Reinigung oder einem Werkstattauftrag aussteigt."
+      },
+      "job_assigned": {
+        "name": "Auftrag zugeteilt",
+        "description": "An dich, wenn die Leitung dir eine Reinigung oder Reparatur gibt oder ihre Zeit ändert."
+      },
+      "job_to_assign": {
+        "name": "Auftrag zu vergeben",
+        "description": "Wenn ein Fahrzeug vermietet wird und seine Reinigung oder Reparatur jemanden braucht, und erneut 24 Stunden vor der nächsten Übergabe, falls noch niemand eingeteilt ist."
       }
     },
     "guest": {
@@ -4767,7 +4848,41 @@
     "voucherExpiring": {
       "title": "Gutschein läuft bald ab",
       "body": "Gutschein {number}: {amount} übrig, gültig bis {date}."
-    }
+    },
+    "jobOpen": {
+      "title": "Neuer offener Auftrag",
+      "body": "{vehicle} kommt {dates} zurück. Übernimm den Auftrag unter Meine Aufträge."
+    },
+    "jobTimeBeaten": {
+      "title": "Frühere Zeit angeboten",
+      "body": "{guest} kann {vehicle} früher machen. Neue Zeit annehmen oder aussteigen."
+    },
+    "jobReplaced": {
+      "title": "Du bist nicht mehr bei diesem Auftrag",
+      "body": "{vehicle}: Eine frühere Zeit hat deinen Platz eingenommen. Weitere Aufträge sind unter Meine Aufträge offen."
+    },
+    "jobBack": {
+      "title": "Du bist wieder beim Auftrag",
+      "body": "{vehicle}: Die frühere Zeit wurde abgesagt, der Auftrag gehört wieder dir. Prüf die Zeit unter Meine Aufträge."
+    },
+    "jobUnclaimed": {
+      "title": "Noch niemand für diese Reinigung",
+      "body": "{vehicle}: nächste Übergabe {dates}. Übernimm sie unter Meine Aufträge."
+    },
+    "jobDropped": {
+      "title": "Jemand ist ausgestiegen",
+      "body": "{guest} ist aus {vehicle} ausgestiegen."
+    },
+    "jobAssigned": {
+      "title": "Neuer Auftrag für dich",
+      "body": "{job}: {vehicle}, {window}. Details unter Meine Aufträge."
+    },
+    "jobToAssign": {
+      "title": "Auftrag zu vergeben",
+      "body": "{job} für {vehicle} braucht jemanden. Teile ihn unter Meine Aufträge zu."
+    },
+    "jobTypeCleaning": "Reinigung",
+    "jobTypeMechanical": "Technik-Check"
   },
   "guestCheckin": {
     "whatsapp": {
@@ -5837,7 +5952,20 @@
     "save": "Speichern",
     "saved": "Gespeichert",
     "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
-    "managersOnly": "Nur Manager können das ändern."
+    "managersOnly": "Nur Manager können das ändern.",
+    "whatsappGreeting": "Hallo {name}, zu Ihrer Meldung zur Buchung {number}:",
+    "call": "Anrufen",
+    "replyOptional": "Antwort an den Gast (optional, er sieht sie)",
+    "markHandled": "Als erledigt markieren",
+    "markFound": "Gefunden",
+    "markNotFound": "Nicht gefunden",
+    "saveReply": "Antwort speichern",
+    "addIssue": "Zu Fahrzeugmängeln hinzufügen",
+    "issueOnList": "In der Mängelliste des Fahrzeugs",
+    "issueNoVan": "Diese Buchung hat noch kein Fahrzeug.",
+    "issueAdded": "Zu den Fahrzeugmängeln hinzugefügt.",
+    "issueFailed": "Der Mangel konnte nicht hinzugefügt werden. Bitte erneut versuchen.",
+    "issueSource": "Aus einer Gastmeldung (Buchung {number})."
   },
   "selfReturnSettings": {
     "label": "Rückgabe außerhalb der Öffnungszeiten anbieten",
@@ -6075,9 +6203,12 @@
       "conversionName": "Name der Google-Ads-Conversion",
       "google": "Google-Ads-Conversions (CSV)",
       "bookings": "Bestätigte Buchungen (CSV)",
-      "googleHelp": "Die Google-Ads-Datei enthält Buchungen aus Widget-Anfragen der letzten 90 Tage, die über einen Google-Anzeigenklick kamen. Laden Sie sie in Google Ads unter Ziele → Conversions → Uploads hoch. Der Conversion-Name muss genau Ihrer Conversion-Aktion entsprechen. Die Buchungsdatei umfasst den Zeitraum oben.",
+      "googleHelp": "Enthält Buchungen aus Widget-Anfragen der letzten 90 Tage, die von einem Klick auf eine Google-Anzeige kamen. Laden Sie sie in Google Ads unter Zielvorhaben → Conversions → Uploads hoch. Der Conversion-Name muss genau mit Ihrer Conversion-Aktion übereinstimmen.",
       "done": "{n, plural, =0 {Keine Zeilen zum Exportieren: Die Datei enthält nur die Überschriften.} one {# Zeile exportiert.} other {# Zeilen exportiert.}}",
-      "failed": "Die Datei konnte nicht erstellt werden. Bitte erneut versuchen."
+      "failed": "Die Datei konnte nicht erstellt werden. Bitte erneut versuchen.",
+      "googleTitle": "Google-Ads-Conversion-Datei",
+      "googleMoved": "Die Google-Ads-Conversion-Datei ist jetzt in den Widget-Einstellungen.",
+      "googleMovedLink": "Öffnen"
     },
     "tabs": {
       "label": "Bericht",
@@ -6121,6 +6252,23 @@
         "expired": "Abgelaufen",
         "cancelled": "Storniert"
       }
+    },
+    "moneyToDo": {
+      "title": "Offene Geldaufgaben",
+      "loading": "Wird geladen…",
+      "none": "Nichts zu tun: keine überfälligen Zahlungen, Rechnungen oder Erstattungen.",
+      "late": "{n, plural, one {# überfällige Zahlung} other {# überfällige Zahlungen}}",
+      "invoice": "{n, plural, one {# Steuerrechnung zu senden} other {# Steuerrechnungen zu senden}}",
+      "refund": "{n, plural, one {# Erstattung offen} other {# Erstattungen offen}}"
+    },
+    "jump": {
+      "label": "Berichte",
+      "money": "Geldaufgaben",
+      "earnings": "Einnahmen",
+      "occupancy": "Auslastung",
+      "payments": "Zahlungen",
+      "vouchers": "Gutscheine",
+      "pay": "Reinigungslohn"
     }
   },
   "webmasterLink": {
@@ -6569,11 +6717,16 @@
       "sentAuto": "Automatisch gesendet",
       "sentByYou": "Von Ihnen gesendet",
       "goesAuto": "Geht automatisch",
-      "together": "(eine E-Mail zusammen mit {list})"
+      "together": "(eine E-Mail zusammen mit {list})",
+      "fold": "E-Mails: {count, plural, =0 {noch keine gesendet} one {# gesendet} other {# gesendet}}"
     },
     "plannedDeposit": "Kaution: CamperFlow sendet die Aufforderung am Morgen des {date} automatisch in einer eigenen E-Mail an den Gast, fällig am {due}.",
     "plannedDepositIfPaid": "Sie wartet, bis die erste Zahlung bezahlt ist, und geht dann am nächsten Morgen raus.",
     "plannedDepositManual": "Kaution (fällig am {due}): bei Ihrer Firma nicht automatisch. Senden Sie die Aufforderung selbst, wenn es so weit ist.",
+    "more": "Mehr",
+    "refundDeposit": "Kaution zurückzahlen",
+    "confirmRefund": "Rückzahlung bestätigen",
+    "voucherLeft": "Restguthaben auf dem Gutschein: {amount}",
     "voucherKeptOnCancel": "Die Rechnung zum Gutschein wurde bereits versendet, daher wurde der Gutschein nicht zurückgegeben. Geben Sie ihn hier frei, wenn der Gast den Wert behalten soll."
   },
   "paymentSettings": {
@@ -7119,7 +7272,7 @@
     "testHelp": "Öffnen Sie diesen Link, um das Widget wie ein Gast auszuprobieren. Er gilt 24 Stunden. Anfragen darüber sind in Anfragen als TEST markiert, es werden keine E-Mails gesendet, und Sie löschen sie mit einem Klick. Nicht weitergeben."
   },
   "staffAvailability": {
-    "title": "Meine Verfügbarkeit",
+    "title": "Meine Aufträge",
     "intro": "Tragen Sie die Tage oder Stunden ein, an denen Sie nicht arbeiten können. Ihr Manager sieht sie im Teamkalender.",
     "form": {
       "title": "Zeit blockieren",
@@ -7546,8 +7699,8 @@
       },
       "booking": {
         "actions": {
-          "tip": "Die Hauptaufgaben dieser Buchung: Checklisten, Vertrag, mit dem Gast teilen, bearbeiten.",
-          "more": "Jede Schaltfläche springt zu ihrem Teil der Seite."
+          "tip": "Der eine nächste Schritt für diese Buchung, daneben WhatsApp und Anrufen.",
+          "more": "Alles andere (Checklisten, Vertrag, Gast-Link, Downloads, Löschen) finden Sie unter Mehr."
         },
         "checklists": {
           "tip": "Checklisten für Übergabe und Rückgabe, am Handy oder Tablet beim Fahrzeug.",
@@ -8248,8 +8401,8 @@
         "words": "Gäste Mieter Kontakte"
       },
       "availability": {
-        "title": "Meine Verfügbarkeit",
-        "words": "frei Urlaub Teamkalender"
+        "title": "Meine Aufträge",
+        "words": "frei urlaub kalender aufträge reinigung"
       },
       "reports": {
         "title": "Berichte",
@@ -8522,6 +8675,10 @@
       "requestHold": {
         "title": "Reservierungsdauer der Anfrage",
         "words": "Daten halten Ablauf Anfrage"
+      },
+      "googleAdsExport": {
+        "title": "Google-Ads-Conversion-Datei",
+        "words": "google ads conversions hochladen export csv anzeige"
       }
     },
     "label": "Suchen"
@@ -8589,6 +8746,16 @@
       "name": "Rückgabe",
       "done": "Das Fahrzeug ist zurück.",
       "todo": "Noch nicht zurück."
+    },
+    "nextAction": {
+      "approve": "Buchung bestätigen",
+      "request": "Zahlungsaufforderung senden",
+      "received": "Zahlung als erhalten markieren",
+      "handover": "Übergabe starten",
+      "continueHandover": "Übergabe fortsetzen",
+      "contract": "Vertrag unterschreiben",
+      "return": "Rückgabe starten",
+      "continueReturn": "Rückgabe fortsetzen"
     }
   },
   "support": {
@@ -8904,5 +9071,175 @@
   },
   "copyright": {
     "notice": "© {year} Kevin Marry. Alle Rechte vorbehalten."
+  },
+  "staffCheckDates": {
+    "title": "Termin prüfen",
+    "hint": "freie Camper und Preise",
+    "from": "Abholung",
+    "to": "Rückgabe",
+    "badDates": "Die Rückgabe muss nach der Abholung liegen.",
+    "loading": "Prüfe…",
+    "count": "{free} von {all} Campern frei",
+    "minStay": "Mindestens {n} Nächte",
+    "noPrice": "Kein Preis festgelegt",
+    "use": "Übernehmen",
+    "book": "Buchen",
+    "taken": "Nicht frei: {vans}",
+    "closed": "geschlossen",
+    "booked": "gebucht"
+  },
+  "staffVouchersPage": {
+    "title": "Geschenkgutscheine",
+    "subtitle": "Geschenkgutscheine verkaufen und verfolgen und sehen, was noch offen ist."
+  },
+  "staffJobs": {
+    "title": "Aufträge zum Übernehmen",
+    "intro": "Reinigungen und Werkstattaufträge von der Rückgabe des Fahrzeugs bis zur nächsten Übergabe. Wähle, wann du es machst: die früheste Zeit gewinnt, die anderen können sie annehmen.",
+    "loading": "Aufträge werden geladen…",
+    "typeCleaning": "Reinigung",
+    "typeMechanical": "Werkstattauftrag",
+    "window": "{from} → vor {until}",
+    "windowOpen": "Ab {from} (noch keine nächste Übergabe)",
+    "places": "{taken} von {places} Plätzen belegt",
+    "trainees": "{count, plural, one {# Azubi} other {# Azubis}}",
+    "plusTrainees": "+{count, plural, one {# Azubi} other {# Azubis}}",
+    "asked": "gefragt",
+    "jobTime": "geplant {time}",
+    "whenLabel": "Wann machst du es?",
+    "claimCleaning": "Ich mache diese Reinigung",
+    "claimMechanical": "Ich mache diesen Auftrag",
+    "claimed": "Gespeichert: der Auftrag gehört dir.",
+    "fullHint": "Voll: eine frühere Zeit kann trotzdem einen Platz bekommen.",
+    "claimEarlier": "Mit dieser früheren Zeit übernehmen",
+    "earlierNote": "Früher als die geplante Zeit: Die anderen bei diesem Auftrag werden gefragt, ob sie mitziehen, sonst nimmt die frühere Zeit ihren Platz ein.",
+    "earlierNoteMechanical": "Früher als die geplante Zeit: Du übernimmst den Auftrag, und die bisherige Person wird informiert.",
+    "mineTitle": "Meine Aufträge",
+    "mineEmpty": "Du hast noch keine Aufträge.",
+    "drop": "Aussteigen",
+    "openTitle": "Offene Aufträge",
+    "openEmpty": "Gerade keine offenen Aufträge.",
+    "askText": "{type} · {van}: jemand hat eine frühere Zeit angeboten, {time}. Kannst du dann?",
+    "replyBy": "Antworte bis {time}, sonst geht dein Platz an jemand anderen.",
+    "accept": "Ja, ich komme dann",
+    "decline": "Nein, ich steige aus",
+    "openMyJobs": "Meine Aufträge öffnen",
+    "errors": {
+      "outside_window": "Wähle eine Zeit nach der Rückgabe und vor der nächsten Übergabe des Fahrzeugs.",
+      "time_off": "Zu dieser Zeit hast du frei.",
+      "full": "Zu dieser Zeit sind beide Plätze belegt. Biete eine frühere Zeit an.",
+      "already_claimed": "Du hast diesen Auftrag schon.",
+      "not_allowed": "Diese Auftragsart ist in deinem Profil nicht angehakt.",
+      "job_done": "Dieser Auftrag ist schon erledigt.",
+      "booking_not_active": "Die Buchung ist storniert.",
+      "too_late": "Zu spät: die Antwortzeit ist vorbei und dein Platz ging an jemand anderen.",
+      "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "trainee_full": "Dieser Auftrag hat schon seinen Azubi.",
+      "manager_assigns": "Diese Aufträge verteilt deine Leitung."
+    },
+    "manageAdd": "Hinzufügen",
+    "managePick": "Person hinzufügen…",
+    "manageRemove": "Entfernen",
+    "manageSwap": "Tauschen gegen…",
+    "manageConfirmAdd": "{name} für diesen Auftrag eintragen?",
+    "manageConfirmRemove": "{name} von diesem Auftrag nehmen?",
+    "manageConfirmSwap": "{from} gegen {to} tauschen?",
+    "manageDoneNote": "Dieser Auftrag ist erledigt: Änderungen hier ändern auch die Bezahlung.",
+    "manageNobody": "Noch niemand bei diesem Auftrag.",
+    "manageSaved": "Gespeichert.",
+    "traineeTag": "Azubi",
+    "manageErrors": {
+      "full": "Alle Plätze sind belegt: erst jemanden entfernen oder tauschen.",
+      "trainee_full": "Dieser Auftrag hat schon seinen Azubi.",
+      "already_on": "Diese Person ist schon bei diesem Auftrag.",
+      "cannot_do": "Diese Person macht diese Art Auftrag nicht (im Team-Profil ankreuzen).",
+      "not_allowed": "Nur Manager können ändern, wer bei einem Auftrag ist.",
+      "not_found": "Das hat sich inzwischen geändert. Seite neu laden.",
+      "failed": "Konnte nicht speichern. Bitte erneut versuchen.",
+      "bad_window": "Das Ende muss nach dem Beginn liegen."
+    },
+    "introAssign": "Reinigungen und Reparaturen verteilt deine Leitung. Deine stehen hier mit ihrer Zeit.",
+    "modeLabel": "Wie Aufträge verteilt werden",
+    "modes": {
+      "assign": "Leitung teilt zu",
+      "first_come": "Team wählt, wer zuerst kommt",
+      "earliest": "Team wählt, frühere Zeit gewinnt"
+    },
+    "modeHelp": {
+      "assign": "Du gibst jeden Auftrag einer Person mit Zeitfenster. Sie bekommt eine Mitteilung und sieht ihn unter Meine Aufträge.",
+      "first_come": "Das Team nimmt offene Aufträge. Sind die Plätze vergeben, ist der Auftrag voll. Niemand wird verdrängt.",
+      "earliest": "Das Team nimmt offene Aufträge; wer eine frühere Zeit anbietet, bekommt den Platz und die anderen werden gebeten, mitzuziehen. Von dir zugeteilte Personen werden nie verdrängt."
+    },
+    "modeSaved": "Gespeichert.",
+    "modeFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+    "openTitleAssign": "Zu verteilende Aufträge",
+    "assignPerson": "Person",
+    "assignFrom": "Von",
+    "assignTo": "Bis",
+    "assignButton": "Zuteilen",
+    "assignPickFirst": "Wähle zuerst eine Person.",
+    "assignDone": "Zugeteilt. Die Person wurde benachrichtigt.",
+    "assignedTag": "von Leitung",
+    "windowTime": "{from}–{to}",
+    "cantDo": "Kann ich nicht"
+  },
+  "jobPay": {
+    "periodLabel": "Zeitraum",
+    "period": {
+      "week": "Woche",
+      "month": "Monat",
+      "season": "Saison",
+      "custom": "Eigener"
+    },
+    "previous": "Vorheriger Zeitraum",
+    "next": "Nächster Zeitraum",
+    "from": "Von",
+    "to": "Bis",
+    "seasonNote": "Saison = 1. April bis 31. Oktober.",
+    "myTitle": "Mein Verdienst",
+    "myHelp": "Ein Auftrag zählt, sobald seine Checkliste fertig ist und Sie mindestens einen Punkt darauf abgehakt haben.",
+    "jobs": "Aufträge",
+    "owed": "Verdient",
+    "paid": "Bezahlt",
+    "left": "Noch offen",
+    "balance": "Insgesamt noch offen: {amount}",
+    "noJobs": "Keine gezählten Aufträge in diesem Zeitraum.",
+    "rateMissing": "beim Erledigen war kein Satz gesetzt (aktueller Satz verwendet)",
+    "type": {
+      "cleaning": "Reinigung",
+      "mechanical": "Technischer Auftrag"
+    },
+    "reportTitle": "Reinigungslohn",
+    "reportHelp": "Gezählte Aufträge pro Person, was ihnen zusteht, was bezahlt wurde und was noch offen ist. Den Satz legen Sie im Teamprofil der Person fest. „Als bezahlt markieren\" hält die Zahlung nur fest; CamperFlow bewegt nie Geld.",
+    "reportEmpty": "Noch niemand hat einen Satz oder gezählte Aufträge. Legen Sie die Sätze in den Teamprofilen Ihrer Reinigungskräfte und Mechaniker fest.",
+    "col": {
+      "person": "Person",
+      "cleanings": "Reinigungen",
+      "mechanicalJobs": "Technisch",
+      "owed": "Verdient",
+      "paid": "Bezahlt",
+      "left": "Offen",
+      "balanceCol": "Insgesamt"
+    },
+    "trainee": "in Einarbeitung",
+    "noRate": "kein Satz",
+    "markPaid": "Als bezahlt markieren",
+    "markPaidFor": "Zahlung an {name} für {from} – {to}",
+    "amount": "Betrag",
+    "paidOn": "Bezahlt am",
+    "note": "Notiz (optional)",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "badAmount": "Geben Sie einen Betrag wie 25 oder 25,50 ein.",
+    "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+    "paidSaved": "Zahlung an {name} festgehalten.",
+    "jobsOf": "Aufträge von {name} in diesem Zeitraum",
+    "payoutsTitle": "Für diesen Zeitraum festgehaltene Zahlungen",
+    "remove": "Entfernen",
+    "removeConfirm": "Diese festgehaltene Zahlung entfernen? Der Betrag gilt dann wieder als offen.",
+    "ratesTitle": "Lohn pro Auftrag",
+    "ratesHelp": "Nur Manager und diese Person sehen diese Beträge. Ein erledigter Auftrag behält den Satz, mit dem er gezählt wurde.",
+    "perCleaning": "Pro Reinigung",
+    "perMechanical": "Pro technischem Auftrag",
+    "ratesSaved": "Sätze gespeichert."
   }
 }

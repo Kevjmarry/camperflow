@@ -82,6 +82,14 @@ const MESSAGE_KEYS: Record<string, string> = {
   staff_time_off: 'staffTimeOff',
   voucher_ordered: 'voucherOrdered',
   voucher_expiring: 'voucherExpiring',
+  job_open: 'jobOpen',
+  job_time_beaten: 'jobTimeBeaten',
+  job_replaced: 'jobReplaced',
+  job_back: 'jobBack',
+  job_unclaimed: 'jobUnclaimed',
+  job_dropped: 'jobDropped',
+  job_assigned: 'jobAssigned',
+  job_to_assign: 'jobToAssign',
 }
 
 // System document types → key in 'vehicleDetail.compliance.systemTypes' (same as the vehicle screens).
@@ -119,6 +127,14 @@ export async function buildMessage(type: string, payload: Record<string, unknown
   if (key) {
     const fmtDate = (d: string) => new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d.slice(0, 10)}T00:00:00Z`))
     const dates = [str('pickup_date'), str('return_date')].filter(Boolean).map(fmtDate).join(' – ')
+    // 244: an assigned job's time window, in the company's zone ("Fri 3 May, 10:00–13:00").
+    const zoned = (iso: string, opts: Intl.DateTimeFormatOptions) => {
+      try { return new Intl.DateTimeFormat(loc, { ...opts, hourCycle: 'h23', timeZone: str('tz') || 'UTC' }).format(new Date(iso)) }
+      catch { return new Intl.DateTimeFormat(loc, { ...opts, hourCycle: 'h23', timeZone: 'UTC' }).format(new Date(iso)) }
+    }
+    const window = str('planned_at') && str('window_end')
+      ? `${zoned(str('planned_at'), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}–${zoned(str('window_end'), { hour: '2-digit', minute: '2-digit' })}`
+      : ''
     let doc = str('type_name')
     const docKey = SYSTEM_DOC_KEYS[str('type_slug')]
     if (payload.is_system === true && docKey) {
@@ -131,7 +147,8 @@ export async function buildMessage(type: string, payload: Record<string, unknown
         booking: str('booking_number'), vehicle: str('vehicle_name'), customer: str('customer_name'),
         guest: str('guest_name'), dates, doc, item: str('item_label'),
         date: str('expiry_date') ? fmtDate(str('expiry_date')) : '',
-        number: str('number'),
+        number: str('number'), window,
+        job: str('job_type') === 'mechanical' ? t('jobTypeMechanical') : t('jobTypeCleaning'),
         amount: typeof payload.amount === 'number' || typeof payload.amount === 'string'
           ? new Intl.NumberFormat(loc, { style: 'currency', currency: str('currency') || 'EUR' }).format(Number(payload.amount)) : '',
       }),

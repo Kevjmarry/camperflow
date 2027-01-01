@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import VehicleIcalExport from "@/components/staff/VehicleIcalExport";
+import VehicleAttention from "@/components/staff/VehicleAttention";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import BackLink from "@/components/staff/BackLink";
@@ -336,7 +337,7 @@ export default function VehicleDetailPage({
       try {
         const { data: issues } = await supabase
           .from('vehicle_issues')
-          .select('id, created_at, source_checklist_instance_id, source_checklist_item_id, blocking')
+          .select('id, created_at, source_checklist_instance_id, source_checklist_item_id, blocking, title, description')
           .eq('vehicle_id', vehicle.id)
           .eq('resolved', false);
         if (!issues || issues.length === 0) { setVehicleIssues([]); return; }
@@ -383,8 +384,9 @@ export default function VehicleDetailPage({
         }
         setVehicleIssues((issues as any[]).map((i) => ({
           id: i.id,
-          title: byIssue.get(i.id)?.title ?? null,
-          description: byIssue.get(i.id)?.description ?? null,
+          // Usability PR 5: a problem reported on the van page keeps its own title.
+          title: byIssue.get(i.id)?.title ?? i.title ?? null,
+          description: byIssue.get(i.id)?.description ?? i.description ?? null,
           blocking: (i as any).blocking === true,
           createdAt: i.created_at ?? null,
           checklistInstanceId: byIssue.get(i.id)?.checklistInstanceId ?? null,
@@ -841,6 +843,31 @@ export default function VehicleDetailPage({
               )}
             </div>
 
+            {/* Usability PR 5: what needs doing first: problems, documents due, report / close dates. */}
+            <VehicleAttention
+              vehicleId={vehicle.id}
+              companyId={companyId}
+              canManage={canManage}
+              problems={vehicleIssues.length}
+              documentsDue={compliance.filter((row) => {
+                const cs = getComplianceStatus(
+                  row.expiry_date,
+                  row.warning_days_before_override ?? row.compliance_types.warning_days_before,
+                  vehicle.latest_odometer,
+                  row.service_due_odometer_km,
+                  row.warning_km_before_override ?? row.compliance_types.warning_km_before
+                );
+                return cs === "expired" || cs === "expiring";
+              }).length}
+              onIssueAdded={(issue) => setVehicleIssues((prev) => [{ ...issue, checklistInstanceId: null }, ...prev])}
+            />
+
+            {/* Usability PR 5: the van's specs fold away; daily work comes first. */}
+            <details className="vehicle-specs" data-testid="vehicle-specs">
+              <summary data-testid="vehicle-specs-summary" style={{ cursor: "pointer", fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", padding: "var(--space-2) 0" }}>
+                {t("specsFold")}
+              </summary>
+              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)", marginTop: "var(--space-3)" }}>
             {/* Photo + Fields */}
             <div className="photo-fields-grid">
               <div className="surface" style={{ padding: "var(--space-6)", display: "flex", flexDirection: "column" }}>
@@ -899,6 +926,8 @@ export default function VehicleDetailPage({
                 </div>
               </div>
             )}
+              </div>
+            </details>
 
             {/* Notes */}
             <div className="surface" style={{ padding: "var(--space-6)" }}>

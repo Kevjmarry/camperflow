@@ -48,6 +48,8 @@ export default function StaffNav() {
     { key: 'availability', href: `/${locale}/staff/availability` }, // staff time off (177), everyone
     // Earnings report (157): managers only.
     ...(manager ? [{ key: 'reports', href: `/${locale}/staff/reports` }] : []),
+    // Usability PR 5: gift vouchers have their own page next to Reports (out of Pricing).
+    ...(manager ? [{ key: 'vouchers', href: `/${locale}/staff/vouchers` }] : []),
   ] : []
   // Set-up and company pages are for managers; other staff keep Checklists and Notifications.
   const setupLinks: NavLink[] = coreAccess ? [

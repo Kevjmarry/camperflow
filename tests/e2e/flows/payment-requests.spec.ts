@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { openPaymentMore } from '../fixtures/booking-page';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 import { autoBalanceDecision, nextPayments, termsFrom, type PaymentTerms } from '../../../lib/payments/terms';
 import { epcPayload, isValidIban, paymentQrPayload, spaydPayload } from '../../../lib/payments/qr';
@@ -196,11 +197,13 @@ test('a custom request can be given more time and cancelled; the balance is requ
   // The test booking has no guest e-mail: the box says the request was not e-mailed (Fejfar fix 2026-12-23).
   await expect(box.getByTestId('payments-msg')).toContainText('not e-mailed');
 
+  await openPaymentMore(custom); // Usability PR 4: edit and withdraw are under the row's More
   await custom.getByTestId('payment-edit').click();
   await box.getByTestId('payment-due').fill('2030-01-15');
   await box.getByTestId('payment-save').click();
   await expect.poll(async () => (await db.from('booking_payments').select('due_date').eq('booking_id', tb.bookingId).eq('kind', 'custom').single()).data?.due_date, { timeout: 15_000 }).toBe('2030-01-15');
 
+  await openPaymentMore(box.locator('[data-testid="payment-row"][data-kind="custom"]'));
   await box.locator('[data-testid="payment-row"][data-kind="custom"]').getByTestId('payment-cancel').click();
   await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(box.locator('[data-testid="payment-row"][data-kind="custom"]')).toHaveCount(0, { timeout: 20_000 });

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { openPaymentMore } from '../fixtures/booking-page';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 import { nextPayments, termsFrom } from '../../../lib/payments/terms';
 import { voucherState } from '../../../lib/vouchers/state';
@@ -94,7 +95,9 @@ test('Pricing → Vouchers: switch on, create a voucher, mark it paid, open the 
   await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
   const settings = page.getByTestId('vouchers-settings');
   await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
-  await expect(page.getByTestId('pricing-tab-vouchers')).toHaveAttribute('aria-selected', 'true');
+  // Usability PR 5: vouchers have their own page; an old Pricing link lands there.
+  await expect(page).toHaveURL(/\/staff\/vouchers#vouchers$/);
+  await expect(page.getByTestId('vouchers-page')).toBeVisible();
   await expect(page.getByTestId('voucher-new')).toHaveCount(0); // off
   await settings.getByTestId('vouchers-enabled').check();
   await settings.getByTestId('vouchers-months').fill('18');
@@ -187,7 +190,7 @@ test('a voucher is used on a booking, cannot be overdrawn, and can be released',
   expect(cancel.error?.message ?? '').toContain('voucher_used');
 
   // The list shows what is left.
-  await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
+  await page.goto(`/${LOCALE}/staff/vouchers`);
   const row = page.locator(`[data-testid="voucher-row"][data-number="${v!.number}"]`);
   await expect(row).toContainText('30.00 left', { timeout: 30_000 });
   await expect(row.getByTestId('voucher-cancel')).toHaveCount(0);
@@ -195,6 +198,7 @@ test('a voucher is used on a booking, cannot be overdrawn, and can be released',
   // Release on the booking: the money is back on the voucher.
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
   const box2 = page.getByTestId('booking-payments');
+  await openPaymentMore(box2.locator('[data-testid="payment-row"][data-kind="voucher"]')); // Usability PR 4: under the row's More
   await box2.locator('[data-testid="payment-row"][data-kind="voucher"]').getByTestId('payment-voucher-release').click();
   await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(box2.locator('[data-testid="payment-row"][data-kind="voucher"]')).toHaveCount(0, { timeout: 20_000 });
@@ -204,7 +208,7 @@ test('a voucher is used on a booking, cannot be overdrawn, and can be released',
 
 test('an unused voucher can be cancelled from the list', async ({ page }) => {
   const { data: v } = await db.from('vouchers').select('number').eq('company_id', DEMO_COMPANY_ID).eq('buyer_name', BUYER).single();
-  await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
+  await page.goto(`/${LOCALE}/staff/vouchers`);
   const row = page.locator(`[data-testid="voucher-row"][data-number="${v!.number}"]`);
   await expect(row).toHaveAttribute('data-state', 'active', { timeout: 30_000 });
   await row.getByTestId('voucher-cancel').click();

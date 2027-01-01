@@ -25,6 +25,7 @@ import OperationsDemoControls from '@/components/staff/operations/OperationsDemo
 import { getDemoToday } from '@/lib/helpers/demoDate'
 import SetupChecklist from '@/components/staff/operations/SetupChecklist'
 import OperationsToday from '@/components/staff/operations/OperationsToday'
+import CheckDates from '@/components/staff/booking/CheckDates'
 import { getOpsToday } from '@/lib/staff/operations/getOpsToday'
 import { getSetupGuide, type SetupGuide } from '@/lib/staff/getSetupProgress'
 
@@ -437,6 +438,9 @@ export default async function OperationsPage({
             onRent={onRentNow.length}
             companyTimezone={timelineData.companyTimezone}
           />
+
+          {/* Usability PR 5: free vans and prices for any dates, one tap to book. */}
+          {timelineData.companyId && <CheckDates companyId={timelineData.companyId} locale={locale} />}
 
           {setupProgress && <SetupChecklist guide={setupProgress} />}
 
