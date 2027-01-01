@@ -119,17 +119,20 @@ export default function NewBookingPage() {
         .select("pickup_time, dropoff_time")
         .eq("id", companyId)
         .maybeSingle();
-      if (!data) return;
       const dateParam = searchParams.get('date')
       const toParam = searchParams.get('to') // usability PR 5: "Check dates" hands over both dates
+      // Dates handed over in the link are kept even when the times can't be read (fallback 12:00).
+      if (!data && !dateParam) return;
       const asDate = (v: string) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d) }
       const baseDate = dateParam ? asDate(dateParam) : new Date()
       const returnDate = toParam && dateParam && toParam > dateParam ? asDate(toParam) : baseDate
-      if (data.pickup_time) setTimes({ pickup: data.pickup_time, dropoff: data.dropoff_time ?? data.pickup_time });
+      if (data?.pickup_time) setTimes({ pickup: data.pickup_time, dropoff: data.dropoff_time ?? data.pickup_time });
+      const pickupTime = data?.pickup_time || (dateParam ? "12:00" : "");
+      const dropoffTime = data?.dropoff_time || (dateParam ? "12:00" : "");
       setFormData((prev) => ({
         ...prev,
-        pickup_at: prev.pickup_at || (data.pickup_time ? toDatetimeLocal(baseDate, data.pickup_time) : ""),
-        return_at: prev.return_at || (data.dropoff_time ? toDatetimeLocal(returnDate, data.dropoff_time) : ""),
+        pickup_at: prev.pickup_at || (pickupTime ? toDatetimeLocal(baseDate, pickupTime) : ""),
+        return_at: prev.return_at || (dropoffTime ? toDatetimeLocal(returnDate, dropoffTime) : ""),
       }));
     };
     applyDefaults();
