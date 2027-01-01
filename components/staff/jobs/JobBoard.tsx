@@ -9,6 +9,7 @@ import { appNowMs } from '@/lib/time/appNow'
 import { zonedInput, zonedInputToIso } from '@/lib/time/zonedInput'
 import { useTheme } from '@/contexts/ThemeContext'
 import IssueOwner, { loadIssueOwnerShared, type IssueOwnerShared } from './IssueOwner'
+import FixProblem from './FixProblem'
 
 // My jobs (migration 239, Kevin 2026-12-31): cleaners and mechanics claim a booking's cleaning or
 // mechanical job and say when they will do it, after the return and before the van's next handover.
@@ -183,16 +184,6 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
     setAssignPick((all) => ({ ...all, [job.instance_id]: {} }))
     setAssignOpen(null)
     setMsg({ id: job.instance_id, ok: true, text: t('assignDone') })
-    load()
-  }
-  // 245: "Fixed" on my own problem (same update as "Mark resolved" on the van page).
-  const fixed = async (issueId: string) => {
-    if (!companyId) return
-    setBusy(issueId)
-    const { error } = await supabase.from('vehicle_issues').update({ resolved: true, resolved_at: new Date().toISOString() })
-      .eq('id', issueId).eq('company_id', companyId)
-    setBusy(null)
-    if (error) { setMsg({ id: issueId, ok: false, text: t('problem.errors.failed') }); return }
     load()
   }
   const dropProblem = async (issueId: string) => {
@@ -407,7 +398,8 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
               <span style={{ ...muted, display: 'block' }}>{p.title || t('problem.untitled')}{p.blocking ? ` · ${t('problem.blocking')}` : ''}</span>
             </span>
             <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              <button type="button" className="btn btn-primary" disabled={busy === p.id} data-testid="jobs-problem-fixed" onClick={() => fixed(p.id)}>{t('problem.fixed')}</button>
+              {/* 249: Fixed asks for an optional note first (resolve_issue). */}
+              <FixProblem issueId={p.id} testId="jobs-problem-fixed" onDone={load} />
               <button type="button" className="btn" disabled={busy === p.id} data-testid="jobs-problem-drop" onClick={() => dropProblem(p.id)}>{t('cantDo')}</button>
             </span>
             {msg?.id === p.id && <span data-testid="jobs-msg" role="status" style={{ fontSize: 13, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--error))' }}>{msg.text}</span>}

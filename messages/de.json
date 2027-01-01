@@ -4744,6 +4744,22 @@
       "job_to_assign": {
         "name": "Auftrag zu vergeben",
         "description": "Wenn ein Fahrzeug vermietet wird und seine Reinigung oder Reparatur jemanden braucht, und erneut 24 Stunden vor der nächsten Übergabe, falls noch niemand eingeteilt ist."
+      },
+      "time_off_decided": {
+        "name": "Abwesenheit genehmigt oder abgelehnt",
+        "description": "An die Person, wenn ein Manager ihre Abwesenheitsanfrage beantwortet."
+      },
+      "time_off_cancelled": {
+        "name": "Genehmigte Abwesenheit storniert",
+        "description": "Wenn jemand eine vom Manager genehmigte Abwesenheit storniert."
+      },
+      "pay_recorded": {
+        "name": "Zahlung erfasst",
+        "description": "An die Person, wenn unter Mitarbeiterlohn eine Zahlung an sie erfasst wird."
+      },
+      "manager_needed": {
+        "name": "Mitarbeiter fragen einen Manager",
+        "description": "Wenn Mitarbeiter bei der Übergabe nicht weiterkommen: Ein Fahrer braucht eine Freigabe oder die Vertragsvorlage fehlt."
       }
     },
     "guest": {
@@ -4965,7 +4981,31 @@
     },
     "jobTypeCleaning": "Reinigung",
     "jobTypeMechanical": "Mechanik-Check",
-    "jobTypeProblem": "Fahrzeugproblem ({title})"
+    "jobTypeProblem": "Fahrzeugproblem ({title})",
+    "timeOffApproved": {
+      "title": "Abwesenheit genehmigt",
+      "body": "{dates}: Sie haben frei."
+    },
+    "timeOffDeclined": {
+      "title": "Abwesenheit abgelehnt",
+      "body": "{dates}. Tippen, um den Grund zu sehen."
+    },
+    "timeOffCancelled": {
+      "title": "Abwesenheit storniert",
+      "body": "{guest} hat die Abwesenheit storniert · {dates}."
+    },
+    "payRecorded": {
+      "title": "Zahlung erfasst",
+      "body": "{amount} wurden Ihnen am {date} ausgezahlt."
+    },
+    "managerNeededDriver": {
+      "title": "Eine Übergabe braucht Sie",
+      "body": "{guest} braucht die Freigabe eines Fahrers für Buchung {booking}."
+    },
+    "managerNeededContract": {
+      "title": "Eine Übergabe braucht Sie",
+      "body": "{guest} kann den Vertrag für Buchung {booking} nicht unterschreiben: Es gibt keine Vertragsvorlage."
+    }
   },
   "guestCheckin": {
     "whatsapp": {
@@ -6813,7 +6853,11 @@
     "voucherKeptOnCancel": "Die Rechnung zum Gutschein wurde bereits versendet, daher wurde der Gutschein nicht zurückgegeben. Geben Sie ihn hier frei, wenn der Gast den Wert behalten soll.",
     "refundDueMoney": "zu erstatten",
     "markRefundDueMoney": "Geld zu erstatten",
-    "markRefundedMoney": "Erstattung eintragen"
+    "markRefundedMoney": "Erstattung eintragen",
+    "keepDeposit": "Ganze Kaution einbehalten",
+    "keepDepositConfirm": "Die ganze Kaution von {amount} einbehalten? Der Gast bekommt nichts zurück und die Kaution wird abgeschlossen.",
+    "keepDepositDone": "Kaution abgeschlossen: vollständig einbehalten.",
+    "depositKept": "Kaution vollständig einbehalten ({amount})"
   },
   "paymentSettings": {
     "title": "Gastzahlungen",
@@ -7431,7 +7475,8 @@
       "approvalOn": "An",
       "approvalOff": "Aus",
       "approvalChange": "Auf der Team-Seite ändern",
-      "approvalOffLeftover": "{n, plural, one {# Anfrage kam, als die Freigabe an war, und wartet noch auf Ihre Antwort.} other {# Anfragen kamen, als die Freigabe an war, und warten noch auf Ihre Antwort.}}"
+      "approvalOffLeftover": "{n, plural, one {# Anfrage kam, als die Freigabe an war, und wartet noch auf Ihre Antwort.} other {# Anfragen kamen, als die Freigabe an war, und warten noch auf Ihre Antwort.}}",
+      "declineConfirm": "Abwesenheit von {name} ablehnen? Die Person wird informiert."
     },
     "notNeeded": "Admins und Manager brauchen hier keine freien Tage: Nur Reinigungskräfte, Mechaniker und andere Mitarbeitende blockieren ihre Zeit. Ihre Anfragen genehmigen Sie auf der Seite Team. Wenn Sie auch reinigen oder Fahrzeuge reparieren, haken Sie auf der Seite Team Reinigung oder Mechanik für sich an.",
     "tabs": {
@@ -9376,7 +9421,26 @@
     "openChecklist": "Checkliste öffnen",
     "continueChecklist": "Checkliste fortsetzen",
     "dropConfirm": "Diesen Auftrag abgeben? Ihr Platz wird für jemand anderen frei.",
-    "cantDoConfirm": "Ihrem Manager melden, dass Sie diesen Auftrag nicht machen können? Er wird dann neu zugeteilt."
+    "cantDoConfirm": "Ihrem Manager melden, dass Sie diesen Auftrag nicht machen können? Er wird dann neu zugeteilt.",
+    "fix": {
+      "button": "Behoben",
+      "noteLabel": "Was haben Sie gemacht? (optional)",
+      "notePlaceholder": "z. B. Sicherung getauscht",
+      "confirm": "Als behoben markieren",
+      "cancel": "Abbrechen",
+      "latelyTitle": "In den letzten {days} Tagen behoben",
+      "fixedBy": "Behoben von {name} · {date}",
+      "fixedOn": "Behoben · {date}",
+      "note": "Notiz: {note}",
+      "reopen": "Doch nicht behoben",
+      "errors": {
+        "not_staff": "Das hat nicht geklappt. Versuchen Sie es erneut.",
+        "note_too_long": "Die Notiz ist zu lang (höchstens 500 Zeichen).",
+        "not_found": "Dieses Problem wurde nicht gefunden.",
+        "not_allowed": "Nur die zuständige Person, ein Mechaniker oder ein Manager kann das als behoben markieren.",
+        "failed": "Das hat nicht geklappt. Versuchen Sie es erneut."
+      }
+    }
   },
   "jobPay": {
     "periodLabel": "Zeitraum",
@@ -9438,6 +9502,21 @@
     "perMechanical": "Pro technischem Auftrag",
     "ratesSaved": "Sätze gespeichert.",
     "myPageTitle": "Mein Lohn",
-    "myNone": "Noch nichts da. Ihr Lohn erscheint hier, sobald Ihr Manager einen Satz pro Aufgabe festlegt und Sie Aufgaben abschließen."
+    "myNone": "Noch nichts da. Ihr Lohn erscheint hier, sobald Ihr Manager einen Satz pro Aufgabe festlegt und Sie Aufgaben abschließen.",
+    "markPaidConfirm": "{amount} als an {name} ausgezahlt erfassen? Die Person sieht es unter Mein Lohn.",
+    "myPayoutsTitle": "Zahlungen an Sie",
+    "myPayoutsNone": "Noch keine Zahlungen erfasst."
+  },
+  "askManager": {
+    "button": "Manager fragen",
+    "why": {
+      "driver": "Vor der Übergabe muss ein Manager einen Fahrer freigeben.",
+      "contract": "Es gibt keinen Vertrag zum Unterschreiben: Ein Manager muss eine Vertragsvorlage anlegen."
+    },
+    "result": {
+      "sent": "Ihre Manager wurden benachrichtigt. Warten Sie hier oder rufen Sie an.",
+      "nobody": "Es ging keine neue Nachricht raus: Sie haben heute schon gefragt, oder kein Manager hat Benachrichtigungen eingeschaltet. Rufen Sie Ihren Manager an.",
+      "failed": "Das hat nicht geklappt. Rufen Sie Ihren Manager an."
+    }
   }
 }

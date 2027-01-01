@@ -34,6 +34,19 @@ export default function MyEarnings({ showEmpty = false }: { showEmpty?: boolean 
     return () => window.clearTimeout(id)
   }, [tz])
   const [data, setData] = useState<JobPayAnswer | null>(null)
+  // Staff step plans B: the payments recorded to me (date, amount, note), newest first.
+  const companyId = useTheme().company?.id
+  const [payouts, setPayouts] = useState<{ id: string; amount: number; paid_on: string; note: string | null }[]>([])
+  const myId = data?.rows.find((r) => r.mine)?.profile_id ?? null
+  useEffect(() => {
+    if (!companyId || !myId) return
+    let off = false
+    supabase.from('staff_payouts').select('id, amount, paid_on, note').eq('company_id', companyId).eq('profile_id', myId)
+      .order('paid_on', { ascending: false }).limit(24).then(({ data: rows }) => {
+        if (!off) setPayouts(((rows ?? []) as { id: string; amount: number; paid_on: string; note: string | null }[]).map((r) => ({ ...r, amount: Number(r.amount) })))
+      })
+    return () => { off = true }
+  }, [supabase, companyId, myId])
 
   useEffect(() => {
     let off = false
@@ -75,6 +88,18 @@ export default function MyEarnings({ showEmpty = false }: { showEmpty?: boolean 
         </ul>
       ) : (
         <p style={muted}>{t('noJobs')}</p>
+      )}
+      <h3 style={{ margin: 0, fontSize: 16 }}>{t('myPayoutsTitle')}</h3>
+      {payouts.length > 0 ? (
+        <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }} data-testid="my-earnings-payouts">
+          {payouts.map((p) => (
+            <li key={p.id} data-testid="my-earnings-payout">
+              {new Date(`${p.paid_on}T00:00:00Z`).toLocaleDateString(lang, { timeZone: 'UTC' })} · {money(p.amount)}{p.note ? ` · ${p.note}` : ''}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p style={muted} data-testid="my-earnings-payouts-none">{t('myPayoutsNone')}</p>
       )}
     </section>
   )

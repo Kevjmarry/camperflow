@@ -200,7 +200,10 @@ test('My jobs: "Fixed" resolves my problem and keeps who fixed it', async ({ pag
   await page.goto(`/${LOCALE}/staff/availability?tab=mine`);
   const row = page.locator(`[data-testid="jobs-problem-row"][data-issue-id="${issueId}"]`);
   await expect(row).toBeVisible({ timeout: 60_000 });
+  // 249: Fixed asks what was done first; the note is optional and kept on the problem.
   await row.getByTestId('jobs-problem-fixed').click();
+  await row.getByTestId('fix-problem-note').fill('e2e: changed the fuse');
+  await row.getByTestId('fix-problem-confirm').click();
   await expect(row).toHaveCount(0, { timeout: 30_000 });
   await expect.poll(async () => (await owner()).resolved, { timeout: 15_000 }).toBe(true);
   const after = await owner();

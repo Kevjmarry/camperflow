@@ -4744,6 +4744,22 @@
       "job_to_assign": {
         "name": "Job to give out",
         "description": "When a van goes out on rent and its cleaning or repair job needs someone, and again 24 hours before the next handover if still nobody is on it."
+      },
+      "time_off_decided": {
+        "name": "Time off approved or declined",
+        "description": "To the person, when a manager answers their time off request."
+      },
+      "time_off_cancelled": {
+        "name": "Approved time off cancelled",
+        "description": "When someone cancels time off that a manager had approved."
+      },
+      "pay_recorded": {
+        "name": "Payment recorded",
+        "description": "To the person, when a payment to them is recorded under Staff pay."
+      },
+      "manager_needed": {
+        "name": "Staff ask a manager",
+        "description": "When handover staff are stuck: a driver needs approval or the contract template is missing."
       }
     },
     "guest": {
@@ -4965,7 +4981,31 @@
     },
     "jobTypeCleaning": "Cleaning",
     "jobTypeMechanical": "Mechanical check",
-    "jobTypeProblem": "Van problem ({title})"
+    "jobTypeProblem": "Van problem ({title})",
+    "timeOffApproved": {
+      "title": "Time off approved",
+      "body": "{dates}: you're off."
+    },
+    "timeOffDeclined": {
+      "title": "Time off declined",
+      "body": "{dates}. Tap to see why."
+    },
+    "timeOffCancelled": {
+      "title": "Time off cancelled",
+      "body": "{guest} cancelled their time off · {dates}."
+    },
+    "payRecorded": {
+      "title": "Payment recorded",
+      "body": "{amount} paid to you on {date}."
+    },
+    "managerNeededDriver": {
+      "title": "A handover needs you",
+      "body": "{guest} needs a driver approved for booking {booking}."
+    },
+    "managerNeededContract": {
+      "title": "A handover needs you",
+      "body": "{guest} can't sign the contract for booking {booking}: there is no contract template."
+    }
   },
   "guestCheckin": {
     "whatsapp": {
@@ -6813,7 +6853,11 @@
     "voucherKeptOnCancel": "The voucher's invoice was already sent, so the voucher was not given back. Release it here if the guest should keep the value.",
     "refundDueMoney": "to refund",
     "markRefundDueMoney": "Money to refund",
-    "markRefundedMoney": "Record refund"
+    "markRefundedMoney": "Record refund",
+    "keepDeposit": "Keep the whole deposit",
+    "keepDepositConfirm": "Keep the whole deposit of {amount}? Nothing goes back to the guest and the deposit is closed.",
+    "keepDepositDone": "Deposit closed: kept in full.",
+    "depositKept": "deposit kept in full ({amount})"
   },
   "paymentSettings": {
     "title": "Guest payments",
@@ -7431,7 +7475,8 @@
       "approvalOn": "On",
       "approvalOff": "Off",
       "approvalChange": "Change it on the Team page",
-      "approvalOffLeftover": "{n, plural, one {# request was sent while approval was on and still needs your answer.} other {# requests were sent while approval was on and still need your answer.}}"
+      "approvalOffLeftover": "{n, plural, one {# request was sent while approval was on and still needs your answer.} other {# requests were sent while approval was on and still need your answer.}}",
+      "declineConfirm": "Decline {name}'s time off? They are told."
     },
     "notNeeded": "Admins and managers don't need time off here: only cleaners, mechanics and other staff block their time. You approve their requests on the Team page. If you also clean or fix vans, tick Cleaning or Mechanical for yourself on the Team page.",
     "tabs": {
@@ -9376,7 +9421,26 @@
     "openChecklist": "Open checklist",
     "continueChecklist": "Continue checklist",
     "dropConfirm": "Drop out of this job? Your place opens for someone else.",
-    "cantDoConfirm": "Tell your manager you can't do this job? It goes back to be given to someone else."
+    "cantDoConfirm": "Tell your manager you can't do this job? It goes back to be given to someone else.",
+    "fix": {
+      "button": "Fixed",
+      "noteLabel": "What did you do? (optional)",
+      "notePlaceholder": "e.g. changed the fuse",
+      "confirm": "Mark fixed",
+      "cancel": "Cancel",
+      "latelyTitle": "Fixed in the last {days} days",
+      "fixedBy": "Fixed by {name} · {date}",
+      "fixedOn": "Fixed · {date}",
+      "note": "Note: {note}",
+      "reopen": "Not fixed after all",
+      "errors": {
+        "not_staff": "That didn't work. Try again.",
+        "note_too_long": "The note is too long (500 characters at most).",
+        "not_found": "This problem wasn't found.",
+        "not_allowed": "Only the person on it, a mechanic or a manager can mark this fixed.",
+        "failed": "That didn't work. Try again."
+      }
+    }
   },
   "jobPay": {
     "periodLabel": "Period",
@@ -9438,6 +9502,21 @@
     "perMechanical": "Per mechanical job",
     "ratesSaved": "Rates saved.",
     "myPageTitle": "My pay",
-    "myNone": "Nothing here yet. Your pay shows here once your manager sets your pay per job and you finish jobs."
+    "myNone": "Nothing here yet. Your pay shows here once your manager sets your pay per job and you finish jobs.",
+    "markPaidConfirm": "Record {amount} as paid to {name}? They see it on My pay.",
+    "myPayoutsTitle": "Payments to you",
+    "myPayoutsNone": "No payments recorded yet."
+  },
+  "askManager": {
+    "button": "Ask a manager",
+    "why": {
+      "driver": "A driver needs a manager's approval before you can hand over.",
+      "contract": "There is no contract to sign: a manager has to add a contract template."
+    },
+    "result": {
+      "sent": "Your managers have been told. Wait here or call them.",
+      "nobody": "No new message went out: you already asked today, or no manager has notifications switched on. Call your manager.",
+      "failed": "That didn't work. Call your manager."
+    }
   }
 }

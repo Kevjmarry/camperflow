@@ -90,6 +90,10 @@ const MESSAGE_KEYS: Record<string, string> = {
   job_dropped: 'jobDropped',
   job_assigned: 'jobAssigned',
   job_to_assign: 'jobToAssign',
+  time_off_decided: 'timeOffApproved',
+  time_off_cancelled: 'timeOffCancelled',
+  pay_recorded: 'payRecorded',
+  manager_needed: 'managerNeededDriver',
 }
 
 // System document types → key in 'vehicleDetail.compliance.systemTypes' (same as the vehicle screens).
@@ -108,6 +112,8 @@ function messageKey(type: string, payload: Record<string, unknown>): string | un
   if (type === 'compliance_expired' && payload.blocks === true) return 'complianceExpiredBlocking'
   if (type === 'plan_trial') return payload.stage === 'grace' ? 'planTrialGrace' : payload.stage === '1d' ? 'planTrial1d' : 'planTrial7d'
   if (type === 'vehicle_issue_reported' && !payload.item_label) return 'vehicleIssueReportedPlain'
+  if (type === 'time_off_decided') return payload.approved === false ? 'timeOffDeclined' : 'timeOffApproved'
+  if (type === 'manager_needed') return payload.reason === 'contract' ? 'managerNeededContract' : 'managerNeededDriver'
   if (type === 'guest_report') {
     if (payload.kind === 'self_return') return 'guestReportSelfReturn'
     if (payload.kind === 'lost_item') return 'guestReportLost'

@@ -4744,6 +4744,22 @@
       "job_to_assign": {
         "name": "Zadanie do przydzielenia",
         "description": "Gdy pojazd wyjeżdża na wynajem, a jego sprzątanie lub naprawa potrzebuje kogoś, i ponownie 24 godziny przed kolejnym wydaniem, jeśli nadal nikt nie jest przypisany."
+      },
+      "time_off_decided": {
+        "name": "Wolne zatwierdzone lub odrzucone",
+        "description": "Do danej osoby, gdy menedżer odpowie na jej prośbę o wolne."
+      },
+      "time_off_cancelled": {
+        "name": "Zatwierdzone wolne anulowane",
+        "description": "Gdy ktoś anuluje wolne zatwierdzone przez menedżera."
+      },
+      "pay_recorded": {
+        "name": "Płatność zapisana",
+        "description": "Do danej osoby, gdy w Wypłatach zostanie zapisana płatność dla niej."
+      },
+      "manager_needed": {
+        "name": "Pracownik prosi menedżera",
+        "description": "Gdy pracownik utknie przy wydaniu: kierowca wymaga zatwierdzenia albo brakuje szablonu umowy."
       }
     },
     "guest": {
@@ -4965,7 +4981,31 @@
     },
     "jobTypeCleaning": "Sprzątanie",
     "jobTypeMechanical": "Przegląd mechaniczny",
-    "jobTypeProblem": "Usterka auta ({title})"
+    "jobTypeProblem": "Usterka auta ({title})",
+    "timeOffApproved": {
+      "title": "Wolne zatwierdzone",
+      "body": "{dates}: masz wolne."
+    },
+    "timeOffDeclined": {
+      "title": "Wolne odrzucone",
+      "body": "{dates}. Dotknij, aby zobaczyć powód."
+    },
+    "timeOffCancelled": {
+      "title": "Wolne anulowane",
+      "body": "{guest} anulował(a) swoje wolne · {dates}."
+    },
+    "payRecorded": {
+      "title": "Płatność zapisana",
+      "body": "{amount} wypłacono Ci {date}."
+    },
+    "managerNeededDriver": {
+      "title": "Wydanie Cię potrzebuje",
+      "body": "{guest} potrzebuje zatwierdzenia kierowcy dla rezerwacji {booking}."
+    },
+    "managerNeededContract": {
+      "title": "Wydanie Cię potrzebuje",
+      "body": "{guest} nie może podpisać umowy dla rezerwacji {booking}: brakuje szablonu umowy."
+    }
   },
   "guestCheckin": {
     "whatsapp": {
@@ -6813,7 +6853,11 @@
     "voucherKeptOnCancel": "Faktura za voucher została już wysłana, więc voucher nie został zwrócony. Zwolnij go tutaj, jeśli gość ma zachować wartość.",
     "refundDueMoney": "do zwrotu",
     "markRefundDueMoney": "Pieniądze do zwrotu",
-    "markRefundedMoney": "Zapisz zwrot"
+    "markRefundedMoney": "Zapisz zwrot",
+    "keepDeposit": "Zatrzymaj całą kaucję",
+    "keepDepositConfirm": "Zatrzymać całą kaucję {amount}? Gość nic nie dostanie z powrotem, a kaucja zostanie zamknięta.",
+    "keepDepositDone": "Kaucja zamknięta: zatrzymana w całości.",
+    "depositKept": "kaucja zatrzymana w całości ({amount})"
   },
   "paymentSettings": {
     "title": "Płatności gości",
@@ -7431,7 +7475,8 @@
       "approvalOn": "Włączone",
       "approvalOff": "Wyłączone",
       "approvalChange": "Zmień na stronie Zespół",
-      "approvalOffLeftover": "{n, plural, one {# prośba przyszła, gdy zatwierdzanie było włączone, i nadal czeka na odpowiedź.} few {# prośby przyszły, gdy zatwierdzanie było włączone, i nadal czekają na odpowiedź.} other {# próśb przyszło, gdy zatwierdzanie było włączone, i nadal czeka na odpowiedź.}}"
+      "approvalOffLeftover": "{n, plural, one {# prośba przyszła, gdy zatwierdzanie było włączone, i nadal czeka na odpowiedź.} few {# prośby przyszły, gdy zatwierdzanie było włączone, i nadal czekają na odpowiedź.} other {# próśb przyszło, gdy zatwierdzanie było włączone, i nadal czeka na odpowiedź.}}",
+      "declineConfirm": "Odrzucić wolne dla {name}? Ta osoba się o tym dowie."
     },
     "notNeeded": "Administratorzy i menedżerowie nie potrzebują tu wolnego: czas blokują tylko sprzątający, mechanicy i pozostali pracownicy. Ich prośby zatwierdzasz na stronie Zespół. Jeśli też sprzątasz lub naprawiasz pojazdy, zaznacz dla siebie Sprzątanie lub Mechanika na stronie Zespół.",
     "tabs": {
@@ -9376,7 +9421,26 @@
     "openChecklist": "Otwórz listę kontrolną",
     "continueChecklist": "Kontynuuj listę",
     "dropConfirm": "Zrezygnować z tego zadania? Twoje miejsce zwolni się dla kogoś innego.",
-    "cantDoConfirm": "Zgłosić menedżerowi, że nie możesz wykonać tego zadania? Wróci do przydzielenia komuś innemu."
+    "cantDoConfirm": "Zgłosić menedżerowi, że nie możesz wykonać tego zadania? Wróci do przydzielenia komuś innemu.",
+    "fix": {
+      "button": "Naprawione",
+      "noteLabel": "Co zostało zrobione? (opcjonalnie)",
+      "notePlaceholder": "np. wymieniony bezpiecznik",
+      "confirm": "Oznacz jako naprawione",
+      "cancel": "Anuluj",
+      "latelyTitle": "Naprawione w ostatnich {days} dniach",
+      "fixedBy": "Naprawił(a) {name} · {date}",
+      "fixedOn": "Naprawione · {date}",
+      "note": "Notatka: {note}",
+      "reopen": "Jednak nienaprawione",
+      "errors": {
+        "not_staff": "Nie udało się. Spróbuj ponownie.",
+        "note_too_long": "Notatka jest za długa (najwyżej 500 znaków).",
+        "not_found": "Nie znaleziono tego problemu.",
+        "not_allowed": "Jako naprawione może to oznaczyć tylko osoba, która się tym zajmuje, mechanik lub menedżer.",
+        "failed": "Nie udało się. Spróbuj ponownie."
+      }
+    }
   },
   "jobPay": {
     "periodLabel": "Okres",
@@ -9438,6 +9502,21 @@
     "perMechanical": "Za zadanie mechaniczne",
     "ratesSaved": "Stawki zapisane.",
     "myPageTitle": "Moja wypłata",
-    "myNone": "Na razie nic tu nie ma. Wypłata pojawi się tu, gdy menedżer ustawi stawkę za pracę i zakończysz prace."
+    "myNone": "Na razie nic tu nie ma. Wypłata pojawi się tu, gdy menedżer ustawi stawkę za pracę i zakończysz prace.",
+    "markPaidConfirm": "Zapisać {amount} jako wypłacone dla {name}? Ta osoba zobaczy to w Moja wypłata.",
+    "myPayoutsTitle": "Płatności dla Ciebie",
+    "myPayoutsNone": "Nie zapisano jeszcze żadnych płatności."
+  },
+  "askManager": {
+    "button": "Poproś menedżera",
+    "why": {
+      "driver": "Przed wydaniem kierowcę musi zatwierdzić menedżer.",
+      "contract": "Nie ma umowy do podpisania: menedżer musi dodać szablon umowy."
+    },
+    "result": {
+      "sent": "Menedżerowie zostali powiadomieni. Poczekaj tutaj lub zadzwoń do nich.",
+      "nobody": "Nowa wiadomość nie została wysłana: już dziś o to proszono albo żaden menedżer nie ma włączonych powiadomień. Zadzwoń do menedżera.",
+      "failed": "Nie udało się. Zadzwoń do menedżera."
+    }
   }
 }

@@ -4744,6 +4744,22 @@
       "job_to_assign": {
         "name": "Úloha na rozdelenie",
         "description": "Keď auto odíde do prenájmu a jeho upratovanie alebo oprava potrebuje niekoho, a znova 24 hodín pred ďalším odovzdaním, ak na nej stále nikto nie je."
+      },
+      "time_off_decided": {
+        "name": "Voľno schválené alebo zamietnuté",
+        "description": "Pre daného človeka, keď manažér odpovie na jeho žiadosť o voľno."
+      },
+      "time_off_cancelled": {
+        "name": "Schválené voľno zrušené",
+        "description": "Keď niekto zruší voľno, ktoré manažér schválil."
+      },
+      "pay_recorded": {
+        "name": "Platba zaznamenaná",
+        "description": "Pre daného človeka, keď sa mu v časti Výplaty zaznamená platba."
+      },
+      "manager_needed": {
+        "name": "Personál žiada manažéra",
+        "description": "Keď personál pri odovzdaní nevie pokračovať: vodič potrebuje schválenie alebo chýba šablóna zmluvy."
       }
     },
     "guest": {
@@ -4965,7 +4981,31 @@
     },
     "jobTypeCleaning": "Upratovanie",
     "jobTypeMechanical": "Mechanická kontrola",
-    "jobTypeProblem": "Problém auta ({title})"
+    "jobTypeProblem": "Problém auta ({title})",
+    "timeOffApproved": {
+      "title": "Voľno schválené",
+      "body": "{dates}: máte voľno."
+    },
+    "timeOffDeclined": {
+      "title": "Voľno zamietnuté",
+      "body": "{dates}. Ťuknite a pozrite si dôvod."
+    },
+    "timeOffCancelled": {
+      "title": "Voľno zrušené",
+      "body": "{guest} zrušil(a) svoje voľno · {dates}."
+    },
+    "payRecorded": {
+      "title": "Platba zaznamenaná",
+      "body": "{amount} vám bolo vyplatených {date}."
+    },
+    "managerNeededDriver": {
+      "title": "Odovzdanie vás potrebuje",
+      "body": "{guest} potrebuje schváliť vodiča pri rezervácii {booking}."
+    },
+    "managerNeededContract": {
+      "title": "Odovzdanie vás potrebuje",
+      "body": "{guest} nemôže podpísať zmluvu pri rezervácii {booking}: chýba šablóna zmluvy."
+    }
   },
   "guestCheckin": {
     "whatsapp": {
@@ -6813,7 +6853,11 @@
     "voucherKeptOnCancel": "Faktúra k poukážke už bola odoslaná, poukážka sa preto nevrátila. Uvoľnite ju tu, ak má hosť hodnotu ponechať.",
     "refundDueMoney": "na vrátenie",
     "markRefundDueMoney": "Peniaze na vrátenie",
-    "markRefundedMoney": "Zapísať vrátenie"
+    "markRefundedMoney": "Zapísať vrátenie",
+    "keepDeposit": "Ponechať si celú kauciu",
+    "keepDepositConfirm": "Ponechať si celú kauciu {amount}? Hosťovi sa nič nevráti a kaucia sa uzavrie.",
+    "keepDepositDone": "Kaucia uzavretá: ponechaná celá.",
+    "depositKept": "kaucia ponechaná celá ({amount})"
   },
   "paymentSettings": {
     "title": "Platby hostí",
@@ -7431,7 +7475,8 @@
       "approvalOn": "Zapnuté",
       "approvalOff": "Vypnuté",
       "approvalChange": "Zmeniť na stránke Tím",
-      "approvalOffLeftover": "{n, plural, one {# žiadosť prišla, keď bolo schvaľovanie zapnuté, a stále čaká na odpoveď.} few {# žiadosti prišli, keď bolo schvaľovanie zapnuté, a stále čakajú na odpoveď.} other {# žiadostí prišlo, keď bolo schvaľovanie zapnuté, a stále čakajú na odpoveď.}}"
+      "approvalOffLeftover": "{n, plural, one {# žiadosť prišla, keď bolo schvaľovanie zapnuté, a stále čaká na odpoveď.} few {# žiadosti prišli, keď bolo schvaľovanie zapnuté, a stále čakajú na odpoveď.} other {# žiadostí prišlo, keď bolo schvaľovanie zapnuté, a stále čakajú na odpoveď.}}",
+      "declineConfirm": "Zamietnuť voľno pre {name}? Dozvie sa to."
     },
     "notNeeded": "Administrátori a manažéri tu voľno nepotrebujú: čas si blokujú len upratovači, mechanici a ostatní zamestnanci. Ich žiadosti schvaľujete na stránke Tím. Ak aj upratujete alebo opravujete autá, zaškrtnite si na stránke Tím Upratovanie alebo Mechanika.",
     "tabs": {
@@ -9376,7 +9421,26 @@
     "openChecklist": "Otvoriť kontrolný zoznam",
     "continueChecklist": "Pokračovať v zozname",
     "dropConfirm": "Odstúpiť z tejto úlohy? Vaše miesto sa uvoľní pre niekoho iného.",
-    "cantDoConfirm": "Oznámiť manažérovi, že túto úlohu nemôžete urobiť? Vráti sa na pridelenie niekomu inému."
+    "cantDoConfirm": "Oznámiť manažérovi, že túto úlohu nemôžete urobiť? Vráti sa na pridelenie niekomu inému.",
+    "fix": {
+      "button": "Opravené",
+      "noteLabel": "Čo ste urobili? (nepovinné)",
+      "notePlaceholder": "napr. vymenená poistka",
+      "confirm": "Označiť ako opravené",
+      "cancel": "Zrušiť",
+      "latelyTitle": "Opravené za posledných {days} dní",
+      "fixedBy": "Opravil(a) {name} · {date}",
+      "fixedOn": "Opravené · {date}",
+      "note": "Poznámka: {note}",
+      "reopen": "Predsa nie je opravené",
+      "errors": {
+        "not_staff": "Nepodarilo sa. Skúste znova.",
+        "note_too_long": "Poznámka je príliš dlhá (najviac 500 znakov).",
+        "not_found": "Tento problém sa nenašiel.",
+        "not_allowed": "Ako opravené to môže označiť len ten, kto to rieši, mechanik alebo manažér.",
+        "failed": "Nepodarilo sa. Skúste znova."
+      }
+    }
   },
   "jobPay": {
     "periodLabel": "Obdobie",
@@ -9438,6 +9502,21 @@
     "perMechanical": "Za technickú prácu",
     "ratesSaved": "Sadzby uložené.",
     "myPageTitle": "Moja výplata",
-    "myNone": "Zatiaľ tu nič nie je. Výplata sa tu zobrazí, keď vám manažér nastaví sadzbu za prácu a dokončíte práce."
+    "myNone": "Zatiaľ tu nič nie je. Výplata sa tu zobrazí, keď vám manažér nastaví sadzbu za prácu a dokončíte práce.",
+    "markPaidConfirm": "Zaznamenať {amount} ako vyplatené pre {name}? Uvidí to v časti Moja výplata.",
+    "myPayoutsTitle": "Platby pre vás",
+    "myPayoutsNone": "Zatiaľ žiadne zaznamenané platby."
+  },
+  "askManager": {
+    "button": "Požiadať manažéra",
+    "why": {
+      "driver": "Pred odovzdaním musí vodiča schváliť manažér.",
+      "contract": "Nie je čo podpísať: manažér musí pridať šablónu zmluvy."
+    },
+    "result": {
+      "sent": "Manažéri dostali správu. Počkajte tu alebo im zavolajte.",
+      "nobody": "Nová správa neodišla: dnes ste už žiadali, alebo žiadny manažér nemá zapnuté oznámenia. Zavolajte manažérovi.",
+      "failed": "Nepodarilo sa. Zavolajte manažérovi."
+    }
   }
 }

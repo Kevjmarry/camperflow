@@ -4744,6 +4744,22 @@
       "job_to_assign": {
         "name": "Úkol k rozdělení",
         "description": "Když auto odjede do pronájmu a jeho úklid nebo oprava potřebuje někoho, a znovu 24 hodin před dalším předáním, pokud na něm stále nikdo není."
+      },
+      "time_off_decided": {
+        "name": "Volno schváleno nebo zamítnuto",
+        "description": "Pro daného člověka, když manažer odpoví na jeho žádost o volno."
+      },
+      "time_off_cancelled": {
+        "name": "Schválené volno zrušeno",
+        "description": "Když někdo zruší volno, které manažer schválil."
+      },
+      "pay_recorded": {
+        "name": "Platba zaznamenána",
+        "description": "Pro daného člověka, když se mu v části Výplaty zaznamená platba."
+      },
+      "manager_needed": {
+        "name": "Personál žádá manažera",
+        "description": "Když personál při předání nemůže pokračovat: řidič potřebuje schválení nebo chybí šablona smlouvy."
       }
     },
     "guest": {
@@ -4965,7 +4981,31 @@
     },
     "jobTypeCleaning": "Úklid",
     "jobTypeMechanical": "Mechanická kontrola",
-    "jobTypeProblem": "Problém auta ({title})"
+    "jobTypeProblem": "Problém auta ({title})",
+    "timeOffApproved": {
+      "title": "Volno schváleno",
+      "body": "{dates}: máte volno."
+    },
+    "timeOffDeclined": {
+      "title": "Volno zamítnuto",
+      "body": "{dates}. Klepněte a podívejte se na důvod."
+    },
+    "timeOffCancelled": {
+      "title": "Volno zrušeno",
+      "body": "{guest} zrušil(a) své volno · {dates}."
+    },
+    "payRecorded": {
+      "title": "Platba zaznamenána",
+      "body": "{amount} vám bylo vyplaceno {date}."
+    },
+    "managerNeededDriver": {
+      "title": "Předání vás potřebuje",
+      "body": "{guest} potřebuje schválit řidiče u rezervace {booking}."
+    },
+    "managerNeededContract": {
+      "title": "Předání vás potřebuje",
+      "body": "{guest} nemůže podepsat smlouvu u rezervace {booking}: chybí šablona smlouvy."
+    }
   },
   "guestCheckin": {
     "whatsapp": {
@@ -6813,7 +6853,11 @@
     "voucherKeptOnCancel": "Faktura k poukazu už byla odeslána, poukaz se proto nevrátil. Uvolněte ho zde, pokud má host hodnotu ponechat.",
     "refundDueMoney": "k vrácení",
     "markRefundDueMoney": "Peníze k vrácení",
-    "markRefundedMoney": "Zapsat vrácení"
+    "markRefundedMoney": "Zapsat vrácení",
+    "keepDeposit": "Ponechat si celou kauci",
+    "keepDepositConfirm": "Ponechat si celou kauci {amount}? Hostovi se nic nevrátí a kauce se uzavře.",
+    "keepDepositDone": "Kauce uzavřena: ponechána celá.",
+    "depositKept": "kauce ponechána celá ({amount})"
   },
   "paymentSettings": {
     "title": "Platby hostů",
@@ -7431,7 +7475,8 @@
       "approvalOn": "Zapnuto",
       "approvalOff": "Vypnuto",
       "approvalChange": "Změnit na stránce Tým",
-      "approvalOffLeftover": "{n, plural, one {# žádost přišla, když bylo schvalování zapnuté, a stále čeká na odpověď.} few {# žádosti přišly, když bylo schvalování zapnuté, a stále čekají na odpověď.} other {# žádostí přišlo, když bylo schvalování zapnuté, a stále čekají na odpověď.}}"
+      "approvalOffLeftover": "{n, plural, one {# žádost přišla, když bylo schvalování zapnuté, a stále čeká na odpověď.} few {# žádosti přišly, když bylo schvalování zapnuté, a stále čekají na odpověď.} other {# žádostí přišlo, když bylo schvalování zapnuté, a stále čekají na odpověď.}}",
+      "declineConfirm": "Zamítnout volno pro {name}? Dozví se to."
     },
     "notNeeded": "Administrátoři a manažeři tu volno nepotřebují: čas si blokují jen uklízeči, mechanici a ostatní zaměstnanci. Jejich žádosti schvalujete na stránce Tým. Pokud také uklízíte nebo opravujete vozy, zaškrtněte si na stránce Tým Úklid nebo Mechanika.",
     "tabs": {
@@ -9376,7 +9421,26 @@
     "openChecklist": "Otevřít kontrolní seznam",
     "continueChecklist": "Pokračovat v seznamu",
     "dropConfirm": "Odstoupit z tohoto úkolu? Vaše místo se uvolní pro někoho jiného.",
-    "cantDoConfirm": "Oznámit manažerovi, že tento úkol nemůžete udělat? Vrátí se k přidělení někomu jinému."
+    "cantDoConfirm": "Oznámit manažerovi, že tento úkol nemůžete udělat? Vrátí se k přidělení někomu jinému.",
+    "fix": {
+      "button": "Opraveno",
+      "noteLabel": "Co jste udělali? (nepovinné)",
+      "notePlaceholder": "např. vyměněná pojistka",
+      "confirm": "Označit jako opravené",
+      "cancel": "Zrušit",
+      "latelyTitle": "Opraveno za posledních {days} dní",
+      "fixedBy": "Opravil(a) {name} · {date}",
+      "fixedOn": "Opraveno · {date}",
+      "note": "Poznámka: {note}",
+      "reopen": "Přece jen není opraveno",
+      "errors": {
+        "not_staff": "Nepodařilo se. Zkuste to znovu.",
+        "note_too_long": "Poznámka je příliš dlouhá (nejvýše 500 znaků).",
+        "not_found": "Tento problém se nenašel.",
+        "not_allowed": "Jako opravené to může označit jen ten, kdo to řeší, mechanik nebo manažer.",
+        "failed": "Nepodařilo se. Zkuste to znovu."
+      }
+    }
   },
   "jobPay": {
     "periodLabel": "Období",
@@ -9438,6 +9502,21 @@
     "perMechanical": "Za technickou práci",
     "ratesSaved": "Sazby uloženy.",
     "myPageTitle": "Moje výplata",
-    "myNone": "Zatím tu nic není. Výplata se tu zobrazí, až vám manažer nastaví sazbu za práci a dokončíte práce."
+    "myNone": "Zatím tu nic není. Výplata se tu zobrazí, až vám manažer nastaví sazbu za práci a dokončíte práce.",
+    "markPaidConfirm": "Zaznamenat {amount} jako vyplacené pro {name}? Uvidí to v části Moje výplata.",
+    "myPayoutsTitle": "Platby pro vás",
+    "myPayoutsNone": "Zatím žádné zaznamenané platby."
+  },
+  "askManager": {
+    "button": "Požádat manažera",
+    "why": {
+      "driver": "Před předáním musí řidiče schválit manažer.",
+      "contract": "Není co podepsat: manažer musí přidat šablonu smlouvy."
+    },
+    "result": {
+      "sent": "Manažeři dostali zprávu. Počkejte tady nebo jim zavolejte.",
+      "nobody": "Nová zpráva neodešla: dnes jste už žádali, nebo žádný manažer nemá zapnutá oznámení. Zavolejte manažerovi.",
+      "failed": "Nepodařilo se. Zavolejte manažerovi."
+    }
   }
 }

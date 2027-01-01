@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { TIME_OFF_COLS, dayState, hhmm, monthDays, needsAvailability, type TimeOff } from '@/lib/staff/availability'
 import { Legend, STATE_COLORS } from './shared'
 import { hint } from '@/lib/ui/hint'
+import { useConfirm } from '@/components/ui/useConfirm'
 
 // Staff availability (177), managers only: the company rule (time off needs approval, set on the Team page), the blocks
 // waiting for approval (approve / decline with a reason) and the team calendar (people × days),
@@ -39,6 +40,7 @@ export default function TeamAvailability({ companyId, locale, ruleAbove = false 
   }, [])
   const [reasons, setReasons] = useState<Record<string, string>>({})
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [confirmDialog, askConfirm] = useConfirm()
   const [loaded, setLoaded] = useState(false)
 
   const load = useCallback(async () => {
@@ -67,6 +69,11 @@ export default function TeamAvailability({ companyId, locale, ruleAbove = false 
   useEffect(() => { load() }, [load])
 
   const decide = async (id: string, approve: boolean) => {
+    // Staff step plans B: declining tells the person no, so ask first (approving is the usual answer).
+    if (!approve) {
+      const b = blocks.find((x) => x.id === id)
+      if (!(await askConfirm(t('team.declineConfirm', { name: b ? nameOf(b.profile_id) : '' }), { danger: true }))) return
+    }
     setBusyId(id)
     const { data } = await supabase.rpc('decide_time_off', { p_id: id, p_approve: approve, p_reason: approve ? null : (reasons[id]?.trim() || null) })
     setBusyId(null)
@@ -88,6 +95,7 @@ export default function TeamAvailability({ companyId, locale, ruleAbove = false 
 
   return (
     <div data-testid="avail-team-section" data-loaded={loaded ? 'true' : 'false'} className="surface page-surface" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      {confirmDialog}
       <div>
         <h2 style={{ margin: 0, fontSize: 19 }}>{t('team.title')}</h2>
         <p style={muted}>{t('team.intro')}</p>

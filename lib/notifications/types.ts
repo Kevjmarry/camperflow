@@ -32,6 +32,10 @@ export const NOTIFICATION_TYPES = [
   'job_dropped',
   'job_assigned',
   'job_to_assign',
+  'time_off_decided',
+  'time_off_cancelled',
+  'pay_recorded',
+  'manager_needed',
 ] as const
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
@@ -39,10 +43,10 @@ export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 // Every type is in exactly one group (checked by tests/e2e/flows/notifications-groups.spec.ts).
 export const NOTIFICATION_GROUPS = {
   bookings: ['new_booking_request', 'request_expiring', 'booking_cancelled', 'contract_unsigned', 'checkin_done'],
-  handovers: ['handover_tomorrow', 'missed_handover', 'return_today', 'overdue_return'],
+  handovers: ['handover_tomorrow', 'missed_handover', 'return_today', 'overdue_return', 'manager_needed'],
   payments: ['balance_due', 'payment_received', 'payment_overdue', 'voucher_ordered', 'voucher_expiring'],
   vans: ['compliance_due_soon', 'compliance_expired', 'vehicle_issue_reported', 'guest_report', 'guest_message'],
-  team: ['staff_time_off', 'plan_trial', 'job_open', 'job_time_beaten', 'job_replaced', 'job_back', 'job_unclaimed', 'job_dropped', 'job_assigned', 'job_to_assign'],
+  team: ['staff_time_off', 'plan_trial', 'job_open', 'job_time_beaten', 'job_replaced', 'job_back', 'job_unclaimed', 'job_dropped', 'job_assigned', 'job_to_assign', 'time_off_decided', 'time_off_cancelled', 'pay_recorded'],
 } as const satisfies Record<string, readonly NotificationType[]>
 export type NotificationGroup = keyof typeof NOTIFICATION_GROUPS
 export const NOTIFICATION_GROUP_KEYS = Object.keys(NOTIFICATION_GROUPS) as NotificationGroup[]
@@ -83,6 +87,11 @@ export const DEFAULT_AUDIENCE: Record<NotificationType, Audience[]> = {
   // 244: an assigned job goes to its one person; a job to give out goes to the managers.
   job_assigned: ['cleaning', 'mechanical'],
   job_to_assign: ['admins', 'managers'],
+  // 249 + 250: answers go to the one person; cancelled time off and a stuck handover go to the managers.
+  time_off_decided: ['cleaning', 'mechanical'],
+  time_off_cancelled: ['admins', 'managers'],
+  pay_recorded: ['cleaning', 'mechanical'],
+  manager_needed: ['admins', 'managers'],
 }
 
 // Push notifications PR 4: guest pushes (migration 127). Guests opt in per device on their trip

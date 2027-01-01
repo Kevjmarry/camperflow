@@ -8,6 +8,7 @@ import DriverEligibilityPanel, { type DriverPanelPreload } from '@/components/st
 import AddonLocked from '@/components/staff/billing/AddonLocked'
 import { createClient } from '@/lib/supabase/client'
 import { hint } from '@/lib/ui/hint'
+import AskManager from '@/components/staff/AskManager'
 
 // Digital contracts, tablet signing (PR C2): the booking's rental contract at handover and on the
 // booking page. Shows whether it is signed, starts the tablet signing, and opens the signed PDF.
@@ -143,6 +144,11 @@ export default function ContractCard({ bookingId, onDriversBlocked, showLocked =
 
       {s && s.status !== 'signed' && !closed && s.locales.length === 0 && (
         <p data-testid="contract-card-no-template" style={{ margin: 0, fontSize: 14, color: 'rgb(var(--muted))' }}>{t('card.noTemplate')}</p>
+      )}
+
+      {/* 249: only a manager can add a template or approve a driver, so staff can ask with one tap. */}
+      {s && s.status !== 'signed' && !closed && !s.canManage && (s.locales.length === 0 || driversBlocked) && (
+        <AskManager key={s.locales.length === 0 ? 'contract' : 'driver'} bookingId={bookingId} reason={s.locales.length === 0 ? 'contract' : 'driver'} />
       )}
 
       {s && s.status !== 'signed' && !closed && s.locales.length > 0 && s.mode === 'paper' && (
