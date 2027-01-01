@@ -329,12 +329,12 @@
       "title": "Probleme",
       "loading": "Wird geladen…",
       "empty": "Keine offenen Probleme",
-      "fallbackTitle": "Checklisten-Markierung",
+      "fallbackTitle": "Problem aus einer Checkliste",
       "blocking": "Blockierend",
       "attention": "Achtung",
       "reported": "Gemeldet am {date}",
       "viewChecklist": "Checkliste ansehen →",
-      "markResolved": "Als gelöst markieren",
+      "markResolved": "Repariert",
       "resolving": "Wird gelöst…"
     },
     "vehicleCalendar": {
@@ -809,7 +809,7 @@
         "attentionIssue": "Aufmerksamkeit erforderlich",
         "expiredPrefix": "Abgelaufen:",
         "expiringPrefix": "Bald fällig:",
-        "checklistFlag": "Checklisten-Markierung",
+        "checklistFlag": "Problem aus einer Checkliste",
         "expiredCount": "{n, plural, one {# abgelaufenes Dokument} other {# abgelaufene Dokumente}}",
         "expiringCount": "{n, plural, one {# Dokument läuft bald ab} other {# Dokumente laufen bald ab}}"
       },
@@ -4964,7 +4964,7 @@
       "body": "{job} für {vehicle} braucht jemanden. Teile ihn unter Meine Aufträge zu."
     },
     "jobTypeCleaning": "Reinigung",
-    "jobTypeMechanical": "Technik-Check",
+    "jobTypeMechanical": "Mechanik-Check",
     "jobTypeProblem": "Fahrzeugproblem ({title})"
   },
   "guestCheckin": {
@@ -6810,7 +6810,10 @@
     "refundDeposit": "Kaution zurückzahlen",
     "confirmRefund": "Rückzahlung bestätigen",
     "voucherLeft": "Restguthaben auf dem Gutschein: {amount}",
-    "voucherKeptOnCancel": "Die Rechnung zum Gutschein wurde bereits versendet, daher wurde der Gutschein nicht zurückgegeben. Geben Sie ihn hier frei, wenn der Gast den Wert behalten soll."
+    "voucherKeptOnCancel": "Die Rechnung zum Gutschein wurde bereits versendet, daher wurde der Gutschein nicht zurückgegeben. Geben Sie ihn hier frei, wenn der Gast den Wert behalten soll.",
+    "refundDueMoney": "zu erstatten",
+    "markRefundDueMoney": "Geld zu erstatten",
+    "markRefundedMoney": "Erstattung eintragen"
   },
   "paymentSettings": {
     "title": "Gastzahlungen",
@@ -7358,7 +7361,7 @@
     "title": "Meine Aufträge",
     "intro": "Tragen Sie die Tage oder Stunden ein, an denen Sie nicht arbeiten können. Ihr Manager sieht sie im Teamkalender.",
     "form": {
-      "title": "Zeit blockieren",
+      "title": "Freie Tage eintragen",
       "from": "Von",
       "to": "Bis (optional)",
       "part": "Wann",
@@ -8851,13 +8854,24 @@
       "contract": "Vertrag unterschreiben",
       "return": "Rückgabe starten",
       "continueReturn": "Rückgabe fortsetzen",
-      "refund": "Kaution zurückzahlen"
+      "refund": "Kaution zurückzahlen",
+      "refundGuest": "Gast erstatten"
     },
     "depositBack": {
       "name": "Kaution zurück",
       "done": "Die Kaution wurde zurückgezahlt.",
       "todo": "Das Fahrzeug ist zurück. Die Kaution wird noch einbehalten: zurückzahlen oder eintragen, was einbehalten wird.",
       "later": "Wird nach der Rückgabe zurückgezahlt."
+    },
+    "cancelled": {
+      "name": "Storniert",
+      "done": "Diese Buchung ist storniert."
+    },
+    "refundGuest": {
+      "name": "Gast erstatten",
+      "none": "Es sind keine Zahlungen erfasst, also gibt es nichts zu erstatten.",
+      "done": "Die Erstattungen sind erfasst. Nichts weiter zu tun.",
+      "todo": "Der Gast hat Geld bezahlt, das noch nicht erstattet wurde. Unter Zahlungen steht die vorgeschlagene Erstattung; tragen Sie die Erstattung dort ein."
     }
   },
   "support": {
@@ -9199,7 +9213,7 @@
     "intro": "Reinigungen und Werkstattaufträge von der Rückgabe des Fahrzeugs bis zur nächsten Übergabe. Wähle, wann du es machst: die früheste Zeit gewinnt, die anderen können sie annehmen.",
     "loading": "Aufträge werden geladen…",
     "typeCleaning": "Reinigung",
-    "typeMechanical": "Werkstattauftrag",
+    "typeMechanical": "Mechanik-Check",
     "window": "{from} → vor {until}",
     "windowOpen": "Ab {from} (noch keine nächste Übergabe)",
     "places": "{taken} von {places} Plätzen belegt",
@@ -9301,7 +9315,7 @@
     "filterType": {
       "all": "Alle Arten",
       "cleaning": "Reinigungen",
-      "mechanical": "Technik-Checks",
+      "mechanical": "Mechanik-Checks",
       "problem": "Fahrzeugprobleme"
     },
     "problem": {
@@ -9344,7 +9358,7 @@
       },
       "legend": {
         "cleaning": "Reinigung",
-        "mechanical": "Technik-Check",
+        "mechanical": "Mechanik-Check",
         "problem": "Fahrzeugproblem"
       }
     },
@@ -9376,7 +9390,7 @@
     "from": "Von",
     "to": "Bis",
     "seasonNote": "Saison = 1. April bis 31. Oktober.",
-    "myTitle": "Mein Verdienst",
+    "myTitle": "Mein Lohn",
     "myHelp": "Ein Auftrag zählt, sobald seine Checkliste fertig ist und Sie mindestens einen Punkt darauf abgehakt haben.",
     "jobs": "Aufträge",
     "owed": "Verdient",
@@ -9387,7 +9401,7 @@
     "rateMissing": "beim Erledigen war kein Satz gesetzt (aktueller Satz verwendet)",
     "type": {
       "cleaning": "Reinigung",
-      "mechanical": "Technischer Auftrag"
+      "mechanical": "Mechanik-Check"
     },
     "reportTitle": "Vergütung Mitarbeitende",
     "reportHelp": "Gezählte Aufträge pro Person, was ihnen zusteht, was bezahlt wurde und was noch offen ist. Den Satz legen Sie im Teamprofil der Person fest. „Als bezahlt markieren\" hält die Zahlung nur fest; CamperFlow bewegt nie Geld.",

@@ -329,12 +329,12 @@
       "title": "Problems",
       "loading": "Loading…",
       "empty": "No open problems",
-      "fallbackTitle": "Checklist flag",
+      "fallbackTitle": "Problem from a checklist",
       "blocking": "Blocking",
       "attention": "Attention",
       "reported": "Reported {date}",
       "viewChecklist": "View checklist →",
-      "markResolved": "Mark resolved",
+      "markResolved": "Fixed",
       "resolving": "Resolving…"
     },
     "vehicleCalendar": {
@@ -816,7 +816,7 @@
         "attentionIssue": "Problem to check",
         "expiredPrefix": "Expired",
         "expiringPrefix": "Due soon:",
-        "checklistFlag": "Checklist flag",
+        "checklistFlag": "Problem from a checklist",
         "expiredCount": "{n, plural, one {# expired document} other {# expired documents}}",
         "expiringCount": "{n, plural, one {# document due soon} other {# documents due soon}}"
       },
@@ -4964,7 +4964,7 @@
       "body": "{job} for {vehicle} needs someone. Assign it on My jobs."
     },
     "jobTypeCleaning": "Cleaning",
-    "jobTypeMechanical": "Repair check",
+    "jobTypeMechanical": "Mechanical check",
     "jobTypeProblem": "Van problem ({title})"
   },
   "guestCheckin": {
@@ -6810,7 +6810,10 @@
     "refundDeposit": "Refund deposit",
     "confirmRefund": "Confirm refund",
     "voucherLeft": "Left on this voucher: {amount}",
-    "voucherKeptOnCancel": "The voucher's invoice was already sent, so the voucher was not given back. Release it here if the guest should keep the value."
+    "voucherKeptOnCancel": "The voucher's invoice was already sent, so the voucher was not given back. Release it here if the guest should keep the value.",
+    "refundDueMoney": "to refund",
+    "markRefundDueMoney": "Money to refund",
+    "markRefundedMoney": "Record refund"
   },
   "paymentSettings": {
     "title": "Guest payments",
@@ -7358,7 +7361,7 @@
     "title": "My jobs",
     "intro": "Block the days or hours you can't work. Your manager sees them in the team calendar.",
     "form": {
-      "title": "Block time",
+      "title": "Add time off",
       "from": "From",
       "to": "To (optional)",
       "part": "When",
@@ -8851,13 +8854,24 @@
       "contract": "Sign the contract",
       "return": "Start return",
       "continueReturn": "Continue return",
-      "refund": "Refund deposit"
+      "refund": "Refund deposit",
+      "refundGuest": "Refund the guest"
     },
     "depositBack": {
       "name": "Deposit back",
       "done": "The deposit was given back.",
       "todo": "The van is back. The deposit is still held: give it back or record what is kept.",
       "later": "Given back after the return."
+    },
+    "cancelled": {
+      "name": "Cancelled",
+      "done": "This booking is cancelled."
+    },
+    "refundGuest": {
+      "name": "Refund the guest",
+      "none": "No payments are recorded, so there is nothing to refund.",
+      "done": "The refunds are recorded. Nothing more to do.",
+      "todo": "The guest paid money that has not been refunded yet. Payments shows the suggested refund; record the refund there."
     }
   },
   "support": {
@@ -9199,7 +9213,7 @@
     "intro": "Cleanings and mechanical jobs from the van’s return until its next handover. Pick when you will do it: the earliest time wins, and the others are asked to accept it.",
     "loading": "Loading jobs…",
     "typeCleaning": "Cleaning",
-    "typeMechanical": "Mechanical job",
+    "typeMechanical": "Mechanical check",
     "window": "{from} → before {until}",
     "windowOpen": "From {from} (no next handover yet)",
     "places": "{taken} of {places} places taken",
@@ -9301,7 +9315,7 @@
     "filterType": {
       "all": "All types",
       "cleaning": "Cleanings",
-      "mechanical": "Repair checks",
+      "mechanical": "Mechanical checks",
       "problem": "Van problems"
     },
     "problem": {
@@ -9344,7 +9358,7 @@
       },
       "legend": {
         "cleaning": "Cleaning",
-        "mechanical": "Repair check",
+        "mechanical": "Mechanical check",
         "problem": "Van problem"
       }
     },
@@ -9376,7 +9390,7 @@
     "from": "From",
     "to": "To",
     "seasonNote": "Season = 1 April to 31 October.",
-    "myTitle": "My earnings",
+    "myTitle": "My pay",
     "myHelp": "A job counts once its checklist is finished and you ticked at least one item on it.",
     "jobs": "Jobs",
     "owed": "Owed",
@@ -9387,7 +9401,7 @@
     "rateMissing": "no rate was set when it was done (current rate used)",
     "type": {
       "cleaning": "Cleaning",
-      "mechanical": "Mechanical job"
+      "mechanical": "Mechanical check"
     },
     "reportTitle": "Staff pay",
     "reportHelp": "Counted jobs per person, what they are owed, what was paid and what is still to pay. Set each person's rate on their Team profile. \"Mark paid\" only records the payment; CamperFlow never moves money.",

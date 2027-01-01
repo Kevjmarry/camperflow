@@ -15,7 +15,7 @@ import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
 import { isHandoverStage } from '@/lib/checklists/handoverStage'
 
 type StepState = 'done' | 'todo' | 'skip'
-type Pay = { kind: string; status: string; refund_status?: string | null; paid_at: string | null; emailed_at: string | null; reminded_at: string | null; created_at: string }
+type Pay = { kind: string; status: string; refund_status?: string | null; paid_amount?: number | null; paid_at: string | null; emailed_at: string | null; reminded_at: string | null; created_at: string }
 type Renter = Record<string, string | boolean | null>
 type Driver = { full_name: string; licence_number: string | null; licence_categories: string[] | null }
 type Checklist = { id?: string; checklist_type: string; status: string }
@@ -51,7 +51,7 @@ export interface NextStep {
 export type BookingStage = 'money' | 'handover' | 'return'
 
 interface Step {
-  key: 'confirmed' | 'first' | 'checkin' | 'balance' | 'deposit' | 'handover' | 'return' | 'depositBack'
+  key: 'confirmed' | 'first' | 'checkin' | 'balance' | 'deposit' | 'handover' | 'return' | 'depositBack' | 'cancelled' | 'refundGuest'
   state: StepState
   text: string
   extra?: React.ReactNode
@@ -78,7 +78,7 @@ export default function BookingSteps(p: BookingStepsProps) {
     let off = false
     Promise.all([
       supabase.from('company_settings').select('payments_enabled').eq('id', p.companyId).maybeSingle(),
-      supabase.from('booking_payments').select('kind, status, refund_status, paid_at, emailed_at, reminded_at, created_at')
+      supabase.from('booking_payments').select('kind, status, refund_status, paid_amount, paid_at, emailed_at, reminded_at, created_at')
         .eq('booking_id', p.bookingId).eq('company_id', p.companyId).order('created_at'),
       supabase.from('booking_renters').select('renter_type, full_name, company_name, street, postal_code, city, country, date_of_birth, id_document_number, phone, email, submitted_at, verified_at')
         .eq('booking_id', p.bookingId).eq('company_id', p.companyId).maybeSingle(),
@@ -183,6 +183,18 @@ export default function BookingSteps(p: BookingStepsProps) {
       text: back ? t('depositBack.done') : returnDone ? t('depositBack.todo') : t('depositBack.later'), action: toMoney })
   }
 
+  // Staff step plans (Kevin 2027-01-01): a cancelled booking keeps a short bar of its own, so it is
+  // clear whether the guest's money still has to go back. Refunds are recorded in Payments.
+  if (p.status === 'cancelled') {
+    const paid = pays.filter((r) => r.kind !== 'voucher' && Number(r.paid_amount ?? 0) > 0)
+    const refunded = paid.every((r) => r.refund_status === 'refunded')
+    steps.length = 0
+    steps.push({ key: 'cancelled', state: 'done', text: t('cancelled.done') })
+    steps.push({ key: 'refundGuest', state: !paid.length ? 'skip' : refunded ? 'done' : 'todo',
+      text: !paid.length ? t('refundGuest.none') : refunded ? t('refundGuest.done') : t('refundGuest.todo'),
+      action: paid.length ? toMoney : undefined })
+  }
+
   // The step to do next: the first one still open. Optional or "not needed" steps never block.
   const current = steps.find((s) => s.state === 'todo')?.key ?? null
   const moneyDone = steps.filter((s) => ['first', 'balance', 'deposit'].includes(s.key)).every((s) => s.state !== 'todo')
@@ -203,7 +215,8 @@ export default function BookingSteps(p: BookingStepsProps) {
   const payNext = (rows: Pay[]): NextStep => rows.some((r) => r.status !== 'paid')
     ? { kind: 'received', label: t('nextAction.received'), target: 'booking-payments' }
     : { kind: 'request', label: t('nextAction.request'), target: 'booking-payments' }
-  const next: NextStep | null = !loaded || p.status === 'cancelled' || p.status === 'blocked' ? null
+  const next: NextStep | null = !loaded || p.status === 'blocked' ? null
+    : p.status === 'cancelled' ? (current === 'refundGuest' ? { kind: 'refund', label: t('nextAction.refundGuest'), target: 'booking-payments' } : null)
     : current === 'confirmed' ? { kind: 'approve', label: t('nextAction.approve'), target: 'booking-edit' }
       : current === 'first' ? payNext(pays.filter((r) => ['first', 'full', 'custom'].includes(r.kind)))
         : current === 'balance' ? payNext(pays.filter((r) => r.kind === 'balance'))
@@ -226,7 +239,7 @@ export default function BookingSteps(p: BookingStepsProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nextKey stands for next (a new object each render)
     [nextKey, onNext])
 
-  if (p.status === 'cancelled' || p.status === 'blocked') return null
+  if (p.status === 'blocked') return null
   const shown = steps.find((s) => s.key === (picked ?? current)) ?? null
 
   return (

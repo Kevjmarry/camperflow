@@ -329,12 +329,12 @@
       "title": "Problémy",
       "loading": "Načítání…",
       "empty": "Žádné otevřené problémy",
-      "fallbackTitle": "Označení v kontrolním seznamu",
+      "fallbackTitle": "Problém z kontrolního seznamu",
       "blocking": "Blokující",
       "attention": "Pozornost",
       "reported": "Nahlášeno {date}",
       "viewChecklist": "Zobrazit kontrolní seznam →",
-      "markResolved": "Označit jako vyřešené",
+      "markResolved": "Opraveno",
       "resolving": "Řešení…"
     },
     "vehicleCalendar": {
@@ -809,7 +809,7 @@
         "attentionIssue": "Problém vyžadující pozornost",
         "expiredPrefix": "Vypršelo",
         "expiringPrefix": "Brzy vyprší:",
-        "checklistFlag": "Příznak kontrolního seznamu",
+        "checklistFlag": "Problém z kontrolního seznamu",
         "expiredCount": "{n, plural, one {# neplatný doklad} few {# neplatné doklady} other {# neplatných dokladů}}",
         "expiringCount": "{n, plural, one {# doklad brzy vyprší} few {# doklady brzy vyprší} other {# dokladů brzy vyprší}}"
       },
@@ -4964,7 +4964,7 @@
       "body": "{job} pro {vehicle} potřebuje někoho. Přiřaďte ho v Moje úkoly."
     },
     "jobTypeCleaning": "Úklid",
-    "jobTypeMechanical": "Technická kontrola",
+    "jobTypeMechanical": "Mechanická kontrola",
     "jobTypeProblem": "Problém auta ({title})"
   },
   "guestCheckin": {
@@ -6810,7 +6810,10 @@
     "refundDeposit": "Vrátit kauci",
     "confirmRefund": "Potvrdit vrácení",
     "voucherLeft": "Zůstatek na poukazu: {amount}",
-    "voucherKeptOnCancel": "Faktura k poukazu už byla odeslána, poukaz se proto nevrátil. Uvolněte ho zde, pokud má host hodnotu ponechat."
+    "voucherKeptOnCancel": "Faktura k poukazu už byla odeslána, poukaz se proto nevrátil. Uvolněte ho zde, pokud má host hodnotu ponechat.",
+    "refundDueMoney": "k vrácení",
+    "markRefundDueMoney": "Peníze k vrácení",
+    "markRefundedMoney": "Zapsat vrácení"
   },
   "paymentSettings": {
     "title": "Platby hostů",
@@ -7358,7 +7361,7 @@
     "title": "Moje úkoly",
     "intro": "Zablokujte dny nebo hodiny, kdy nemůžete pracovat. Váš manažer je uvidí v týmovém kalendáři.",
     "form": {
-      "title": "Zablokovat čas",
+      "title": "Přidat volno",
       "from": "Od",
       "to": "Do (nepovinné)",
       "part": "Kdy",
@@ -8851,13 +8854,24 @@
       "contract": "Podepsat smlouvu",
       "return": "Zahájit vrácení",
       "continueReturn": "Pokračovat ve vrácení",
-      "refund": "Vrátit kauci"
+      "refund": "Vrátit kauci",
+      "refundGuest": "Vrátit peníze hostovi"
     },
     "depositBack": {
       "name": "Vrácení kauce",
       "done": "Kauce byla vrácena.",
       "todo": "Vozidlo je zpět. Kauce je stále zadržena: vraťte ji nebo zapište, kolik se ponechává.",
       "later": "Vrací se po vrácení vozidla."
+    },
+    "cancelled": {
+      "name": "Zrušeno",
+      "done": "Tato rezervace je zrušena."
+    },
+    "refundGuest": {
+      "name": "Vrátit peníze hostovi",
+      "none": "Nejsou zaznamenány žádné platby, takže není co vracet.",
+      "done": "Vrácení jsou zaznamenána. Nic dalšího není potřeba.",
+      "todo": "Host zaplatil peníze, které ještě nebyly vráceny. V Platbách je navržená částka k vrácení; vrácení zapište tam."
     }
   },
   "support": {
@@ -9199,7 +9213,7 @@
     "intro": "Úklidy a mechanické úkoly od vrácení vozu do jeho dalšího předání. Vyberte, kdy to uděláte: nejdřívější čas vyhrává a ostatní ho mohou přijmout.",
     "loading": "Načítám úkoly…",
     "typeCleaning": "Úklid",
-    "typeMechanical": "Mechanický úkol",
+    "typeMechanical": "Mechanická kontrola",
     "window": "{from} → před {until}",
     "windowOpen": "Od {from} (zatím bez dalšího předání)",
     "places": "Obsazeno {taken} z {places} míst",
@@ -9301,7 +9315,7 @@
     "filterType": {
       "all": "Všechny druhy",
       "cleaning": "Úklidy",
-      "mechanical": "Kontroly",
+      "mechanical": "Mechanické kontroly",
       "problem": "Problémy aut"
     },
     "problem": {
@@ -9344,7 +9358,7 @@
       },
       "legend": {
         "cleaning": "Úklid",
-        "mechanical": "Kontrola",
+        "mechanical": "Mechanická kontrola",
         "problem": "Problém auta"
       }
     },
@@ -9376,7 +9390,7 @@
     "from": "Od",
     "to": "Do",
     "seasonNote": "Sezóna = 1. dubna až 31. října.",
-    "myTitle": "Moje výdělky",
+    "myTitle": "Moje výplata",
     "myHelp": "Práce se započítá, když je její kontrolní seznam dokončen a odškrtli jste v něm alespoň jednu položku.",
     "jobs": "Práce",
     "owed": "K vyplacení",
@@ -9387,7 +9401,7 @@
     "rateMissing": "při dokončení nebyla nastavena sazba (použita aktuální)",
     "type": {
       "cleaning": "Úklid",
-      "mechanical": "Technická práce"
+      "mechanical": "Mechanická kontrola"
     },
     "reportTitle": "Odměny personálu",
     "reportHelp": "Započítané práce podle osoby, co jim náleží, co bylo vyplaceno a co zbývá. Sazbu nastavíte v profilu osoby v Týmu. „Označit jako vyplacené\" platbu jen zaznamená; CamperFlow nikdy neposílá peníze.",
