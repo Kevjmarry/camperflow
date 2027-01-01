@@ -7,12 +7,13 @@ import { useTranslations } from 'next-intl'
 import PageContainer from '@/components/PageContainer'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
-import IssueOwner from '@/components/staff/jobs/IssueOwner'
+import IssueOwner, { loadIssueOwnerShared, type IssueOwnerShared } from '@/components/staff/jobs/IssueOwner'
 import type { Problem } from '@/components/staff/jobs/JobBoard'
 
 // Problems (Cowork staff plan, Kevin 2027-01-01): every open van problem in one list, mine first,
 // then the ones nobody is fixing, then the rest. Each row says who is fixing it and when; mechanics
 // and managers take it, managers give it out (set_issue_owner, 245). "Fixed" is on the van page.
+// Speed: who I am and the people are loaded once for the whole list, not once per row.
 
 type Group = 'mine' | 'nobody' | 'others'
 const GROUPS: Group[] = ['mine', 'nobody', 'others']
@@ -23,7 +24,7 @@ export default function ProblemsPage() {
   const { locale } = useParams<{ locale: string }>()
   const supabase = useMemo(() => createClient(), [])
   const companyId = useTheme().company?.id
-  const [myId, setMyId] = useState<string | null>(null)
+  const [shared, setShared] = useState<IssueOwnerShared | null>(null)
   const [problems, setProblems] = useState<Problem[] | null>(null)
   const [tick, setTick] = useState(0)
   const reload = useCallback(() => setTick((n) => n + 1), [])
@@ -32,18 +33,18 @@ export default function ProblemsPage() {
     if (!companyId) return
     let off = false
     const run = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      const [{ data: me }, { data }] = await Promise.all([
-        supabase.from('staff_profiles').select('profile_id').eq('auth_user_id', user?.id ?? '').eq('company_id', companyId).maybeSingle(),
+      const [who, { data }] = await Promise.all([
+        loadIssueOwnerShared(supabase, companyId),
         supabase.from('vehicle_issues').select('id, title, blocking, vehicle_id, assigned_profile_id, planned_at, vehicles(name, registration_plate)')
           .eq('company_id', companyId).eq('resolved', false).order('blocking', { ascending: false }).order('created_at', { ascending: false }).limit(200),
       ])
-      return { me: (me as { profile_id: string } | null)?.profile_id ?? null, list: (data ?? []) as unknown as Problem[] }
+      return { who, list: (data ?? []) as unknown as Problem[] }
     }
-    run().then((res) => { if (!off) { setMyId(res.me); setProblems(res.list) } })
+    run().then((res) => { if (!off) { setShared(res.who); setProblems(res.list) } })
     return () => { off = true }
   }, [supabase, companyId, tick])
 
+  const myId = shared?.me.profile_id ?? null
   const groupOf = (p: Problem): Group => (p.assigned_profile_id && p.assigned_profile_id === myId ? 'mine' : !p.assigned_profile_id ? 'nobody' : 'others')
   const van = (p: Problem) => [p.vehicles?.name, p.vehicles?.registration_plate].filter(Boolean).join(' · ') || '–'
 
@@ -69,7 +70,8 @@ export default function ProblemsPage() {
                     <Link href={`/${locale}/staff/vehicles/${p.vehicle_id}#issues`} data-testid="problems-van" style={{ color: 'rgb(var(--brand))', textDecoration: 'none' }}>{van(p)}</Link>
                     {p.blocking && <span style={{ fontSize: 12, fontWeight: 600, color: 'rgb(var(--error))' }}>{t('problem.blocking')}</span>}
                   </span>
-                  <IssueOwner issueId={p.id} locale={locale} onChange={reload} />
+                  <IssueOwner issueId={p.id} locale={locale} onChange={reload}
+                    shared={shared} initial={{ assigned_profile_id: p.assigned_profile_id, planned_at: p.planned_at }} />
                 </div>
               ))}
             </section>

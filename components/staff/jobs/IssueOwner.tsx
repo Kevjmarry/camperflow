@@ -14,19 +14,45 @@ import { useTheme } from '@/contexts/ThemeContext'
 type Me = { profile_id: string; manager: boolean; mechanic: boolean }
 type Person = { profile_id: string; name: string | null; email: string | null }
 export type IssueOwnerState = { assigned_profile_id: string | null; planned_at: string | null }
+/** A list of problems (Problems page, Team tab) loads "me" and the people once for every row. */
+export type IssueOwnerShared = { me: Me; people: Person[] }
+
+/** Who I am and who can fix problems (mechanics and managers) in this company: one load for a whole list. */
+export async function loadIssueOwnerShared(supabase: ReturnType<typeof createClient>, companyId: string): Promise<IssueOwnerShared | null> {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return null
+  const [{ data: p }, { data: list }] = await Promise.all([
+    supabase.from('staff_profiles').select('profile_id, role, can_manage, can_mechanical')
+      .eq('auth_user_id', user.id).eq('company_id', companyId).maybeSingle(),
+    supabase.from('staff_profiles').select('profile_id, name, email, role, can_manage, can_mechanical')
+      .eq('company_id', companyId).eq('active', true).order('name'),
+  ])
+  if (!p) return null
+  const me = p as { profile_id: string; role: string | null; can_manage: boolean | null; can_mechanical: boolean | null }
+  return {
+    me: { profile_id: me.profile_id, manager: me.role === 'admin' || me.can_manage === true, mechanic: me.can_mechanical === true },
+    people: ((list ?? []) as (Person & { role: string; can_manage: boolean | null; can_mechanical: boolean | null })[])
+      .filter((x) => x.can_mechanical || x.can_manage || x.role === 'admin'),
+  }
+}
 
 const muted: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: 13 }
 const OWNER_ERRORS = ['not_allowed', 'not_found', 'resolved', 'taken', 'cannot_fix', 'bad_time']
 
-export default function IssueOwner({ issueId, locale, onChange }: { issueId: string; locale: string; onChange?: (s: IssueOwnerState) => void }) {
+// shared + initial (speed, Kevin 2027-01-01): a list passes what it already loaded, and the row loads nothing.
+export default function IssueOwner({ issueId, locale, onChange, shared, initial }: {
+  issueId: string; locale: string; onChange?: (s: IssueOwnerState) => void
+  shared?: IssueOwnerShared | null; initial?: IssueOwnerState
+}) {
   const t = useTranslations('staffJobs.problem')
   const supabase = useMemo(() => createClient(), [])
   const company = useTheme().company
   const companyId = company?.id
   const tz = company?.company_timezone || undefined
-  const [me, setMe] = useState<Me | null>(null)
-  const [people, setPeople] = useState<Person[]>([])
-  const [state, setState] = useState<IssueOwnerState | null>(null)
+  const given = !!shared && !!initial
+  const [me, setMe] = useState<Me | null>(() => (given ? shared!.me : null))
+  const [people, setPeople] = useState<Person[]>(() => (given ? shared!.people : []))
+  const [state, setState] = useState<IssueOwnerState | null>(() => (given ? initial! : null))
   const [when, setWhen] = useState('')
   const [who, setWho] = useState('')
   const [busy, setBusy] = useState(false)
@@ -35,7 +61,7 @@ export default function IssueOwner({ issueId, locale, onChange }: { issueId: str
   // Loads after mounting (the box only renders in the browser: "…" until then). The state is set in
   // the promise callbacks, like the Jobs board.
   useEffect(() => {
-    if (!companyId) return
+    if (!companyId || given) return
     let off = false
     const run = async () => {
       const { data: { user } } = await supabase.auth.getUser()
@@ -60,7 +86,7 @@ export default function IssueOwner({ issueId, locale, onChange }: { issueId: str
         .filter((x) => x.can_mechanical || x.can_manage || x.role === 'admin'))
     })
     return () => { off = true }
-  }, [supabase, companyId, issueId])
+  }, [supabase, companyId, issueId, given])
 
   if (!me || !state) return <div data-testid="issue-owner" data-loaded="false" style={muted}>…</div>
 

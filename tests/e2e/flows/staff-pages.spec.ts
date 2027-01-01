@@ -31,12 +31,19 @@ const noSideways = async (page: import('@playwright/test').Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 
 test('Problems, Time off and My pay each have their own page', async ({ page }) => {
+  // Speed (2027-01-01): the rows reuse the page's one load; none asks for its own problem again.
+  const perRow: string[] = [];
+  page.on('request', (r) => { const u = r.url(); if (u.includes('/rest/v1/vehicle_issues') && u.includes('id=eq.')) perRow.push(u); });
   await page.goto(`/${LOCALE}/staff/problems`);
   await expect(page.getByTestId('problems-page')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Problems');
   const { count } = await db.from('vehicle_issues').select('id', { count: 'exact', head: true }).eq('company_id', DEMO_COMPANY_ID).eq('resolved', false);
   if (count === 0) await expect(page.getByTestId('problems-empty')).toBeVisible();
-  else await expect(page.getByTestId('problems-row').first()).toBeVisible();
+  else {
+    await expect(page.getByTestId('problems-row').first()).toBeVisible();
+    await expect(page.getByTestId('problems-row').first().getByTestId('issue-owner')).toHaveAttribute('data-loaded', 'true');
+    expect(perRow, 'a problem row loaded its own data').toHaveLength(0);
+  }
   await noSideways(page);
 
   await page.goto(`/${LOCALE}/staff/time-off`);

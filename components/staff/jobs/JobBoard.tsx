@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { appNowMs } from '@/lib/time/appNow'
 import { zonedInput, zonedInputToIso } from '@/lib/time/zonedInput'
 import { useTheme } from '@/contexts/ThemeContext'
-import IssueOwner from './IssueOwner'
+import IssueOwner, { loadIssueOwnerShared, type IssueOwnerShared } from './IssueOwner'
 
 // My jobs (migration 239, Kevin 2026-12-31): cleaners and mechanics claim a booking's cleaning or
 // mechanical job and say when they will do it, after the return and before the van's next handover.
@@ -82,6 +82,9 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
   // Team tab: one line per job; the assign form opens for one job at a time.
   const [assignOpen, setAssignOpen] = useState<string | null>(null)
+  // Team tab problem rows share one "who am I / who can fix" load (speed, 2027-01-01).
+  // undefined = still loading: the rows wait for it, so none loads on its own.
+  const [ownerShared, setOwnerShared] = useState<IssueOwnerShared | null | undefined>(undefined)
 
   // Reload after every claim, answer or drop-out.
   const [tick, setTick] = useState(0)
@@ -126,8 +129,9 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
       .eq('company_id', companyId).eq('active', true).order('name').then(({ data }) => {
         if (!off) setStaffList(((data ?? []) as Person[]).filter((x) => x.can_clean || x.can_mechanical || x.is_trainee))
       })
+    if (view === 'team') loadIssueOwnerShared(supabase, companyId).then((s) => { if (!off) setOwnerShared(s) })
     return () => { off = true }
-  }, [supabase, companyId, tick])
+  }, [supabase, companyId, tick, view])
 
   const fmt = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date(iso))
   const dayKey = (iso: string) => toLocalInput(Date.parse(iso)).slice(0, 10)
@@ -414,14 +418,15 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
         </div>
       )}
 
-      {view === 'team' && teamProblems.length > 0 && (
+      {view === 'team' && teamProblems.length > 0 && ownerShared !== undefined && (
         <div data-testid="jobs-team-problems" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
           <span style={{ fontWeight: 600, fontSize: 14 }}>{t('problemsTitle')}</span>
           {teamProblems.map((p) => (
             <div key={p.id} data-testid="jobs-team-problem" data-issue-id={p.id} data-unassigned={p.assigned_profile_id ? 'false' : 'true'}
               style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 'var(--space-3)', borderRadius: 10, border: `1px solid ${p.blocking ? 'rgb(var(--error) / 0.5)' : 'rgb(var(--border))'}` }}>
               <span style={{ fontSize: 14 }}><strong>{p.title || t('problem.untitled')}</strong> · {problemVan(p)}{p.blocking ? ` · ${t('problem.blocking')}` : ''}</span>
-              <IssueOwner issueId={p.id} locale={locale} onChange={() => load()} />
+              <IssueOwner issueId={p.id} locale={locale} onChange={() => load()}
+                shared={ownerShared} initial={{ assigned_profile_id: p.assigned_profile_id, planned_at: p.planned_at }} />
             </div>
           ))}
         </div>
