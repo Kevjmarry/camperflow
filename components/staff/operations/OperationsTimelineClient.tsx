@@ -54,9 +54,11 @@ interface Props {
   requests?: TimelineRequest[]
   companyTimezone?: string
   today?: string
+  /** Cleaners and mechanics (Kevin 2027-01-01): look only, no "Block dates" or "New booking". */
+  readOnly?: boolean
 }
 
-export default function OperationsTimelineClient({ vehicles, bookings, vehicleBlocks, requests, companyTimezone, today }: Props) {
+export default function OperationsTimelineClient({ vehicles, bookings, vehicleBlocks, requests, companyTimezone, today, readOnly = false }: Props) {
   const router = useRouter()
   const params = useParams()
   const locale = params.locale as string
@@ -179,8 +181,8 @@ export default function OperationsTimelineClient({ vehicles, bookings, vehicleBl
         requests={requests}
         companyTimezone={companyTimezone}
         today={today}
-        onEditBlock={handleEditBlock}
-        onCellClick={handleCellClick}
+        onEditBlock={readOnly ? undefined : handleEditBlock}
+        onCellClick={readOnly ? undefined : handleCellClick}
       />
 
       {/* Cell-click context menu */}

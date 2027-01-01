@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 import { TIME_OFF_COLS, TIME_OFF_PARTS, dayState, hhmm, monthDays, needsAvailability, type TimeOff, type TimeOffPart } from '@/lib/staff/availability'
 import TeamAvailability from '@/components/staff/availability/TeamAvailability'
-import JobBoard from '@/components/staff/jobs/JobBoard'
+import JobBoard, { type JobView } from '@/components/staff/jobs/JobBoard'
 import MyEarnings from '@/components/staff/jobs/MyEarnings'
 import { Legend, STATE_COLORS } from '@/components/staff/availability/shared'
 import { useConfirm } from "@/components/ui/useConfirm";
@@ -18,6 +18,9 @@ import { hint } from '@/lib/ui/hint'
 // Staff availability (migration 177): every staff member blocks the days or part days they can't
 // work. Managers also see the team calendar, the blocks waiting for approval and the company switch.
 // Admins and managers have no availability of their own unless they also clean or fix vans (Kevin 2026-12-24).
+// Two tabs for managers (Kevin 2027-01-01): "Mine" is what a cleaner or mechanic sees (my jobs, my
+// problems, my pay, my time off); "Team" is the manager's part (setting, everyone's jobs and problems,
+// giving out, who works when, time off to approve). ?tab=team opens Team. Staff see Mine only.
 
 const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-4)', border: '1px solid rgb(var(--border))', borderRadius: '12px', minWidth: 0 }
 const muted: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: 14 }
@@ -54,6 +57,7 @@ export default function AvailabilityPage() {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string; status?: string } | null>(null)
+  const [tab, setTab] = useState<JobView | null>(null)
 
   const load = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser()
@@ -62,7 +66,12 @@ export default function AvailabilityPage() {
     const { data: profile } = await supabase.from('staff_profiles').select('profile_id, role, can_manage, can_clean, can_mechanical')
       .eq('auth_user_id', user.id).eq('company_id', companyId).maybeSingle()
     if (!profile) return
-    setMe({ profileId: profile.profile_id, manager: profile.role === 'admin' || profile.can_manage === true, needs: needsAvailability(profile) })
+    const manager = profile.role === 'admin' || profile.can_manage === true
+    const needs = needsAvailability(profile)
+    setMe({ profileId: profile.profile_id, manager, needs })
+    // Default tab: Team for a manager with no trade of their own (nothing of theirs on Mine), else Mine.
+    const asked = new URLSearchParams(window.location.search).get('tab')
+    setTab((cur) => cur ?? (manager && (asked === 'team' || (asked !== 'mine' && !needs)) ? 'team' : 'mine'))
     const { data } = await supabase.from('staff_unavailability').select(TIME_OFF_COLS)
       .eq('company_id', companyId).eq('profile_id', profile.profile_id)
       .order('start_date', { ascending: false }).limit(200)
@@ -110,6 +119,7 @@ export default function AvailabilityPage() {
     return `${dates} · ${p}`
   }
   const shift = (n: number) => setMonth(({ y, m }) => { const d = new Date(Date.UTC(y, m + n, 1)); return { y: d.getUTCFullYear(), m: d.getUTCMonth() } })
+  const view: JobView = me?.manager ? (tab ?? 'mine') : 'mine'
   const upcoming = mine.filter((b) => b.end_date >= today)
   const past = mine.filter((b) => b.end_date < today).slice(0, 10)
 
@@ -120,18 +130,31 @@ export default function AvailabilityPage() {
         <div className="surface page-surface" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
           <div>
             <h1 style={{ margin: 0, fontSize: 22 }}>{t('title')}</h1>
-            {me && !me.needs
+            {view === 'mine' && (me && !me.needs
               ? <p data-testid="avail-not-needed" style={muted}>{t('notNeeded')}</p>
-              : <p style={muted}>{t('intro')}</p>}
+              : <p style={muted}>{t('intro')}</p>)}
           </div>
 
-          {/* My jobs (239): claim cleanings and mechanical jobs; time off follows below. */}
-          <JobBoard locale={locale} />
+          {me?.manager && (
+            <div role="tablist" aria-label={t('tabs.label')} data-testid="jobs-tabs" data-tab={view} style={{ display: 'flex', gap: 4, borderBottom: '1px solid rgb(var(--border))' }}>
+              {(['mine', 'team'] as JobView[]).map((v) => (
+                <button key={v} type="button" role="tab" aria-selected={view === v} data-testid={`jobs-tab-${v}`}
+                  onClick={() => setTab(v)}
+                  style={{ padding: '8px 14px', border: 'none', background: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 600,
+                    color: view === v ? 'rgb(var(--brand))' : 'rgb(var(--muted))', borderBottom: view === v ? '2px solid rgb(var(--brand))' : '2px solid transparent', marginBottom: -1 }}>
+                  {t(`tabs.${v}`)}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* My jobs (239) / Team jobs: the board shows the part of the chosen tab. */}
+          <JobBoard key={view} locale={locale} view={view} />
 
           {/* My earnings (240): own counted jobs, owed, paid, still to pay. */}
-          <MyEarnings />
+          {view === 'mine' && <MyEarnings />}
 
-          {(!me || me.needs) && (<>
+          {view === 'mine' && (!me || me.needs) && (<>
           {/* Block time */}
           <section data-testid="avail-form" style={card}>
             <strong>{t('form.title')}</strong>
@@ -224,7 +247,7 @@ export default function AvailabilityPage() {
           </>)}
         </div>
 
-        {me?.manager && companyId && <TeamAvailability companyId={companyId} locale={locale} />}
+        {me?.manager && view === 'team' && companyId && <TeamAvailability companyId={companyId} locale={locale} />}
       </div>
     </PageContainer>
   )

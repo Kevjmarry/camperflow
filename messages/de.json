@@ -1000,7 +1000,8 @@
           "return": "Rückgabe",
           "clean": "Reinigung",
           "report": "Gastmeldung",
-          "mech": "Technik-Check"
+          "mech": "Technik-Check",
+          "fix": "Fahrzeugproblem"
         },
         "report": {
           "problem": "Problem",
@@ -1019,7 +1020,11 @@
         "plannedDay": "Geplant für {day}",
         "jobsClean": "{count, plural, one {# Fahrzeug zu reinigen} other {# Fahrzeuge zu reinigen}}",
         "jobsMech": "{count, plural, one {# Technik-Check} other {# Technik-Checks}}",
-        "jobsOpen": "{count} ohne zugeteilte Person"
+        "jobsOpen": "{count} ohne zugeteilte Person",
+        "blocking": "kann nicht raus",
+        "openProblem": "Problem öffnen",
+        "needTimeOff": "{count, plural, one {# Freistellung zu genehmigen} other {# Freistellungen zu genehmigen}}",
+        "needProblems": "{count, plural, one {# Problem blockiert ein Fahrzeug, niemand kümmert sich} other {# Probleme blockieren Fahrzeuge, niemand kümmert sich}}"
       }
     },
     "checklistsPage": {
@@ -4889,7 +4894,8 @@
       "body": "{job} für {vehicle} braucht jemanden. Teile ihn unter Meine Aufträge zu."
     },
     "jobTypeCleaning": "Reinigung",
-    "jobTypeMechanical": "Technik-Check"
+    "jobTypeMechanical": "Technik-Check",
+    "jobTypeProblem": "Fahrzeugproblem ({title})"
   },
   "guestCheckin": {
     "whatsapp": {
@@ -6275,7 +6281,7 @@
       "occupancy": "Auslastung",
       "payments": "Zahlungen",
       "vouchers": "Gutscheine",
-      "pay": "Reinigungslohn"
+      "pay": "Vergütung Mitarbeitende"
     }
   },
   "webmasterLink": {
@@ -7351,9 +7357,15 @@
       },
       "approvalOn": "An",
       "approvalOff": "Aus",
-      "approvalChange": "Auf der Team-Seite ändern"
+      "approvalChange": "Auf der Team-Seite ändern",
+      "approvalOffLeftover": "{n, plural, one {# Anfrage kam, als die Freigabe an war, und wartet noch auf Ihre Antwort.} other {# Anfragen kamen, als die Freigabe an war, und warten noch auf Ihre Antwort.}}"
     },
-    "notNeeded": "Admins und Manager brauchen keine Verfügbarkeit: Nur Reinigungskräfte, Mechaniker und anderes Personal tragen ihre freie Zeit ein. Hier sehen Sie den Teamkalender und genehmigen Anfragen. Wenn Sie selbst auch reinigen oder Vans reparieren, kreuzen Sie auf der Team-Seite Reinigung oder Mechanik für sich an."
+    "notNeeded": "Admins und Manager brauchen keine Verfügbarkeit: Nur Reinigungskräfte, Mechaniker und anderes Personal tragen ihre freie Zeit ein. Hier sehen Sie den Teamkalender und genehmigen Anfragen. Wenn Sie selbst auch reinigen oder Vans reparieren, kreuzen Sie auf der Team-Seite Reinigung oder Mechanik für sich an.",
+    "tabs": {
+      "label": "Aufgaben",
+      "mine": "Meine",
+      "team": "Team"
+    }
   },
   "bookingFreeStay": {
     "title": "Sondervereinbarung (Freunde, Familie & Team)",
@@ -9187,7 +9199,72 @@
     "assignDone": "Zugeteilt. Die Person wurde benachrichtigt.",
     "assignedTag": "von Leitung",
     "windowTime": "{from}–{to}",
-    "cantDo": "Kann ich nicht"
+    "cantDo": "Kann ich nicht",
+    "teamTitle": "Team-Aufgaben",
+    "teamIntro": "Reinigungen, Technik-Checks und Fahrzeugprobleme des ganzen Teams. Verteilen Sie sie und sehen Sie, wer wann arbeitet.",
+    "rangeLabel": "Zeigen",
+    "range": {
+      "today": "Heute",
+      "week": "Woche",
+      "month": "Monat",
+      "all": "Alle"
+    },
+    "bookedMonth": "{count, plural, =0 {Diesen Monat ist für Sie noch nichts geplant.} one {# Aufgabe diesen Monat für Sie geplant.} other {# Aufgaben diesen Monat für Sie geplant.}}",
+    "typeProblem": "Fahrzeugproblem",
+    "problemsTitle": "Fahrzeugprobleme",
+    "teamJobsTitle": "Reinigungen und Technik-Checks",
+    "filterUnassigned": "Nur ohne Zuständige",
+    "filterTypeLabel": "Art",
+    "filterType": {
+      "all": "Alle Arten",
+      "cleaning": "Reinigungen",
+      "mechanical": "Technik-Checks",
+      "problem": "Fahrzeugprobleme"
+    },
+    "problem": {
+      "someone": "jemand",
+      "owner": "{name} repariert · {time}",
+      "ownerYou": "Sie reparieren es · {time}",
+      "nobody": "Noch niemand kümmert sich darum",
+      "whenLabel": "Wann",
+      "take": "Ich repariere es",
+      "move": "Zeit ändern",
+      "givePerson": "Geben an…",
+      "give": "Geben",
+      "cantDo": "Kann ich nicht",
+      "unassign": "Entfernen",
+      "saved": "Gespeichert.",
+      "dropped": "Jetzt kümmert sich niemand darum.",
+      "untitled": "Problem",
+      "blocking": "kann nicht raus",
+      "fixed": "Repariert",
+      "errors": {
+        "not_allowed": "Nur Mechaniker und Manager können das übernehmen.",
+        "not_found": "Problem oder Person nicht gefunden.",
+        "resolved": "Dieses Problem ist schon behoben.",
+        "taken": "Jemand anderes repariert das schon.",
+        "cannot_fix": "Diese Person hat kein Häkchen bei Mechanik.",
+        "bad_time": "Wählen Sie eine Zeit ab heute.",
+        "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
+      }
+    },
+    "week": {
+      "title": "Wer arbeitet wann",
+      "prev": "Vorherige Woche",
+      "next": "Nächste Woche",
+      "nobody": "Noch niemand reinigt oder repariert Fahrzeuge.",
+      "person": "Person",
+      "off": {
+        "off": "Frei",
+        "part": "Teilweise frei",
+        "pending": "Frei (angefragt)"
+      },
+      "legend": {
+        "cleaning": "Reinigung",
+        "mechanical": "Technik-Check",
+        "problem": "Fahrzeugproblem"
+      }
+    }
   },
   "jobPay": {
     "periodLabel": "Zeitraum",
@@ -9215,7 +9292,7 @@
       "cleaning": "Reinigung",
       "mechanical": "Technischer Auftrag"
     },
-    "reportTitle": "Reinigungslohn",
+    "reportTitle": "Vergütung Mitarbeitende",
     "reportHelp": "Gezählte Aufträge pro Person, was ihnen zusteht, was bezahlt wurde und was noch offen ist. Den Satz legen Sie im Teamprofil der Person fest. „Als bezahlt markieren\" hält die Zahlung nur fest; CamperFlow bewegt nie Geld.",
     "reportEmpty": "Noch niemand hat einen Satz oder gezählte Aufträge. Legen Sie die Sätze in den Teamprofilen Ihrer Reinigungskräfte und Mechaniker fest.",
     "col": {

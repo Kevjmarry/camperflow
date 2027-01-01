@@ -156,7 +156,7 @@ test('Today shows my own cleaning as a row and the rest as one line; old cleanin
   await expect(rowFor(recent.cleaningId).getByTestId('ops-today-go')).toHaveText(/Start cleaning|Continue cleaning/);
   // The manager's count line opens the Jobs page.
   const line = today.getByTestId('ops-today-jobs');
-  await expect(line).toHaveAttribute('href', `/${LOCALE}/staff/availability`);
+  await expect(line).toHaveAttribute('href', `/${LOCALE}/staff/availability?tab=team`);
   await expect(line).toContainText(/\d+ vans? to clean/);
   const counted = Number(await line.getAttribute('data-clean'));
   expect(counted).toBeGreaterThanOrEqual(1);

@@ -14,7 +14,7 @@ import type { OpsToday } from '@/lib/staff/operations/getOpsToday'
 type Row = {
   key: string
   at: string | null
-  kind: 'handover' | 'return' | 'clean' | 'mech' | 'report'
+  kind: 'handover' | 'return' | 'clean' | 'mech' | 'fix' | 'report'
   title: string
   sub: string
   href: string
@@ -23,9 +23,12 @@ type Row = {
   wa?: string | null
 }
 
+// Cleaners and mechanics (manager false, Kevin 2027-01-01): no guest names, no guest problems (they
+// open the booking, which they can't use), no office lines; their own jobs and van problems stay.
 export default async function OperationsToday({
-  locale, pickups, today, requests, officeJobs, tomorrow, onRent, companyTimezone,
+  locale, pickups, today, requests, officeJobs, tomorrow, onRent, companyTimezone, manager = true,
 }: {
+  manager?: boolean
   locale: string
   pickups: OpsPickup[]
   today: OpsToday
@@ -41,17 +44,18 @@ export default async function OperationsToday({
   const base = `/${locale}/staff`
   const jobs = today.jobs
   const jobCount = jobs.manager ? jobs.cleaning + jobs.mechanical : 0
+  const needYou = manager ? today.needYou.timeOff + today.needYou.problems : 0
 
   const rows: Row[] = [
     ...pickups.filter((p) => p.handoverStatus !== 'completed').map((p): Row => ({
       key: `h-${p.id}`, at: p.pickupAt, kind: 'handover',
-      title: `${p.vehicleName} · ${p.customerName}`, sub: p.bookingNumber,
+      title: [p.vehicleName, manager ? p.customerName : ''].filter(Boolean).join(' · '), sub: p.bookingNumber,
       href: p.checklistInstanceId ? `${base}/checklists/${p.checklistInstanceId}?from=booking` : `${base}/bookings/${p.id}`,
       action: p.handoverStatus === 'in_progress' ? t('continueHandover') : t('startHandover'),
     })),
     ...today.returns.map((r): Row => ({
       key: `r-${r.bookingId}`, at: r.returnAt, kind: 'return', urgent: r.overdue,
-      title: `${r.vehicleName} · ${r.customerName}`, sub: r.overdue ? t('overdue', { day: day(r.returnAt) }) : r.bookingNumber,
+      title: [r.vehicleName, manager ? r.customerName : ''].filter(Boolean).join(' · '), sub: r.overdue ? t('overdue', { day: day(r.returnAt) }) : r.bookingNumber,
       href: r.checklistId ? `${base}/checklists/${r.checklistId}?from=booking` : `${base}/bookings/${r.bookingId}`,
       action: t('startReturn'),
     })),
@@ -67,7 +71,15 @@ export default async function OperationsToday({
         ? (j.started ? t('continueMechanical') : t('startMechanical'))
         : (j.started ? t('continueCleaning') : t('startCleaning')),
     })),
-    ...today.reports.map((r): Row => ({
+    // 245: my own van problems, planned today or earlier and not fixed yet.
+    ...today.problems.map((p): Row => ({
+      key: `f-${p.id}`, at: p.today ? p.plannedAt : null, kind: 'fix', urgent: !p.today || p.blocking,
+      title: p.vehicleName,
+      sub: [p.title ?? '', p.blocking ? t('blocking') : '', p.today ? '' : t('plannedDay', { day: day(p.plannedAt) })].filter(Boolean).join(' · '),
+      href: `${base}/vehicles/${p.vehicleId}#issues`,
+      action: t('openProblem'),
+    })),
+    ...(manager ? today.reports : []).map((r): Row => ({
       key: `g-${r.id}`, at: null, kind: 'report', urgent: r.needsHelp,
       title: `${t(`report.${r.kind}`)}${r.vehicleName ? ` · ${r.vehicleName}` : ''}`,
       sub: [r.customerName, r.needsHelp ? t('needsHelp') : null].filter(Boolean).join(' · '),
@@ -116,7 +128,7 @@ export default async function OperationsToday({
         </div>
       )}
 
-      {(requests > 0 || officeJobs > 0 || jobCount > 0) && (
+      {(requests > 0 || officeJobs > 0 || jobCount > 0 || needYou > 0) && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-3)' }}>
           {requests > 0 && (
             <Link href={`${base}/requests`} data-testid="ops-today-requests" style={{ fontWeight: 600, color: 'rgb(var(--brand))' }}>
@@ -124,13 +136,22 @@ export default async function OperationsToday({
             </Link>
           )}
           {jobCount > 0 && (
-            <Link href={`${base}/availability`} data-testid="ops-today-jobs" data-clean={jobs.cleaning} data-mech={jobs.mechanical}
+            <Link href={`${base}/availability?tab=team`} data-testid="ops-today-jobs" data-clean={jobs.cleaning} data-mech={jobs.mechanical}
               data-open={jobs.unassigned} data-urgent={jobs.urgent ? 'true' : 'false'}
               style={{ fontWeight: 600, color: jobs.urgent ? 'rgb(var(--danger))' : 'rgb(var(--brand))' }}>
               {[
                 jobs.cleaning ? t('jobsClean', { count: jobs.cleaning }) : '',
                 jobs.mechanical ? t('jobsMech', { count: jobs.mechanical }) : '',
                 jobs.unassigned ? t('jobsOpen', { count: jobs.unassigned }) : '',
+              ].filter(Boolean).join(' · ')} ›
+            </Link>
+          )}
+          {needYou > 0 && (
+            <Link href={`${base}/availability?tab=team`} data-testid="ops-today-need-you" data-time-off={today.needYou.timeOff} data-problems={today.needYou.problems}
+              style={{ fontWeight: 600, color: today.needYou.problems ? 'rgb(var(--danger))' : 'rgb(var(--brand))' }}>
+              {[
+                today.needYou.timeOff ? t('needTimeOff', { count: today.needYou.timeOff }) : '',
+                today.needYou.problems ? t('needProblems', { count: today.needYou.problems }) : '',
               ].filter(Boolean).join(' · ')} ›
             </Link>
           )}

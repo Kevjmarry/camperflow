@@ -22,10 +22,13 @@ export default function OperationsTodo({ items }: { items: OpsTodoItem[] }) {
     return t('pickupIn', { count: it.pickupIn })
   }
 
+  const officeCount = items.filter((it) => it.kind !== 'requests').length
+
   return (
     <section className="ops-section-card" data-testid="ops-todo" data-count={items.length} aria-labelledby="ops-todo-title">
       <h2 id="ops-todo-title" style={{ margin: '0 0 var(--space-3)', fontSize: '13px', fontWeight: 600, color: 'rgb(var(--text))' }}>
-        {t('title')}{items.length > 0 ? ` (${items.length})` : ''}
+        {/* Same count as "office jobs" on Today: new requests are counted on their own line. */}
+        {t('title')}{officeCount > 0 ? ` (${officeCount})` : ''}
       </h2>
       {items.length === 0 ? (
         <p data-testid="ops-todo-empty" style={{ margin: 0, fontSize: '13px', color: 'rgb(var(--muted))' }}>{t('empty')}</p>

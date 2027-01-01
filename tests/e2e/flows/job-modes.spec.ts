@@ -155,10 +155,11 @@ test('Jobs page: a manager sees how jobs are given out and can change it', async
   test.skip(!me.manager, 'managers only');
   await setJobMode(db, 'assign');
   await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch {} });
-  await page.goto(`/${LOCALE}/staff/availability`);
+  // The setting is on the Team tab (Kevin 2027-01-01).
+  await page.goto(`/${LOCALE}/staff/availability?tab=team`);
   const mode = page.getByTestId('jobs-mode');
   await expect(mode).toHaveAttribute('data-mode', 'assign', { timeout: 60_000 });
-  await expect(page.getByTestId('jobs-open')).toContainText('Jobs to give out');
+  await expect(page.getByTestId('jobs-open')).toContainText('Cleanings and repair checks');
   await expect(async () => {
     await page.getByTestId('jobs-mode-select').selectOption('first_come');
     await expect(page.getByTestId('jobs-mode-msg')).toHaveText('Saved.', { timeout: 5_000 });

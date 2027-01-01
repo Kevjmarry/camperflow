@@ -1000,7 +1000,8 @@
           "return": "Return",
           "clean": "Cleaning",
           "report": "Guest message",
-          "mech": "Mechanical check"
+          "mech": "Mechanical check",
+          "fix": "Van problem"
         },
         "report": {
           "problem": "Problem",
@@ -1019,7 +1020,11 @@
         "plannedDay": "Planned for {day}",
         "jobsClean": "{count, plural, one {# van to clean} other {# vans to clean}}",
         "jobsMech": "{count, plural, one {# mechanical check} other {# mechanical checks}}",
-        "jobsOpen": "{count, plural, one {# with nobody on it} other {# with nobody on them}}"
+        "jobsOpen": "{count, plural, one {# with nobody on it} other {# with nobody on them}}",
+        "blocking": "can't go out",
+        "openProblem": "Open problem",
+        "needTimeOff": "{count, plural, one {# time off to approve} other {# time off requests to approve}}",
+        "needProblems": "{count, plural, one {# van problem stops a van, nobody on it} other {# van problems stop vans, nobody on them}}"
       }
     },
     "checklistsPage": {
@@ -4889,7 +4894,8 @@
       "body": "{job} for {vehicle} needs someone. Assign it on My jobs."
     },
     "jobTypeCleaning": "Cleaning",
-    "jobTypeMechanical": "Repair check"
+    "jobTypeMechanical": "Repair check",
+    "jobTypeProblem": "Van problem ({title})"
   },
   "guestCheckin": {
     "whatsapp": {
@@ -6275,7 +6281,7 @@
       "occupancy": "Occupancy",
       "payments": "Payments",
       "vouchers": "Vouchers",
-      "pay": "Cleaning pay"
+      "pay": "Staff pay"
     }
   },
   "webmasterLink": {
@@ -7351,9 +7357,15 @@
       },
       "approvalOn": "On",
       "approvalOff": "Off",
-      "approvalChange": "Change it on the Team page"
+      "approvalChange": "Change it on the Team page",
+      "approvalOffLeftover": "{n, plural, one {# request was sent while approval was on and still needs your answer.} other {# requests were sent while approval was on and still need your answer.}}"
     },
-    "notNeeded": "Admins and managers don't need availability: only cleaners, mechanics and other staff block their time off. Here you see the team calendar and approve their requests. If you also clean or fix vans, tick Cleaning or Mechanical for yourself on the Team page."
+    "notNeeded": "Admins and managers don't need availability: only cleaners, mechanics and other staff block their time off. Here you see the team calendar and approve their requests. If you also clean or fix vans, tick Cleaning or Mechanical for yourself on the Team page.",
+    "tabs": {
+      "label": "Jobs",
+      "mine": "Mine",
+      "team": "Team"
+    }
   },
   "bookingFreeStay": {
     "title": "Special arrangement (friends, family & staff)",
@@ -9187,7 +9199,72 @@
     "assignDone": "Assigned. They have been told.",
     "assignedTag": "set by manager",
     "windowTime": "{from}–{to}",
-    "cantDo": "Can't do it"
+    "cantDo": "Can't do it",
+    "teamTitle": "Team jobs",
+    "teamIntro": "Everyone's cleanings, repair checks and van problems. Give them out and see who works when.",
+    "rangeLabel": "Show",
+    "range": {
+      "today": "Today",
+      "week": "Week",
+      "month": "Month",
+      "all": "All"
+    },
+    "bookedMonth": "{count, plural, =0 {Nothing booked for you this month yet.} one {# job booked for you this month.} other {# jobs booked for you this month.}}",
+    "typeProblem": "Van problem",
+    "problemsTitle": "Van problems",
+    "teamJobsTitle": "Cleanings and repair checks",
+    "filterUnassigned": "Only with nobody on them",
+    "filterTypeLabel": "Type",
+    "filterType": {
+      "all": "All types",
+      "cleaning": "Cleanings",
+      "mechanical": "Repair checks",
+      "problem": "Van problems"
+    },
+    "problem": {
+      "someone": "someone",
+      "owner": "{name} is fixing it · {time}",
+      "ownerYou": "You are fixing it · {time}",
+      "nobody": "Nobody is fixing this yet",
+      "whenLabel": "When",
+      "take": "I'll fix it",
+      "move": "Change time",
+      "givePerson": "Give to…",
+      "give": "Give",
+      "cantDo": "Can't do it",
+      "unassign": "Take off",
+      "saved": "Saved.",
+      "dropped": "Nobody is on it now.",
+      "untitled": "Problem",
+      "blocking": "can't go out",
+      "fixed": "Fixed",
+      "errors": {
+        "not_allowed": "Only mechanics and managers can take this.",
+        "not_found": "This problem or person wasn't found.",
+        "resolved": "This problem is already fixed.",
+        "taken": "Someone else is already fixing this.",
+        "cannot_fix": "This person has no Mechanical tick.",
+        "bad_time": "Pick a time from today on.",
+        "failed": "That didn't work. Try again."
+      }
+    },
+    "week": {
+      "title": "Who works when",
+      "prev": "Previous week",
+      "next": "Next week",
+      "nobody": "Nobody cleans or fixes vans yet.",
+      "person": "Person",
+      "off": {
+        "off": "Off",
+        "part": "Part day off",
+        "pending": "Off (asked)"
+      },
+      "legend": {
+        "cleaning": "Cleaning",
+        "mechanical": "Repair check",
+        "problem": "Van problem"
+      }
+    }
   },
   "jobPay": {
     "periodLabel": "Period",
@@ -9215,7 +9292,7 @@
       "cleaning": "Cleaning",
       "mechanical": "Mechanical job"
     },
-    "reportTitle": "Cleaning pay",
+    "reportTitle": "Staff pay",
     "reportHelp": "Counted jobs per person, what they are owed, what was paid and what is still to pay. Set each person's rate on their Team profile. \"Mark paid\" only records the payment; CamperFlow never moves money.",
     "reportEmpty": "Nobody has a pay rate or counted jobs yet. Set rates on the Team profiles of your cleaners and mechanics.",
     "col": {

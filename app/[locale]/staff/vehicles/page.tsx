@@ -125,8 +125,16 @@ export default function VehiclesPage() {
       // there's nothing actionable to surface here.
       const enrichIds = vehicleList.filter(v => v.status === 'preparing' || v.status === 'ready').map(v => v.id);
 
+      // Open problems on every van, also on rent or out of service (Cowork 2027-01-01: a problem shown
+      // on Operations had no "Open issue" note here because its van was not preparing or ready).
+      const { data: openIssueRows } = vehicleList.length > 0
+        ? await supabase.from('vehicle_issues').select('vehicle_id').in('vehicle_id', vehicleList.map(v => v.id)).eq('resolved', false)
+        : { data: [] as { vehicle_id: string }[] };
+      const issueSet = new Set(((openIssueRows || []) as { vehicle_id: string }[]).map((r) => r.vehicle_id));
+      const noteIssue = (v: Vehicle): Vehicle => (issueSet.has(v.id) && !v.blockingReason ? { ...v, blockingReason: t("blockingReason.openIssue") } : v);
+
       if (enrichIds.length === 0) {
-        setVehicles(markExcess(vehicleList));
+        setVehicles(markExcess(vehicleList.map(noteIssue)));
         return;
       }
 
@@ -135,13 +143,8 @@ export default function VehiclesPage() {
 
       // ── Enrichment queries ─────────────────────────────────────────────────
       // Run across all preparing+ready vehicles.
-      const [r1, r2, r3] = await Promise.all([
-        // 1. Open unresolved vehicle issues
-        supabase
-          .from('vehicle_issues')
-          .select('vehicle_id')
-          .in('vehicle_id', enrichIds)
-          .eq('resolved', false),
+      const [r2, r3] = await Promise.all([
+        // 1. Open unresolved vehicle issues: issueSet above (every van).
         // 2. Expired blocking compliance
         supabase
           .from('vehicle_compliance')
@@ -203,13 +206,10 @@ export default function VehiclesPage() {
         if (b?.vehicle_id && !cleaningByVehicle.has(b.vehicle_id)) cleaningByVehicle.set(b.vehicle_id, r.id);
       }
 
-      const issues     = r1.data || [];
       const compliance = r2.data || [];
       const checklists = checklistData || [];
 
       // ── Build enriched list ─────────────────────────────────────────────────
-      const issueSet = new Set(issues.map((r: any) => r.vehicle_id));
-
       const complianceNameByVehicle = new Map<string, string>();
       for (const r of compliance as any[]) {
         if (r.vehicle_id && r.compliance_types?.name && !complianceNameByVehicle.has(r.vehicle_id)) {
@@ -224,7 +224,7 @@ export default function VehiclesPage() {
       );
 
       const withReasons = vehicleList.map(v => {
-        if (v.status === 'on_rent') return v;
+        if (v.status === 'on_rent') return noteIssue(v);
         const cleaningId = cleaningByVehicle.get(v.id);
         if (cleaningId) v = { ...v, cleaningChecklistId: cleaningId };
 

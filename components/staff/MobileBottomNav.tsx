@@ -114,10 +114,11 @@ export default function MobileBottomNav() {
   // Quick tidy (usability audit 2026-12-31): daily pages first, set-up pages under their own heading.
   const moreLinksAll: { key: string; href: string }[] = [
     ...(coreAccess ? [
-      { key: 'requests',  href: `/${locale}/staff/requests`        },
+      // Requests and Clients hold guest contact details and prices: managers only (Kevin 2027-01-01).
+      ...(manager ? [{ key: 'requests', href: `/${locale}/staff/requests` }] : []),
       { key: 'availability', href: `/${locale}/staff/availability` },
       ...(manager ? [{ key: 'team', href: `/${locale}/staff/team` }] : []),
-      { key: 'customers', href: `/${locale}/staff/customers`        },
+      ...(manager ? [{ key: 'customers', href: `/${locale}/staff/customers` }] : []),
       // Set-up and company pages are for managers only.
       ...(manager ? [
         { key: 'reports',    href: `/${locale}/staff/reports`         },

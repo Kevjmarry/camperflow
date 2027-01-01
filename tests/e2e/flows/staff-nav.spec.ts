@@ -130,7 +130,9 @@ test('staff who are not managers only see their everyday pages in the menus', as
     if ((viewport?.width ?? 0) >= 768) {
       const nav = page.locator('nav.staff-top-nav');
       await expect(nav).toHaveAttribute('data-manager', 'false', { timeout: 60_000 });
-      for (const key of BAR) await expect(nav.getByTestId(`nav-link-${key}`)).toBeVisible();
+      // Requests and Clients are for managers only (Kevin 2027-01-01).
+      for (const key of BAR.filter((k) => k !== 'requests' && k !== 'customers')) await expect(nav.getByTestId(`nav-link-${key}`)).toBeVisible();
+      for (const key of ['requests', 'customers']) await expect(nav.getByTestId(`nav-link-${key}`)).toHaveCount(0);
       await nav.getByTestId('nav-setup').click();
       await expect(nav.getByTestId('nav-setup-menu').getByTestId('nav-link-checklists')).toBeVisible();
       await page.keyboard.press('Escape');
@@ -143,7 +145,8 @@ test('staff who are not managers only see their everyday pages in the menus', as
       const nav = page.locator('nav.mobile-bottom-nav');
       await expect(nav).toHaveAttribute('data-manager', 'false', { timeout: 60_000 });
       await nav.getByTestId('nav-more').dispatchEvent('click'); // page content can overflow the phone width and catch a coordinate tap
-      for (const key of ['requests', 'customers', 'notifications']) await expect(page.getByTestId(`more-link-${key}`)).toBeVisible();
+      await expect(page.getByTestId('more-link-notifications')).toBeVisible();
+      for (const key of ['requests', 'customers']) await expect(page.getByTestId(`more-link-${key}`)).toHaveCount(0);
       for (const key of MANAGER_ONLY_PHONE) await expect(page.getByTestId(`more-link-${key}`)).toHaveCount(0);
     }
   } finally {

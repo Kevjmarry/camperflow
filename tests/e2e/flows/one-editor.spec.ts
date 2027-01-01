@@ -45,7 +45,7 @@ test('time-off approval: switched on the Team page, shown read-only on My availa
   await expect.poll(async () => (await db.from('company_settings').select('staff_time_off_approval').eq('id', DEMO_COMPANY_ID).single()).data?.staff_time_off_approval)
     .toBe(!wasOn);
 
-  await page.goto(`/${LOCALE}/staff/availability`);
+  await page.goto(`/${LOCALE}/staff/availability?tab=team`); // the approval rule is on the Team tab
   const state = page.getByTestId('avail-approval-state');
   await expect(state).toHaveAttribute('data-on', String(!wasOn), { timeout: 60_000 });
   await expect(page.getByTestId('avail-approval')).toHaveCount(0);

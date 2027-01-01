@@ -28,6 +28,7 @@ import OperationsToday from '@/components/staff/operations/OperationsToday'
 import CheckDates from '@/components/staff/booking/CheckDates'
 import { getOpsToday } from '@/lib/staff/operations/getOpsToday'
 import { getSetupGuide, type SetupGuide } from '@/lib/staff/getSetupProgress'
+import { opsViewer } from '@/lib/staff/operations/opsLookups'
 
 export const dynamic = 'force-dynamic'
 
@@ -75,6 +76,21 @@ function StatusChip({ label, severity, href }: { label: string; severity: 'criti
   return inner
 }
 
+// Cleaners and mechanics (Kevin 2027-01-01): no guest names, phones or e-mails anywhere on the page.
+// The rows keep their booking number (the calendar falls back to it).
+const GUEST_KEYS = new Set(['customerName', 'customerPhone', 'customerEmail', 'guestName', 'guestPhone', 'guestEmail'])
+function hideGuests<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(hideGuests) as T
+  if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+    const out: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = GUEST_KEYS.has(k) ? (typeof v === 'string' ? '' : null) : hideGuests(v)
+    }
+    return out as T
+  }
+  return value
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default async function OperationsPage({
@@ -84,16 +100,21 @@ export default async function OperationsPage({
 }) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'staff.operations' })
+  // Managers get the whole page; cleaners and mechanics a short one: no To do (money, contracts),
+  // no guest reminders (they hold the guest's portal link), no Check dates (prices), no booking or
+  // block buttons on the calendar, and no guest names or phones.
+  const { manager } = await opsViewer()
+  const none = async () => [] as never[]
   const loaders = [
     { name: 'getOpsPickupsToday',      fn: getOpsPickupsToday },
     { name: 'getOpsUpcomingPickups',   fn: getOpsUpcomingPickups },
     { name: 'getOpsUpcomingReturns',   fn: getOpsUpcomingReturns },
-    { name: 'getOpsInvoiceReminders',  fn: getOpsInvoiceReminders },
+    { name: 'getOpsInvoiceReminders',  fn: manager ? getOpsInvoiceReminders : none },
     { name: 'getOpsBlockedVehicles',   fn: getOpsBlockedVehicles },
     { name: 'getOpsOnRentNow',         fn: getOpsOnRentNow },
     { name: 'getOpsBookingTimeline',   fn: getOpsBookingTimeline },
     { name: 'getOpsMissedHandovers',   fn: getOpsMissedHandovers },
-    { name: 'getOpsTodo',              fn: getOpsTodo },
+    { name: 'getOpsTodo',              fn: manager ? getOpsTodo : none },
     { name: 'getOpsToday',             fn: getOpsToday },
   ] as const
   const [settled, whatsappTemplates, setupProgress] = await Promise.all([
@@ -119,7 +140,7 @@ export default async function OperationsPage({
     missedHandovers,
     todoItems,
     todayJobs,
-  ] = settled.map((r) => (r as PromiseFulfilledResult<unknown>).value) as [
+  ] = settled.map((r) => (manager ? (r as PromiseFulfilledResult<unknown>).value : hideGuests((r as PromiseFulfilledResult<unknown>).value))) as [
     Awaited<ReturnType<typeof getOpsPickupsToday>>,
     Awaited<ReturnType<typeof getOpsUpcomingPickups>>,
     Awaited<ReturnType<typeof getOpsUpcomingReturns>>,
@@ -429,6 +450,7 @@ export default async function OperationsPage({
 
           {/* Today list (usability audit, Kevin 2026-12-31): the day's jobs first, one tap into each. */}
           <OperationsToday
+            manager={manager}
             locale={locale}
             pickups={pickups}
             today={todayJobs}
@@ -440,9 +462,9 @@ export default async function OperationsPage({
           />
 
           {/* Usability PR 5: free vans and prices for any dates, one tap to book. */}
-          {timelineData.companyId && <CheckDates companyId={timelineData.companyId} locale={locale} />}
+          {manager && timelineData.companyId && <CheckDates companyId={timelineData.companyId} locale={locale} />}
 
-          {setupProgress && <SetupChecklist guide={setupProgress} />}
+          {manager && setupProgress && <SetupChecklist guide={setupProgress} />}
 
           {/* Sections */}
           <div className="ops-sections" style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
@@ -450,17 +472,19 @@ export default async function OperationsPage({
             {/* Mobile: this div IS the card. Desktop: transparent passthrough. */}
             <div className="surface page-surface ops-inner-card">
               <OpsTileOrder companyId={timelineData.companyId} tiles={[
-                { id: 'ops-section-todo', label: t('arrange.tiles.todo') },
+                ...(manager ? [{ id: 'ops-section-todo', label: t('arrange.tiles.todo') }] : []),
                 { id: 'ops-section-timeline', label: t('arrange.tiles.timeline') },
                 { id: 'ops-section-missed-handovers', label: t('arrange.tiles.missed') },
                 { id: 'ops-section-attention', label: t('arrange.tiles.attention') },
                 { id: 'ops-section-next-up', label: t('arrange.tiles.nextUp') },
-                { id: 'ops-section-reminders', label: t('arrange.tiles.reminders') },
+                ...(manager ? [{ id: 'ops-section-reminders', label: t('arrange.tiles.reminders') }] : []),
                 { id: 'ops-section-on-rent', label: t('arrange.tiles.onRent') },
               ]}>
-                <div id="ops-section-todo">
-                  <OperationsTodo items={todoItems} />
-                </div>
+                {manager && (
+                  <div id="ops-section-todo">
+                    <OperationsTodo items={todoItems} />
+                  </div>
+                )}
                 {missedHandovers.length > 0 && (
                   <div id="ops-section-missed-handovers">
                     <OperationsMissedHandovers rows={missedHandovers} companyTimezone={timelineData.companyTimezone} />
@@ -544,9 +568,11 @@ export default async function OperationsPage({
                   />
                 </div>
 
-                <div id="ops-section-reminders">
-                  <OperationsInvoiceReminders reminders={invoiceReminders} whatsappTemplates={whatsappTemplates} />
-                </div>
+                {manager && (
+                  <div id="ops-section-reminders">
+                    <OperationsInvoiceReminders reminders={invoiceReminders} whatsappTemplates={whatsappTemplates} />
+                  </div>
+                )}
 
 
 
@@ -559,9 +585,10 @@ export default async function OperationsPage({
                     vehicles={timelineData.vehicles}
                     bookings={timelineData.bookings}
                     vehicleBlocks={timelineData.vehicleBlocks}
-                    requests={timelineData.requests}
+                    requests={manager ? timelineData.requests : []}
                     companyTimezone={timelineData.companyTimezone}
                     today={timelineData.today}
+                    readOnly={!manager}
                   />
                 </div>
               </OpsTileOrder>

@@ -161,7 +161,7 @@ test('Reports shows Cleaning pay with my row; My jobs shows my earnings', async 
   await expect(report.locator(`[data-testid="job-pay-row"][data-profile="${me.profile_id}"]`)).toBeVisible({ timeout: 30_000 });
   await expect(report.getByTestId('job-pay-payout').filter({ hasText: NOTE })).toBeVisible();
 
-  await page.goto(`/${LOCALE}/staff/availability`);
+  await page.goto(`/${LOCALE}/staff/availability?tab=mine`); // own earnings are on the Mine tab
   await expect(page.getByTestId('my-earnings')).toBeVisible({ timeout: 60_000 });
 });
 

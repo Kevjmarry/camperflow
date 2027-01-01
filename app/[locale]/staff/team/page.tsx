@@ -17,6 +17,8 @@ interface StaffProfile {
   company_id: string;
   role: string;
   name: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
   can_manage: boolean;
   can_clean: boolean;
   can_mechanical: boolean;
@@ -79,7 +81,7 @@ export default function StaffTeamPage() {
           supabase
             .from("staff_profiles")
             .select(
-              "profile_id, id, auth_user_id, company_id, role, name, can_manage, can_clean, can_mechanical, photo_url, active, created_at, is_support"
+              "profile_id, id, auth_user_id, company_id, role, name, first_name, last_name, can_manage, can_clean, can_mechanical, photo_url, active, created_at, is_support"
             )
             .eq("company_id", currentProfile.company_id)
             .order("role", { ascending: false })
@@ -347,8 +349,13 @@ function StaffCard({
     return "";
   };
 
+  // Same name as the profile page: first + last name, then the stored full name (Cowork 2027-01-01
+  // found the two could differ, and saving the profile then "renamed" the person in this list).
+  const firstLast = [member.first_name, member.last_name].filter(Boolean).join(" ").trim();
   const displayName =
-    member.name && member.name.trim().length > 0
+    firstLast
+      ? firstLast
+      : member.name && member.name.trim().length > 0
       ? member.name
       : member.role.charAt(0).toUpperCase() + member.role.slice(1);
 

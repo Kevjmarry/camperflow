@@ -1000,7 +1000,8 @@
           "return": "Vrátenie",
           "clean": "Upratovanie",
           "report": "Správa od hosťa",
-          "mech": "Technická kontrola"
+          "mech": "Technická kontrola",
+          "fix": "Problém auta"
         },
         "report": {
           "problem": "Problém",
@@ -1019,7 +1020,11 @@
         "plannedDay": "Naplánované na {day}",
         "jobsClean": "{count, plural, one {# auto na upratanie} few {# autá na upratanie} other {# áut na upratanie}}",
         "jobsMech": "{count, plural, one {# technická kontrola} few {# technické kontroly} other {# technických kontrol}}",
-        "jobsOpen": "{count} bez priradenej osoby"
+        "jobsOpen": "{count} bez priradenej osoby",
+        "blocking": "nemôže vyjsť",
+        "openProblem": "Otvoriť problém",
+        "needTimeOff": "{count, plural, one {# voľno na schválenie} few {# voľná na schválenie} other {# voľien na schválenie}}",
+        "needProblems": "{count, plural, one {# problém blokuje auto a nikto ho nerieši} few {# problémy blokujú autá a nikto ich nerieši} other {# problémov blokuje autá a nikto ich nerieši}}"
       }
     },
     "checklistsPage": {
@@ -4889,7 +4894,8 @@
       "body": "{job} pre {vehicle} potrebuje niekoho. Priraďte ju v Moje úlohy."
     },
     "jobTypeCleaning": "Upratovanie",
-    "jobTypeMechanical": "Technická kontrola"
+    "jobTypeMechanical": "Technická kontrola",
+    "jobTypeProblem": "Problém auta ({title})"
   },
   "guestCheckin": {
     "whatsapp": {
@@ -6275,7 +6281,7 @@
       "occupancy": "Obsadenosť",
       "payments": "Platby",
       "vouchers": "Poukážky",
-      "pay": "Odmeny za upratovanie"
+      "pay": "Odmeny personálu"
     }
   },
   "webmasterLink": {
@@ -7351,9 +7357,15 @@
       },
       "approvalOn": "Zapnuté",
       "approvalOff": "Vypnuté",
-      "approvalChange": "Zmeniť na stránke Tím"
+      "approvalChange": "Zmeniť na stránke Tím",
+      "approvalOffLeftover": "{n, plural, one {# žiadosť prišla, keď bolo schvaľovanie zapnuté, a stále čaká na odpoveď.} few {# žiadosti prišli, keď bolo schvaľovanie zapnuté, a stále čakajú na odpoveď.} other {# žiadostí prišlo, keď bolo schvaľovanie zapnuté, a stále čakajú na odpoveď.}}"
     },
-    "notNeeded": "Administrátori a manažéri dostupnosť nepotrebujú: voľno si blokujú len upratovači, mechanici a ostatní zamestnanci. Tu vidíte kalendár tímu a schvaľujete ich žiadosti. Ak aj upratujete alebo opravujete dodávky, na stránke Tím si zaškrtnite Upratovanie alebo Mechanik."
+    "notNeeded": "Administrátori a manažéri dostupnosť nepotrebujú: voľno si blokujú len upratovači, mechanici a ostatní zamestnanci. Tu vidíte kalendár tímu a schvaľujete ich žiadosti. Ak aj upratujete alebo opravujete dodávky, na stránke Tím si zaškrtnite Upratovanie alebo Mechanik.",
+    "tabs": {
+      "label": "Práce",
+      "mine": "Moje",
+      "team": "Tím"
+    }
   },
   "bookingFreeStay": {
     "title": "Osobitná dohoda (priatelia, rodina a zamestnanci)",
@@ -9187,7 +9199,72 @@
     "assignDone": "Priradené. Dostal(a) správu.",
     "assignedTag": "určil vedúci",
     "windowTime": "{from}–{to}",
-    "cantDo": "Nemôžem"
+    "cantDo": "Nemôžem",
+    "teamTitle": "Práce tímu",
+    "teamIntro": "Upratovania, kontroly a problémy áut celého tímu. Rozdeľte ich a pozrite, kto kedy pracuje.",
+    "rangeLabel": "Zobraziť",
+    "range": {
+      "today": "Dnes",
+      "week": "Týždeň",
+      "month": "Mesiac",
+      "all": "Všetko"
+    },
+    "bookedMonth": "{count, plural, =0 {Tento mesiac zatiaľ nemáte nič naplánované.} one {Tento mesiac máte # prácu.} few {Tento mesiac máte # práce.} other {Tento mesiac máte # prác.}}",
+    "typeProblem": "Problém auta",
+    "problemsTitle": "Problémy áut",
+    "teamJobsTitle": "Upratovania a kontroly",
+    "filterUnassigned": "Len tie bez nikoho",
+    "filterTypeLabel": "Druh",
+    "filterType": {
+      "all": "Všetky druhy",
+      "cleaning": "Upratovania",
+      "mechanical": "Kontroly",
+      "problem": "Problémy áut"
+    },
+    "problem": {
+      "someone": "niekto",
+      "owner": "Opravuje {name} · {time}",
+      "ownerYou": "Opravujete vy · {time}",
+      "nobody": "Zatiaľ to nikto neopravuje",
+      "whenLabel": "Kedy",
+      "take": "Opravím to",
+      "move": "Zmeniť čas",
+      "givePerson": "Dať…",
+      "give": "Dať",
+      "cantDo": "Nemôžem",
+      "unassign": "Zrušiť",
+      "saved": "Uložené.",
+      "dropped": "Teraz na tom nikto nie je.",
+      "untitled": "Problém",
+      "blocking": "nemôže vyjsť",
+      "fixed": "Opravené",
+      "errors": {
+        "not_allowed": "Toto môžu prevziať len mechanici a manažéri.",
+        "not_found": "Problém alebo osoba sa nenašli.",
+        "resolved": "Tento problém je už opravený.",
+        "taken": "Toto už opravuje niekto iný.",
+        "cannot_fix": "Táto osoba nemá zaškrtnuté Mechanik.",
+        "bad_time": "Vyberte čas od dneška.",
+        "failed": "Nepodarilo sa. Skúste znova."
+      }
+    },
+    "week": {
+      "title": "Kto kedy pracuje",
+      "prev": "Predchádzajúci týždeň",
+      "next": "Ďalší týždeň",
+      "nobody": "Zatiaľ nikto neupratuje ani neopravuje autá.",
+      "person": "Osoba",
+      "off": {
+        "off": "Voľno",
+        "part": "Časť dňa voľno",
+        "pending": "Voľno (žiadosť)"
+      },
+      "legend": {
+        "cleaning": "Upratovanie",
+        "mechanical": "Kontrola",
+        "problem": "Problém auta"
+      }
+    }
   },
   "jobPay": {
     "periodLabel": "Obdobie",
@@ -9215,7 +9292,7 @@
       "cleaning": "Upratovanie",
       "mechanical": "Technická práca"
     },
-    "reportTitle": "Odmeny za upratovanie",
+    "reportTitle": "Odmeny personálu",
     "reportHelp": "Započítané práce podľa osoby, čo im patrí, čo bolo vyplatené a čo zostáva. Sadzbu nastavíte v profile osoby v Tíme. „Označiť ako vyplatené\" platbu len zaznamená; CamperFlow nikdy neposiela peniaze.",
     "reportEmpty": "Zatiaľ nikto nemá sadzbu ani započítané práce. Nastavte sadzby v profiloch upratovačov a mechanikov v Tíme.",
     "col": {

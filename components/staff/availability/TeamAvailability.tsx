@@ -97,6 +97,10 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
           <strong>{t('team.approval')}:</strong> {approval === null ? '…' : approval ? t('team.approvalOn') : t('team.approvalOff')}{' · '}
           <a href={`/${locale}/staff/team#time-off-approval`} data-testid="avail-approval-team-link">{t('team.approvalChange')}</a>
         </p>
+        {/* Approval is off but some asked while it was on (Cowork 2027-01-01): those still wait for an answer. */}
+        {approval === false && pending.length > 0 && (
+          <p data-testid="avail-approval-leftover" style={{ ...muted, marginTop: 6 }}>{t('team.approvalOffLeftover', { n: pending.length })}</p>
+        )}
       </section>
 
       {/* Waiting for approval */}

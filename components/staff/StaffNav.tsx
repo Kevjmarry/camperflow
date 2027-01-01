@@ -42,9 +42,10 @@ export default function StaffNav() {
   const links: NavLink[] = coreAccess ? [
     { key: 'operations',  href: `/${locale}/staff/operations` },
     { key: 'bookings',    href: `/${locale}/staff/bookings` },
-    { key: 'requests',    href: `/${locale}/staff/requests` },
+    // Requests and Clients hold guest contact details and prices: managers only (Kevin 2027-01-01).
+    ...(manager ? [{ key: 'requests', href: `/${locale}/staff/requests` }] : []),
     { key: 'vehicles',    href: `/${locale}/staff/vehicles` },
-    { key: 'customers',   href: `/${locale}/staff/customers` },
+    ...(manager ? [{ key: 'customers', href: `/${locale}/staff/customers` }] : []),
     { key: 'availability', href: `/${locale}/staff/availability` }, // staff time off (177), everyone
     // Earnings report (157): managers only.
     ...(manager ? [{ key: 'reports', href: `/${locale}/staff/reports` }] : []),

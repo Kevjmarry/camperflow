@@ -14,6 +14,7 @@ import BackLink from "@/components/staff/BackLink";
 import EditComplianceModal, { type ComplianceRow } from "@/components/vehicles/EditComplianceModal";
 import AddComplianceModal, { type ComplianceType } from "@/components/vehicles/AddComplianceModal";
 import { hint } from '@/lib/ui/hint'
+import IssueOwner from "@/components/staff/jobs/IssueOwner";
 
 interface Vehicle {
   id: string;
@@ -1157,6 +1158,8 @@ export default function VehicleDetailPage({
                     return (
                       <div
                         key={issue.id}
+                        data-testid="vehicle-issue"
+                        data-issue-id={issue.id}
                         style={{
                           padding: "var(--space-4)",
                           background: issue.blocking ? "rgb(var(--error) / 0.06)" : "rgb(var(--warning) / 0.06)",
@@ -1200,6 +1203,8 @@ export default function VehicleDetailPage({
                               {t("issues.viewChecklist")}
                             </Link>
                           )}
+                          {/* 245: who is fixing it and when; mechanics take it, managers give it out. */}
+                          <IssueOwner issueId={issue.id} locale={locale} />
                         </div>
                         <button {...hint(tHint('issueResolved'))}
                           className="btn btn-secondary"

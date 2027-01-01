@@ -1000,7 +1000,8 @@
           "return": "Zwrot",
           "clean": "Sprzątanie",
           "report": "Wiadomość od gościa",
-          "mech": "Przegląd techniczny"
+          "mech": "Przegląd techniczny",
+          "fix": "Usterka auta"
         },
         "report": {
           "problem": "Problem",
@@ -1019,7 +1020,11 @@
         "plannedDay": "Zaplanowano na {day}",
         "jobsClean": "{count, plural, one {# pojazd do sprzątania} few {# pojazdy do sprzątania} other {# pojazdów do sprzątania}}",
         "jobsMech": "{count, plural, one {# przegląd techniczny} few {# przeglądy techniczne} other {# przeglądów technicznych}}",
-        "jobsOpen": "{count} bez przypisanej osoby"
+        "jobsOpen": "{count} bez przypisanej osoby",
+        "blocking": "nie może wyjechać",
+        "openProblem": "Otwórz usterkę",
+        "needTimeOff": "{count, plural, one {# wolne do zatwierdzenia} few {# wolne do zatwierdzenia} other {# wolnych do zatwierdzenia}}",
+        "needProblems": "{count, plural, one {# usterka blokuje auto, nikt się nią nie zajmuje} few {# usterki blokują auta, nikt się nimi nie zajmuje} other {# usterek blokuje auta, nikt się nimi nie zajmuje}}"
       }
     },
     "checklistsPage": {
@@ -4889,7 +4894,8 @@
       "body": "{job} dla {vehicle} potrzebuje kogoś. Przydziel je w Moje zadania."
     },
     "jobTypeCleaning": "Sprzątanie",
-    "jobTypeMechanical": "Przegląd techniczny"
+    "jobTypeMechanical": "Przegląd techniczny",
+    "jobTypeProblem": "Usterka auta ({title})"
   },
   "guestCheckin": {
     "whatsapp": {
@@ -6275,7 +6281,7 @@
       "occupancy": "Obłożenie",
       "payments": "Płatności",
       "vouchers": "Vouchery",
-      "pay": "Wynagrodzenie za sprzątanie"
+      "pay": "Wynagrodzenia personelu"
     }
   },
   "webmasterLink": {
@@ -7351,9 +7357,15 @@
       },
       "approvalOn": "Włączone",
       "approvalOff": "Wyłączone",
-      "approvalChange": "Zmień na stronie Zespół"
+      "approvalChange": "Zmień na stronie Zespół",
+      "approvalOffLeftover": "{n, plural, one {# prośba przyszła, gdy zatwierdzanie było włączone, i nadal czeka na odpowiedź.} few {# prośby przyszły, gdy zatwierdzanie było włączone, i nadal czekają na odpowiedź.} other {# próśb przyszło, gdy zatwierdzanie było włączone, i nadal czeka na odpowiedź.}}"
     },
-    "notNeeded": "Administratorzy i menedżerowie nie potrzebują dostępności: czas wolny blokują tylko sprzątający, mechanicy i pozostali pracownicy. Tu widzisz kalendarz zespołu i zatwierdzasz ich prośby. Jeśli sam też sprzątasz lub naprawiasz kampery, zaznacz u siebie Sprzątanie lub Mechanik na stronie Zespół."
+    "notNeeded": "Administratorzy i menedżerowie nie potrzebują dostępności: czas wolny blokują tylko sprzątający, mechanicy i pozostali pracownicy. Tu widzisz kalendarz zespołu i zatwierdzasz ich prośby. Jeśli sam też sprzątasz lub naprawiasz kampery, zaznacz u siebie Sprzątanie lub Mechanik na stronie Zespół.",
+    "tabs": {
+      "label": "Zadania",
+      "mine": "Moje",
+      "team": "Zespół"
+    }
   },
   "bookingFreeStay": {
     "title": "Specjalne porozumienie (przyjaciele, rodzina i pracownicy)",
@@ -9187,7 +9199,72 @@
     "assignDone": "Przydzielono. Osoba dostała wiadomość.",
     "assignedTag": "przydzielił kierownik",
     "windowTime": "{from}–{to}",
-    "cantDo": "Nie mogę"
+    "cantDo": "Nie mogę",
+    "teamTitle": "Zadania zespołu",
+    "teamIntro": "Sprzątania, przeglądy i usterki aut całego zespołu. Przydzielaj je i zobacz, kto kiedy pracuje.",
+    "rangeLabel": "Pokaż",
+    "range": {
+      "today": "Dziś",
+      "week": "Tydzień",
+      "month": "Miesiąc",
+      "all": "Wszystko"
+    },
+    "bookedMonth": "{count, plural, =0 {W tym miesiącu nie masz jeszcze nic zaplanowane.} one {W tym miesiącu masz # zadanie.} few {W tym miesiącu masz # zadania.} other {W tym miesiącu masz # zadań.}}",
+    "typeProblem": "Usterka auta",
+    "problemsTitle": "Usterki aut",
+    "teamJobsTitle": "Sprzątania i przeglądy",
+    "filterUnassigned": "Tylko bez nikogo",
+    "filterTypeLabel": "Rodzaj",
+    "filterType": {
+      "all": "Wszystkie rodzaje",
+      "cleaning": "Sprzątania",
+      "mechanical": "Przeglądy",
+      "problem": "Usterki aut"
+    },
+    "problem": {
+      "someone": "ktoś",
+      "owner": "Naprawia {name} · {time}",
+      "ownerYou": "Ty to naprawiasz · {time}",
+      "nobody": "Nikt jeszcze tego nie naprawia",
+      "whenLabel": "Kiedy",
+      "take": "Naprawię to",
+      "move": "Zmień czas",
+      "givePerson": "Przydziel…",
+      "give": "Przydziel",
+      "cantDo": "Nie mogę",
+      "unassign": "Usuń",
+      "saved": "Zapisano.",
+      "dropped": "Teraz nikt się tym nie zajmuje.",
+      "untitled": "Usterka",
+      "blocking": "nie może wyjechać",
+      "fixed": "Naprawione",
+      "errors": {
+        "not_allowed": "Tylko mechanicy i menedżerowie mogą to przejąć.",
+        "not_found": "Nie znaleziono usterki ani osoby.",
+        "resolved": "Ta usterka jest już naprawiona.",
+        "taken": "Ktoś inny już to naprawia.",
+        "cannot_fix": "Ta osoba nie ma zaznaczonego Mechanika.",
+        "bad_time": "Wybierz czas od dziś.",
+        "failed": "Nie udało się. Spróbuj ponownie."
+      }
+    },
+    "week": {
+      "title": "Kto kiedy pracuje",
+      "prev": "Poprzedni tydzień",
+      "next": "Następny tydzień",
+      "nobody": "Nikt jeszcze nie sprząta ani nie naprawia aut.",
+      "person": "Osoba",
+      "off": {
+        "off": "Wolne",
+        "part": "Część dnia wolna",
+        "pending": "Wolne (prośba)"
+      },
+      "legend": {
+        "cleaning": "Sprzątanie",
+        "mechanical": "Przegląd",
+        "problem": "Usterka auta"
+      }
+    }
   },
   "jobPay": {
     "periodLabel": "Okres",
@@ -9215,7 +9292,7 @@
       "cleaning": "Sprzątanie",
       "mechanical": "Zadanie mechaniczne"
     },
-    "reportTitle": "Wynagrodzenie za sprzątanie",
+    "reportTitle": "Wynagrodzenia personelu",
     "reportHelp": "Policzone zadania na osobę, ile się należy, ile wypłacono i ile zostało. Stawkę ustawisz w profilu osoby w Zespole. „Oznacz jako wypłacone\" tylko zapisuje płatność; CamperFlow nigdy nie przesyła pieniędzy.",
     "reportEmpty": "Nikt nie ma jeszcze stawki ani policzonych zadań. Ustaw stawki w profilach sprzątających i mechaników w Zespole.",
     "col": {

@@ -77,13 +77,16 @@ test('team calendar lists only people who do the jobs; a manager without jobs se
   const { data: people, error } = await db.from('staff_profiles').select('profile_id, role, can_manage, can_clean, can_mechanical')
     .eq('company_id', DEMO_COMPANY_ID).eq('active', true);
   expect(error).toBeNull();
-  await page.goto(`/${LOCALE}/staff/availability`);
+  // The team calendar is on the Team tab, the person's own form on Mine (Kevin 2027-01-01).
+  await page.goto(`/${LOCALE}/staff/availability?tab=team`);
   await expect(page.getByTestId('avail-page')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await expect(page.getByTestId('avail-team-section')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
   for (const p of people ?? []) {
     await expect(page.getByTestId(`avail-team-row-${p.profile_id}`)).toHaveCount(needsAvailability(p) ? 1 : 0);
   }
   await expect(page.locator('[data-testid="avail-job"] option[value="managers"]')).toHaveCount(0);
+  await page.getByTestId('jobs-tab-mine').click();
+  await expect(page.getByTestId('avail-team-section')).toHaveCount(0);
   if (ownAvailability) {
     await expect(page.getByTestId('avail-form')).toBeVisible();
     await expect(page.getByTestId('avail-not-needed')).toHaveCount(0);
@@ -192,12 +195,14 @@ test('staff who are not managers block their own time, see only their own blocks
 test('page: block part of a day; with approval on it waits, the manager approves it on the same page', async ({ page }) => {
   test.skip(!manager, 'the e2e login is not a manager');
   await setApproval(true);
-  await page.goto(`/${LOCALE}/staff/availability`);
+  await page.goto(`/${LOCALE}/staff/availability?tab=team`);
   await expect(page.getByTestId('avail-page')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await expect(page.getByTestId('avail-team-section')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
   // The company rule is shown here and set on the Team page (settings audit fix 9).
   await expect(page.getByTestId('avail-approval-state')).toHaveAttribute('data-on', 'true');
   await expect(page.getByTestId('avail-approval-team-link')).toHaveAttribute('href', `/${LOCALE}/staff/team#time-off-approval`);
+  // The person's own form is on the Mine tab.
+  await page.getByTestId('jobs-tab-mine').click();
 
   if (ownAvailability) {
     await page.getByTestId('avail-start').fill(day(70));
@@ -218,7 +223,7 @@ test('page: block part of a day; with approval on it waits, the manager approves
   expect(row).toMatchObject({ status: 'pending', end_date: day(70), part: 'hours' });
   if (ownAvailability) await expect(page.getByTestId(`avail-item-${row!.id}`)).toHaveAttribute('data-status', 'pending', { timeout: 30_000 });
 
-  // The manager's list on the same page.
+  // The manager's list on the same page (the address still opens the Team tab).
   await page.reload();
   const pending = page.getByTestId(`avail-pending-${row!.id}`);
   await expect(pending).toBeVisible({ timeout: 60_000 });

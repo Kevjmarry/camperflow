@@ -59,15 +59,36 @@ export interface OpsTodayReport {
   createdAt: string
 }
 
+/** 245: a van problem given to me (or taken by me), planned today or earlier and not fixed. */
+export interface OpsTodayProblem {
+  id: string
+  vehicleId: string
+  vehicleName: string
+  title: string | null
+  blocking: boolean
+  plannedAt: string
+  today: boolean
+}
+
+/** Managers: things waiting for a manager's decision (Kevin 2027-01-01). */
+export interface OpsTodayNeedYou {
+  timeOff: number
+  /** Van problems that stop the van going out, with nobody fixing them. */
+  problems: number
+}
+
 export interface OpsToday {
   returns: OpsTodayReturn[]
   jobs: OpsTodayJobs
   reports: OpsTodayReport[]
+  problems: OpsTodayProblem[]
+  needYou: OpsTodayNeedYou
 }
 
 const JOB_DAYS = 14
 const DAY = 86_400_000
 const NO_JOBS: OpsTodayJobs = { manager: false, cleaning: 0, mechanical: 0, unassigned: 0, urgent: false, mine: [] }
+const NO_NEED: OpsTodayNeedYou = { timeOff: 0, problems: 0 }
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null)
 
@@ -76,7 +97,7 @@ export async function getOpsToday(): Promise<OpsToday> {
   const { data: { user } } = await supabase.auth.getUser()
   const profile = user ? await opsProfile(supabase, user.id) : null
   const companyId = profile?.company_id
-  if (!companyId) return { returns: [], jobs: NO_JOBS, reports: [] }
+  if (!companyId) return { returns: [], jobs: NO_JOBS, reports: [], problems: [], needYou: NO_NEED }
 
   const nowMs = (await getDemoToday(companyId)).getTime()
   const nowIso = new Date(nowMs).toISOString()
@@ -146,7 +167,46 @@ export async function getOpsToday(): Promise<OpsToday> {
     })
     .sort((a, b) => Number(b.needsHelp) - Number(a.needsHelp))
 
-  return { returns, jobs, reports }
+  const tz = tzRow.data?.company_timezone || 'UTC'
+  const manager = profile?.role === 'admin' || profile?.can_manage === true
+  const [problems, needYou] = await Promise.all([
+    myProblems(supabase, companyId, profile?.profile_id ?? null, nowMs, tz),
+    manager ? needsManager(supabase, companyId) : Promise.resolve(NO_NEED),
+  ])
+
+  return { returns, jobs, reports, problems, needYou }
+}
+
+/** 245: my own van problems planned for today or before (a failed lookup shows none). */
+async function myProblems(supabase: SupabaseClient, companyId: string, profileId: string | null, nowMs: number, tz: string): Promise<OpsTodayProblem[]> {
+  if (!profileId) return []
+  const dayOf = (iso: string | number) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso))
+  const todayDay = dayOf(nowMs)
+  const { data, error } = await supabase.from('vehicle_issues')
+    .select('id, vehicle_id, title, blocking, planned_at, vehicles(name)')
+    .eq('company_id', companyId).eq('resolved', false).eq('assigned_profile_id', profileId)
+    .order('planned_at', { ascending: true }).limit(20)
+  if (error) { console.error('getOpsToday problems', error.message); return [] }
+  type Row = { id: string; vehicle_id: string; title: string | null; blocking: boolean; planned_at: string | null; vehicles: unknown }
+  return ((data ?? []) as Row[])
+    .filter((r) => r.planned_at && dayOf(r.planned_at) <= todayDay)
+    .map((r) => ({
+      id: r.id, vehicleId: r.vehicle_id, title: r.title, blocking: r.blocking,
+      vehicleName: one(r.vehicles as { name: string } | { name: string }[] | null)?.name ?? '',
+      plannedAt: r.planned_at as string, today: dayOf(r.planned_at as string) === todayDay,
+    }))
+}
+
+/** Managers: time off waiting for approval, and blocking van problems nobody is fixing. */
+async function needsManager(supabase: SupabaseClient, companyId: string): Promise<OpsTodayNeedYou> {
+  const [timeOff, problems] = await Promise.all([
+    supabase.from('staff_unavailability').select('id', { count: 'exact', head: true }).eq('company_id', companyId).eq('status', 'pending'),
+    supabase.from('vehicle_issues').select('id', { count: 'exact', head: true })
+      .eq('company_id', companyId).eq('resolved', false).eq('blocking', true).is('assigned_profile_id', null),
+  ])
+  if (timeOff.error) console.error('getOpsToday time off', timeOff.error.message)
+  if (problems.error) console.error('getOpsToday problems count', problems.error.message)
+  return { timeOff: timeOff.count ?? 0, problems: problems.count ?? 0 }
 }
 
 type BoardJob = {
