@@ -138,7 +138,9 @@ export default function AvailabilityPage() {
           {me?.manager && (
             <div role="tablist" aria-label={t('tabs.label')} data-testid="jobs-tabs" data-tab={view} style={{ display: 'flex', gap: 4, borderBottom: '1px solid rgb(var(--border))' }}>
               {(['mine', 'team'] as JobView[]).map((v) => (
-                <button key={v} type="button" role="tab" aria-selected={view === v} data-testid={`jobs-tab-${v}`}
+                <button key={v} type="button" role="tab" id={`jobs-tab-${v}`} aria-selected={view === v} aria-controls="jobs-tabpanel" data-testid={`jobs-tab-${v}`}
+                  tabIndex={view === v ? 0 : -1}
+                  onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const next: JobView = v === 'mine' ? 'team' : 'mine'; setTab(next); document.getElementById(`jobs-tab-${next}`)?.focus() } }}
                   onClick={() => setTab(v)}
                   style={{ padding: '8px 14px', border: 'none', background: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 600,
                     color: view === v ? 'rgb(var(--brand))' : 'rgb(var(--muted))', borderBottom: view === v ? '2px solid rgb(var(--brand))' : '2px solid transparent', marginBottom: -1 }}>
@@ -148,8 +150,11 @@ export default function AvailabilityPage() {
             </div>
           )}
 
-          {/* My jobs (239) / Team jobs: the board shows the part of the chosen tab. */}
-          <JobBoard key={view} locale={locale} view={view} />
+          {/* My jobs (239) / Team jobs: the board shows the part of the chosen tab (after the profile is
+              known, so a manager without a trade doesn't load Mine first). */}
+          <div id="jobs-tabpanel" role={me?.manager ? 'tabpanel' : undefined} aria-labelledby={me?.manager ? `jobs-tab-${view}` : undefined}
+            style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+          {me && <JobBoard key={view} locale={locale} view={view} />}
 
           {/* My earnings (240): own counted jobs, owed, paid, still to pay. */}
           {view === 'mine' && <MyEarnings />}
@@ -245,6 +250,7 @@ export default function AvailabilityPage() {
             )}
           </section>
           </>)}
+          </div>
         </div>
 
         {me?.manager && view === 'team' && companyId && <TeamAvailability companyId={companyId} locale={locale} />}

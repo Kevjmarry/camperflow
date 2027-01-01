@@ -123,7 +123,8 @@ test('van page: "I\'ll fix it" makes me the owner; Vehicles shows the open probl
 test('My jobs: my problem is on Mine; on Team it shows its owner and leaves the "nobody on it" filter', async ({ page }) => {
   test.skip(!issueId, 'no free demo van');
   test.skip(!me.manager, 'managers only');
-  if ((await owner()).assigned_profile_id !== me.profile_id) expect((await setOwner(me.profile_id)).ok).toBe(true);
+  // Mine, planned now on the company clock (a demo company's frozen date), whatever the page sent.
+  expect((await setOwner(me.profile_id, new Date(nowMs))).ok).toBe(true);
   await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* private mode */ } });
 
   await page.goto(`/${LOCALE}/staff/availability?tab=mine`);
@@ -156,7 +157,8 @@ test('My jobs: my problem is on Mine; on Team it shows its owner and leaves the 
 test('Operations: my problem is a row on Today; a van-stopping problem with nobody on it tells the managers', async ({ page }) => {
   test.skip(!issueId, 'no free demo van');
   test.skip(!me.manager, 'managers only');
-  if ((await owner()).assigned_profile_id !== me.profile_id) expect((await setOwner(me.profile_id)).ok).toBe(true);
+  // Mine, planned now on the company clock (a demo company's frozen date), whatever the page sent.
+  expect((await setOwner(me.profile_id, new Date(nowMs))).ok).toBe(true);
   await page.goto(`/${LOCALE}/staff/operations`);
   const today = page.getByTestId('ops-today');
   await expect(today).toBeVisible({ timeout: 60_000 });
@@ -180,7 +182,8 @@ test('Operations: my problem is a row on Today; a van-stopping problem with nobo
 test('My jobs: "Fixed" resolves my problem and keeps who fixed it', async ({ page }) => {
   test.skip(!issueId, 'no free demo van');
   test.skip(!me.manager, 'managers only');
-  if ((await owner()).assigned_profile_id !== me.profile_id) expect((await setOwner(me.profile_id)).ok).toBe(true);
+  // Mine, planned now on the company clock (a demo company's frozen date), whatever the page sent.
+  expect((await setOwner(me.profile_id, new Date(nowMs))).ok).toBe(true);
   await page.goto(`/${LOCALE}/staff/availability?tab=mine`);
   const row = page.locator(`[data-testid="jobs-problem-row"][data-issue-id="${issueId}"]`);
   await expect(row).toBeVisible({ timeout: 60_000 });

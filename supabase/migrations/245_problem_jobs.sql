@@ -11,7 +11,8 @@
 --   * a fixed problem is tracked (owner kept, resolved / resolved_at as today) but NOT paid per fix.
 -- The owner columns change only through set_issue_owner: every staff member of a company can update
 -- vehicle_issues (live policy "Staff can update vehicle issues"), so a trigger refuses any other change
--- to them. Server jobs and the SQL editor (no auth.uid()) are not blocked (demo restore).
+-- to them. Server jobs and the SQL editor (no auth.uid()) are not blocked. The demo reset (demo_restore,
+-- run as the signed-in manager) inserts named columns without the owner columns, so it is unaffected.
 -- The person given a problem by someone else gets the existing "job_assigned" push (job_type 'problem').
 -- set_issue_owner checks the caller's company inside and is REVOKEd from PUBLIC and anon.
 
@@ -35,7 +36,9 @@ LANGUAGE plpgsql
 SET search_path = public
 AS $$
 BEGIN
-  IF auth.uid() IS NULL OR current_setting('cf.issue_owner', true) = '1' THEN
+  -- pg_trigger_depth() > 1: a cascade (ON DELETE SET NULL when a staff profile is deleted) may clear
+  -- the owner columns.
+  IF auth.uid() IS NULL OR current_setting('cf.issue_owner', true) = '1' OR pg_trigger_depth() > 1 THEN
     RETURN NEW;
   END IF;
   IF TG_OP = 'INSERT' THEN

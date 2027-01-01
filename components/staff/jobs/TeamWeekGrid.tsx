@@ -31,12 +31,11 @@ export default function TeamWeekGrid({ companyId, locale, jobs, problems, people
   const [offset, setOffset] = useState(0)
   const [blocks, setBlocks] = useState<TimeOff[]>([])
   const [owners, setOwners] = useState<Person[]>([])
-  // The first render uses the real clock; the company clock (frozen demo date) follows after mounting.
-  const [start, setStart] = useState<string | null>(null)
-  useEffect(() => { setStart(zonedInput(appNowMs(), tz).slice(0, 10)) }, [tz])
+  // Rendered only in the browser, after the job board loaded (the company clock, a frozen date on demo
+  // companies, is read on every render, so a late clock still moves the grid to the right week).
+  const start: string = zonedInput(appNowMs(), tz).slice(0, 10)
 
   const days = useMemo(() => {
-    if (!start) return [] as string[]
     const base = Date.parse(`${start}T12:00:00Z`) + offset * 7 * DAY
     return Array.from({ length: 7 }, (_, i) => new Date(base + i * DAY).toISOString().slice(0, 10))
   }, [start, offset])
@@ -54,7 +53,7 @@ export default function TeamWeekGrid({ companyId, locale, jobs, problems, people
   useEffect(() => {
     const known = new Set(people.map((p) => p.profile_id))
     const ids = [...new Set(problems.map((p) => p.assigned_profile_id).filter((x): x is string => !!x && !known.has(x)))]
-    if (!ids.length) { setOwners([]); return }
+    if (!ids.length) return
     let off = false
     supabase.from('staff_profiles').select('profile_id, name, email, can_clean, can_mechanical, is_trainee')
       .eq('company_id', companyId).in('profile_id', ids).then(({ data }) => { if (!off) setOwners((data ?? []) as Person[]) })
@@ -64,7 +63,9 @@ export default function TeamWeekGrid({ companyId, locale, jobs, problems, people
   if (!days.length) return null
   const dayOf = (iso: string) => zonedInput(Date.parse(iso), tz).slice(0, 10)
   const time = (iso: string) => zonedInput(Date.parse(iso), tz).slice(11, 16)
-  const rows = [...people, ...owners]
+  const known = new Set(people.map((p) => p.profile_id))
+  const ownerIds = new Set(problems.map((p) => p.assigned_profile_id).filter(Boolean))
+  const rows = [...people, ...owners.filter((o) => !known.has(o.profile_id) && ownerIds.has(o.profile_id))]
   const items = new Map<string, Item[]>()
   const put = (profile: string, day: string, item: Item) => {
     const k = `${profile}|${day}`
@@ -93,7 +94,7 @@ export default function TeamWeekGrid({ companyId, locale, jobs, problems, people
         <button type="button" className="btn btn-secondary" aria-label={t('next')} data-testid="jobs-week-next" onClick={() => setOffset((o) => o + 1)}>›</button>
       </div>
       {rows.length === 0 ? <p style={{ margin: 0, fontSize: 13, color: 'rgb(var(--muted))' }}>{t('nobody')}</p> : (
-        <div style={{ overflowX: 'auto' }}>
+        <div style={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label={t('title')}>
           <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 640, fontSize: 12 }}>
             <thead>
               <tr>

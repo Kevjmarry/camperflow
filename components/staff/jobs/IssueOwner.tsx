@@ -76,7 +76,9 @@ export default function IssueOwner({ issueId, locale, onChange }: { issueId: str
   const save = async (profileId: string | null) => {
     setBusy(true); setMsg(null)
     const { data, error } = await supabase.rpc('set_issue_owner', {
-      p_issue_id: issueId, p_profile_id: profileId, p_planned_at: profileId ? zonedInputToIso(whenValue, tz) : null,
+      p_issue_id: issueId, p_profile_id: profileId, // Only a time the user picked is sent; otherwise the database uses the company clock (the demo
+      // clock reaches the page a moment after it loads).
+      p_planned_at: profileId && when ? zonedInputToIso(when, tz) : null,
     })
     setBusy(false)
     const res = data as { ok?: boolean; error?: string; assigned_profile_id?: string | null; planned_at?: string | null } | null
@@ -95,7 +97,7 @@ export default function IssueOwner({ issueId, locale, onChange }: { issueId: str
   return (
     <div data-testid="issue-owner" data-loaded="true" data-owner={owner ?? ''} data-mine={mine ? 'true' : 'false'}
       style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 6, borderTop: '1px dashed rgb(var(--border))', minWidth: 0 }}>
-      <span data-testid="issue-owner-line" style={{ fontSize: 13, fontWeight: 600, color: owner ? 'rgb(var(--text))' : 'rgb(var(--warning))' }}>
+      <span data-testid="issue-owner-line" style={{ fontSize: 13, fontWeight: 600, color: 'rgb(var(--text))' }}>
         {owner
           ? mine
             ? t('ownerYou', { time: state.planned_at ? fmt(state.planned_at) : '–' })

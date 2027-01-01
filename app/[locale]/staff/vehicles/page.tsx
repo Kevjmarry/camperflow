@@ -127,8 +127,8 @@ export default function VehiclesPage() {
 
       // Open problems on every van, also on rent or out of service (Cowork 2027-01-01: a problem shown
       // on Operations had no "Open issue" note here because its van was not preparing or ready).
-      const { data: openIssueRows } = vehicleList.length > 0
-        ? await supabase.from('vehicle_issues').select('vehicle_id').in('vehicle_id', vehicleList.map(v => v.id)).eq('resolved', false)
+      const { data: openIssueRows } = vehicleList.length > 0 && companyIdRef.current
+        ? await supabase.from('vehicle_issues').select('vehicle_id').eq('company_id', companyIdRef.current).in('vehicle_id', vehicleList.map(v => v.id)).eq('resolved', false)
         : { data: [] as { vehicle_id: string }[] };
       const issueSet = new Set(((openIssueRows || []) as { vehicle_id: string }[]).map((r) => r.vehicle_id));
       const noteIssue = (v: Vehicle): Vehicle => (issueSet.has(v.id) && !v.blockingReason ? { ...v, blockingReason: t("blockingReason.openIssue") } : v);
