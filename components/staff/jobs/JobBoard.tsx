@@ -7,7 +7,6 @@ import { appNowMs } from '@/lib/time/appNow'
 import { zonedInput, zonedInputToIso } from '@/lib/time/zonedInput'
 import { useTheme } from '@/contexts/ThemeContext'
 import IssueOwner from './IssueOwner'
-import TeamWeekGrid from './TeamWeekGrid'
 
 // My jobs (migration 239, Kevin 2026-12-31): cleaners and mechanics claim a booking's cleaning or
 // mechanical job and say when they will do it, after the return and before the van's next handover.
@@ -28,7 +27,6 @@ type Board = { jobs: Job[]; me: { profile_id: string; can_clean: boolean; can_me
 export type JobMode = 'assign' | 'first_come' | 'earliest'
 type Person = { profile_id: string; name: string | null; email: string | null; can_clean: boolean | null; can_mechanical: boolean | null; is_trainee: boolean }
 type ClaimExtra = { window_end: string | null; assigned: boolean }
-const MODES: JobMode[] = ['assign', 'first_come', 'earliest']
 // 245: an open van problem (vehicle_issues), with who is fixing it.
 export type Problem = {
   id: string; title: string | null; blocking: boolean; vehicle_id: string; assigned_profile_id: string | null; planned_at: string | null
@@ -75,7 +73,6 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
   const [msg, setMsg] = useState<{ id: string; ok: boolean; text: string } | null>(null)
   const companyId = useTheme().company?.id
   const [mode, setMode] = useState<JobMode | null>(null)
-  const [modeMsg, setModeMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [extras, setExtras] = useState<Record<string, ClaimExtra>>({})
   const [staffList, setStaffList] = useState<Person[]>([])
   const [assignPick, setAssignPick] = useState<Record<string, { who?: string; from?: string; to?: string }>>({})
@@ -131,15 +128,6 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
       })
     return () => { off = true }
   }, [supabase, companyId, tick])
-
-  const saveMode = async (next: JobMode) => {
-    if (!companyId) return
-    setModeMsg(null)
-    const { data, error } = await supabase.from('company_settings').update({ job_mode: next }).eq('id', companyId).select('id')
-    if (error || !data?.length) { setModeMsg({ ok: false, text: t('modeFailed') }); return }
-    setMode(next)
-    setModeMsg({ ok: true, text: t('modeSaved') })
-  }
 
   const fmt = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date(iso))
   const dayKey = (iso: string) => toLocalInput(Date.parse(iso)).slice(0, 10)
@@ -351,18 +339,6 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
       <strong>{view === 'team' ? t('teamTitle') : t('title')}</strong>
       <p style={muted}>{view === 'team' ? t('teamIntro') : assignMode && !me.can_manage ? t('introAssign') : t('intro')}</p>
 
-      {view === 'team' && mode && (
-        <div data-testid="jobs-mode" data-mode={mode} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 'var(--space-3)', borderRadius: 10, background: 'rgb(var(--surface-2, var(--border)) / 0.35)' }}>
-          <label htmlFor="jobs-mode-select" style={{ fontWeight: 600, fontSize: 14 }}>{t('modeLabel')}</label>
-          <select id="jobs-mode-select" className="input" data-testid="jobs-mode-select" value={mode} style={{ maxWidth: 360 }}
-            onChange={(e) => saveMode(e.target.value as JobMode)}>
-            {MODES.map((m) => <option key={m} value={m}>{t(`modes.${m}`)}</option>)}
-          </select>
-          <span style={muted}>{t(`modeHelp.${mode}`)}</span>
-          {modeMsg && <span data-testid="jobs-mode-msg" role="status" style={{ fontSize: 13, color: modeMsg.ok ? 'rgb(var(--success))' : 'rgb(var(--error))' }}>{modeMsg.text}</span>}
-        </div>
-      )}
-
       {view === 'mine' && asks.length > 0 && (
         <div data-testid="jobs-asks" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
           {asks.map((j) => {
@@ -462,10 +438,6 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
           </div>
         ))}
       </div>
-      )}
-
-      {view === 'team' && companyId && (
-        <TeamWeekGrid companyId={companyId} locale={locale} jobs={board.jobs} problems={problems} people={staffList} />
       )}
     </section>
   )

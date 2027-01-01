@@ -77,12 +77,22 @@ export interface OpsTodayNeedYou {
   problems: number
 }
 
+/** A manager who also cleans or fixes vans (Kevin 2027-01-01): their own work in one line. */
+export interface OpsTodayMine {
+  /** Own jobs planned from today for the next 7 days. */
+  jobs: number
+  /** Own open van problems, any date. */
+  problems: number
+  /** Own time off still waiting for approval. */
+  timeOffPending: number
+}
 export interface OpsToday {
   returns: OpsTodayReturn[]
   jobs: OpsTodayJobs
   reports: OpsTodayReport[]
   problems: OpsTodayProblem[]
   needYou: OpsTodayNeedYou
+  mine: OpsTodayMine | null
 }
 
 const JOB_DAYS = 14
@@ -97,7 +107,7 @@ export async function getOpsToday(): Promise<OpsToday> {
   const { data: { user } } = await supabase.auth.getUser()
   const profile = user ? await opsProfile(supabase, user.id) : null
   const companyId = profile?.company_id
-  if (!companyId) return { returns: [], jobs: NO_JOBS, reports: [], problems: [], needYou: NO_NEED }
+  if (!companyId) return { returns: [], jobs: NO_JOBS, reports: [], problems: [], needYou: NO_NEED, mine: null }
 
   const nowMs = (await getDemoToday(companyId)).getTime()
   const nowIso = new Date(nowMs).toISOString()
@@ -169,12 +179,37 @@ export async function getOpsToday(): Promise<OpsToday> {
 
   const tz = tzRow.data?.company_timezone || 'UTC'
   const manager = profile?.role === 'admin' || profile?.can_manage === true
-  const [problems, needYou] = await Promise.all([
+  const trade = !!profile && (profile.can_clean === true || profile.can_mechanical === true || profile.is_trainee === true)
+  const [problems, needYou, mine] = await Promise.all([
     myProblems(supabase, companyId, profile?.profile_id ?? null, nowMs, tz),
     manager ? needsManager(supabase, companyId) : Promise.resolve(NO_NEED),
+    manager && trade && profile ? mineSummary(supabase, companyId, profile.profile_id, nowMs, tz) : Promise.resolve(null),
   ])
 
-  return { returns, jobs, reports, problems, needYou }
+  return { returns, jobs, reports, problems, needYou, mine }
+}
+
+/** The "Mine" line for a manager with a trade: own jobs this coming week, own problems, own time off waiting. */
+async function mineSummary(supabase: SupabaseClient, companyId: string, profileId: string, nowMs: number, tz: string): Promise<OpsTodayMine | null> {
+  // From the start of today in the company's zone (a job planned this morning still counts).
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(nowMs))
+  const from = new Date(Date.parse(`${today}T00:00:00Z`) - 14 * 3_600_000).toISOString() // covers every zone's midnight
+  const to = new Date(nowMs + 7 * DAY).toISOString()
+  const [claims, issues, timeOff] = await Promise.all([
+    supabase.from('job_claims').select('planned_at').eq('company_id', companyId).eq('profile_id', profileId)
+      .in('status', ['active', 'needs_reply']).gte('planned_at', from).lte('planned_at', to).limit(200),
+    supabase.from('vehicle_issues').select('id', { count: 'exact', head: true })
+      .eq('company_id', companyId).eq('resolved', false).eq('assigned_profile_id', profileId),
+    supabase.from('staff_unavailability').select('id', { count: 'exact', head: true })
+      .eq('company_id', companyId).eq('profile_id', profileId).eq('status', 'pending'),
+  ])
+  if (claims.error || issues.error || timeOff.error) {
+    console.error('getOpsToday mine', claims.error?.message ?? issues.error?.message ?? timeOff.error?.message)
+    return null
+  }
+  const dayOf = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso))
+  const jobs = ((claims.data ?? []) as { planned_at: string }[]).filter((c) => dayOf(c.planned_at) >= today).length
+  return { jobs, problems: issues.count ?? 0, timeOffPending: timeOff.count ?? 0 }
 }
 
 /** 245: my own van problems planned for today or before (a failed lookup shows none). */

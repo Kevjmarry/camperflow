@@ -7,6 +7,9 @@ import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import TimeOffApprovalSwitch from "@/components/staff/team/TimeOffApprovalSwitch";
+import JobModeSetting from "@/components/staff/jobs/JobModeSetting";
+import TeamWeek from "@/components/staff/jobs/TeamWeek";
+import TeamAvailability from "@/components/staff/availability/TeamAvailability";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 
@@ -178,20 +181,22 @@ export default function StaffTeamPage() {
                 </Link>
               </p>
             )}
-            {/* Staff availability (177): team calendar and time off waiting for approval */}
+            {/* Everyone's jobs and problems are on My jobs -> Team (Cowork staff plan, Kevin 2027-01-01). */}
             {canManageTeam && (
               <p style={{ marginTop: "var(--space-1)", fontSize: "14px", color: "rgb(var(--muted))" }}>
                 {t("availabilityHint")}{" "}
-                <Link href={`/${locale}/staff/availability`} data-testid="team-availability-link"
+                <Link href={`/${locale}/staff/availability?tab=team`} data-testid="team-availability-link"
                   style={{ color: "rgb(var(--brand))", textDecoration: "underline" }}>
                   {t("availabilityLink")}
                 </Link>
               </p>
             )}
-            {/* Settings audit fix 9: the company's time-off rule lives here, next to the team. */}
+            {/* Settings audit fix 9: the company's time-off rule lives here, next to the team. Cowork staff
+                plan (Kevin 2027-01-01): "How jobs are given out" moved here from My jobs. */}
             {canManageTeam && companyId && (
-              <div style={{ marginTop: "var(--space-3)" }}>
+              <div data-testid="team-settings" style={{ marginTop: "var(--space-3)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
                 <TimeOffApprovalSwitch companyId={companyId} />
+                <JobModeSetting companyId={companyId} />
               </div>
             )}
           </div>
@@ -314,6 +319,13 @@ export default function StaffTeamPage() {
           )}
         </div>
       </div>
+      {/* Who works when, and time off to approve (moved from My jobs, Cowork staff plan 2027-01-01). */}
+      {canManageTeam && companyId && (
+        <div className="surface page-surface" data-testid="team-week-section">
+          <TeamWeek companyId={companyId} locale={locale} />
+        </div>
+      )}
+      {canManageTeam && companyId && <TeamAvailability companyId={companyId} locale={locale} ruleAbove />}
       </div>
     </PageContainer>
   );

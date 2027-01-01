@@ -7,7 +7,7 @@ import { useRef, useEffect, useState } from 'react'
 import LocaleSwitcher from '@/components/LocaleSwitcher'
 import { useTheme } from '@/contexts/ThemeContext'
 import { usePendingRequestCount } from './usePendingRequestCount'
-import { useCanManage } from './useCanManage'
+import { useCanManage, useStaffKind } from './useCanManage'
 import { usePendingTimeOffCount } from './usePendingTimeOffCount'
 import { createClient } from '@/lib/supabase/client'
 import { clearOfflinePages } from '@/lib/offline/pagesCache'
@@ -15,7 +15,7 @@ import HelperButton from '@/components/staff/helper/HelperButton'
 import TextSizeControl from '@/components/staff/TextSizeControl'
 import SettingsSearch from '@/components/staff/SettingsSearch'
 
-type NavLink = { key: string; href: string }
+type NavLink = { key: string; href: string; label?: string }
 type MenuKey = 'setup' | 'account'
 
 export default function StaffNav() {
@@ -31,6 +31,10 @@ export default function StaffNav() {
   const canManage = useCanManage()
   const manager = canManage === true
   const pendingTimeOff = usePendingTimeOffCount(manager) // staff blocks waiting for approval (177)
+  // Menus per type (Cowork staff plan, Kevin 2027-01-01): cleaners and mechanics see Today, My jobs,
+  // Problems, Vehicles, Time off and My pay; no Bookings.
+  const kind = useStaffKind()
+  const worker = kind !== null && !kind.manager
   const scrollRef = useRef<HTMLDivElement>(null)
   const [showLeft, setShowLeft] = useState(false)
   const [showRight, setShowRight] = useState(false)
@@ -39,14 +43,22 @@ export default function StaffNav() {
   const reviewFunnelAccess = company?.review_funnel_access ?? true
 
   // Everyday pages sit in the bar; set-up pages and company/account pages sit in two menus.
-  const links: NavLink[] = coreAccess ? [
+  const links: NavLink[] = coreAccess && worker ? [
+    { key: 'operations',   href: `/${locale}/staff/operations`, label: 'today' },
+    { key: 'availability', href: `/${locale}/staff/availability` },
+    { key: 'problems',     href: `/${locale}/staff/problems` },
+    { key: 'vehicles',     href: `/${locale}/staff/vehicles` },
+    { key: 'timeOff',      href: `/${locale}/staff/time-off` },
+    { key: 'pay',          href: `/${locale}/staff/pay` },
+  ] : coreAccess ? [
     { key: 'operations',  href: `/${locale}/staff/operations` },
     { key: 'bookings',    href: `/${locale}/staff/bookings` },
     // Requests and Clients hold guest contact details and prices: managers only (Kevin 2027-01-01).
     ...(manager ? [{ key: 'requests', href: `/${locale}/staff/requests` }] : []),
     { key: 'vehicles',    href: `/${locale}/staff/vehicles` },
     ...(manager ? [{ key: 'customers', href: `/${locale}/staff/customers` }] : []),
-    { key: 'availability', href: `/${locale}/staff/availability` }, // staff time off (177), everyone
+    { key: 'availability', href: `/${locale}/staff/availability` }, // jobs (239) and problems (245)
+    { key: 'problems',     href: `/${locale}/staff/problems` },
     // Earnings report (157): managers only.
     ...(manager ? [{ key: 'reports', href: `/${locale}/staff/reports` }] : []),
     // Usability PR 5: gift vouchers have their own page next to Reports (out of Pricing).
@@ -270,7 +282,7 @@ export default function StaffNav() {
             overflowX: 'auto',
           }}
         >
-          {links.map(({ key, href }) => {
+          {links.map(({ key, href, label }) => {
             const active = isActive(href)
             return (
               <Link
@@ -295,12 +307,9 @@ export default function StaffNav() {
                   flexShrink: 0,
                 }}
               >
-                {t(key)}
+                {t(label ?? key)}
                 {key === 'requests' && pendingRequests > 0 && (
                   <span data-testid="nav-requests-count" style={{ marginLeft: 6, padding: '0 6px', borderRadius: 999, fontSize: '12px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingRequests}</span>
-                )}
-                {key === 'availability' && pendingTimeOff > 0 && (
-                  <span data-testid="nav-availability-count" style={{ marginLeft: 6, padding: '0 6px', borderRadius: 999, fontSize: '12px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingTimeOff}</span>
                 )}
               </Link>
             )
@@ -400,6 +409,10 @@ export default function StaffNav() {
                       data-testid={`nav-link-${key}`} data-active={isActive(href) ? 'true' : undefined}
                       onClick={() => setOpenMenu(null)}>
                       {t(key)}
+                      {/* Time off to approve is on the Team page (Cowork staff plan, 2027-01-01). */}
+                      {key === 'team' && pendingTimeOff > 0 && (
+                        <span data-testid="nav-availability-count" style={{ marginLeft: 6, padding: '0 6px', borderRadius: 999, fontSize: '12px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingTimeOff}</span>
+                      )}
                     </Link>
                   ))}
                   <div style={{ borderTop: '1px solid rgb(var(--border))', margin: 'var(--space-1) 0' }} />

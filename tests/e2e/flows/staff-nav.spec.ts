@@ -130,9 +130,13 @@ test('staff who are not managers only see their everyday pages in the menus', as
     if ((viewport?.width ?? 0) >= 768) {
       const nav = page.locator('nav.staff-top-nav');
       await expect(nav).toHaveAttribute('data-manager', 'false', { timeout: 60_000 });
-      // Requests and Clients are for managers only (Kevin 2027-01-01).
-      for (const key of BAR.filter((k) => k !== 'requests' && k !== 'customers')) await expect(nav.getByTestId(`nav-link-${key}`)).toBeVisible();
-      for (const key of ['requests', 'customers']) await expect(nav.getByTestId(`nav-link-${key}`)).toHaveCount(0);
+      // Requests and Clients are for managers only (Kevin 2027-01-01). Cowork staff plan (2027-01-01):
+      // other staff get Today, My jobs, Problems, Vehicles, Time off and My pay; no Bookings.
+      for (const key of ['operations', 'availability', 'problems', 'vehicles', 'timeOff', 'pay']) await expect(nav.getByTestId(`nav-link-${key}`)).toBeVisible();
+      await expect(nav.getByTestId('nav-link-operations')).toHaveText('Today');
+      await expect(nav.getByTestId('nav-link-timeOff')).toHaveAttribute('href', `/${LOCALE}/staff/time-off`);
+      await expect(nav.getByTestId('nav-link-pay')).toHaveAttribute('href', `/${LOCALE}/staff/pay`);
+      for (const key of ['requests', 'customers', 'bookings']) await expect(nav.getByTestId(`nav-link-${key}`)).toHaveCount(0);
       await nav.getByTestId('nav-setup').click();
       await expect(nav.getByTestId('nav-setup-menu').getByTestId('nav-link-checklists')).toBeVisible();
       await page.keyboard.press('Escape');
@@ -144,8 +148,14 @@ test('staff who are not managers only see their everyday pages in the menus', as
     } else {
       const nav = page.locator('nav.mobile-bottom-nav');
       await expect(nav).toHaveAttribute('data-manager', 'false', { timeout: 60_000 });
+      // Cowork staff plan (2027-01-01): Today · My jobs · (Problems for mechanics) · Vehicles · More; no Bookings.
+      await expect(nav.getByTestId('tab-link-operations')).toHaveText('Today', { timeout: 60_000 });
+      await expect(nav.getByTestId('tab-link-availability')).toHaveAttribute('href', `/${LOCALE}/staff/availability`);
+      await expect(nav.getByTestId('tab-link-vehicles')).toBeVisible();
+      await expect(nav.getByTestId('tab-link-bookings')).toHaveCount(0);
       await nav.getByTestId('nav-more').dispatchEvent('click'); // page content can overflow the phone width and catch a coordinate tap
       await expect(page.getByTestId('more-link-notifications')).toBeVisible();
+      for (const key of ['timeOff', 'pay', 'checklists']) await expect(page.getByTestId(`more-link-${key}`)).toBeVisible();
       for (const key of ['requests', 'customers']) await expect(page.getByTestId(`more-link-${key}`)).toHaveCount(0);
       for (const key of MANAGER_ONLY_PHONE) await expect(page.getByTestId(`more-link-${key}`)).toHaveCount(0);
     }

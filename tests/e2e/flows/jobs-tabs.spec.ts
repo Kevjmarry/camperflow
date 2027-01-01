@@ -4,9 +4,10 @@ import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { hasNonManager, nonManagerPage } from '../fixtures/non-manager';
 
 // Jobs page for every role (Kevin 2027-01-01): managers get two tabs. "Mine" is what a cleaner or
-// mechanic sees (my jobs and problems with Today / Week / Month / All, my pay, my time off); "Team" is the
-// manager's part (how jobs are given out, everyone's jobs and van problems with an "only with nobody on
-// them" and a type filter, who works when, time off to approve). ?tab=team opens Team. Staff without
+// mechanic sees (my jobs and problems with Today / Week / Month / All; my pay and time off have their own pages); "Team" is the
+// manager's part (everyone's jobs and van problems with an "only with nobody on
+// them" and a type filter). How jobs are given out, who works when and time off to approve are on
+// the Team page (Cowork staff plan, 2027-01-01). ?tab=team opens Team. Staff without
 // manager rights see no tabs and no team part. Also: the Team list shows the profile's first and last
 // name, and To do counts the same office jobs as Today.
 
@@ -27,7 +28,7 @@ test.beforeAll(async () => {
   me = { profile_id: p!.profile_id, manager: p!.role === 'admin' || p!.can_manage === true, can_clean: !!p!.can_clean, first: p!.first_name, last: p!.last_name };
 });
 
-test('manager: Team tab has the setting, filters and who-works-when; Mine has my own work', async ({ page }) => {
+test('manager: Team tab has the filters, Mine my own work; the Team page has the setting and who works when', async ({ page }) => {
   test.skip(!me.manager, 'managers only (the demo login is a manager)');
   await page.addInitScript(NO_INSTALL_BANNER);
   await page.goto(`/${LOCALE}/staff/availability?tab=team`);
@@ -37,9 +38,11 @@ test('manager: Team tab has the setting, filters and who-works-when; Mine has my
   const board = page.getByTestId('jobs-board');
   await expect(board).toHaveAttribute('data-view', 'team', { timeout: 60_000 });
   await expect(board).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
-  await expect(page.getByTestId('jobs-mode')).toBeVisible();
-  await expect(page.getByTestId('jobs-week')).toBeVisible();
-  await expect(page.getByTestId('avail-team-section')).toBeVisible();
+  // Cowork staff plan (2027-01-01): the setting, the week and time off to approve are on the Team page.
+  await expect(page.getByTestId('jobs-mode')).toHaveCount(0);
+  await expect(page.getByTestId('jobs-week')).toHaveCount(0);
+  await expect(page.getByTestId('avail-team-section')).toHaveCount(0);
+  await expect(page.getByTestId('jobs-link-team')).toHaveAttribute('href', `/${LOCALE}/staff/team`);
   await expect(page.getByTestId('jobs-mine')).toHaveCount(0);
   await expect(page.getByTestId('my-earnings')).toHaveCount(0);
 
@@ -72,20 +75,14 @@ test('manager: Team tab has the setting, filters and who-works-when; Mine has my
     await expect(page.getByTestId('jobs-assign-box')).toHaveCount(0);
   }
 
-  // Who works when: a week, and it moves a week at a time.
-  const week = page.getByTestId('jobs-week');
-  const start = await week.getAttribute('data-start');
-  await page.getByTestId('jobs-week-next').click();
-  await expect(week).not.toHaveAttribute('data-start', start ?? '');
-  await page.getByTestId('jobs-week-prev').click();
-  await expect(week).toHaveAttribute('data-start', start ?? '');
-
   // Mine: my own work only.
   await page.getByTestId('jobs-tab-mine').click();
   await expect(board).toHaveAttribute('data-view', 'mine', { timeout: 30_000 });
   await expect(page.getByTestId('jobs-mode')).toHaveCount(0);
   await expect(page.getByTestId('avail-team-section')).toHaveCount(0);
   await expect(page.getByTestId('jobs-assign-box')).toHaveCount(0);
+  await expect(page.getByTestId('my-earnings')).toHaveCount(0); // own pay has its own page
+  await expect(page.getByTestId('jobs-link-pay')).toHaveAttribute('href', `/${LOCALE}/staff/pay`);
   if (await page.getByTestId('jobs-mine').count()) {
     await page.getByTestId('jobs-range-week').click();
     await expect(page.getByTestId('jobs-mine')).toHaveAttribute('data-range', 'week');
@@ -93,6 +90,21 @@ test('manager: Team tab has the setting, filters and who-works-when; Mine has my
   }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
+
+  // Team page: how jobs are given out, who works when (a week, moving a week at a time), time off to approve.
+  await page.goto(`/${LOCALE}/staff/team`);
+  await expect(page.getByTestId('team-settings').getByTestId('jobs-mode')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('team-settings').getByTestId('team-time-off-approval')).toBeVisible();
+  await expect(page.getByTestId('avail-team-section')).toBeVisible({ timeout: 60_000 });
+  const week = page.getByTestId('team-week-section').getByTestId('jobs-week');
+  await expect(week).toBeVisible({ timeout: 60_000 });
+  const start = await week.getAttribute('data-start');
+  await page.getByTestId('jobs-week-next').click();
+  await expect(week).not.toHaveAttribute('data-start', start ?? '');
+  await page.getByTestId('jobs-week-prev').click();
+  await expect(week).toHaveAttribute('data-start', start ?? '');
+  const overflowTeam = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflowTeam).toBeLessThanOrEqual(1);
 });
 
 test('staff who are not managers: no tabs, no team part', async ({ browser, baseURL, page: own }) => {

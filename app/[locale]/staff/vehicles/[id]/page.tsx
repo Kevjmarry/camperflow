@@ -863,6 +863,156 @@ export default function VehicleDetailPage({
               onIssueAdded={(issue) => setVehicleIssues((prev) => [{ ...issue, checklistInstanceId: null }, ...prev])}
             />
 
+            {/* Cowork staff plan (Kevin 2027-01-01): problems first, then the van's jobs, then the rest. */}
+            {/* Open Vehicle Issues */}
+            <div id="issues" className="surface" style={{ padding: "var(--space-6)" }}>
+              <div style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", marginBottom: "var(--space-4)" }}>
+                {t("issues.title")}
+              </div>
+              {issuesLoading ? (
+                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>{t("issues.loading")}</div>
+              ) : vehicleIssues.length === 0 ? (
+                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>{t("issues.empty")}</div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+                  {vehicleIssues.map((issue) => {
+                    const isResolving = resolvingIssueId === issue.id;
+                    return (
+                      <div
+                        key={issue.id}
+                        data-testid="vehicle-issue"
+                        data-issue-id={issue.id}
+                        style={{
+                          padding: "var(--space-4)",
+                          background: issue.blocking ? "rgb(var(--error) / 0.06)" : "rgb(var(--warning) / 0.06)",
+                          border: `1px solid ${issue.blocking ? "rgb(var(--error) / 0.25)" : "rgb(var(--warning) / 0.25)"}`,
+                          borderRadius: "var(--radius)",
+                          display: "flex",
+                          alignItems: "flex-start",
+                          justifyContent: "space-between",
+                          gap: "var(--space-3)",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)", flex: 1 }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
+                            <span style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))" }}>
+                              {issue.title || t("issues.fallbackTitle")}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: "11px",
+                                fontWeight: 600,
+                                padding: "2px 8px",
+                                borderRadius: "var(--radius)",
+                                background: issue.blocking ? "rgb(var(--error) / 0.15)" : "rgb(var(--warning) / 0.15)",
+                                color: issue.blocking ? "rgb(var(--error))" : "rgb(var(--warning))",
+                              }}
+                            >
+                              {issue.blocking ? t("issues.blocking") : t("issues.attention")}
+                            </span>
+                          </div>
+                          {issue.description && (
+                            <div style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{issue.description}</div>
+                          )}
+                          {issue.createdAt && (
+                            <div style={{ fontSize: "12px", color: "rgb(var(--muted))" }}>
+                              {t("issues.reported", { date: new Date(issue.createdAt).toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" }) })}
+                            </div>
+                          )}
+                          {issue.checklistInstanceId && (
+                            <Link href={`/${locale}/staff/checklists/${issue.checklistInstanceId}`} style={{ fontSize: "11px", color: "rgb(var(--brand))" }}>
+                              {t("issues.viewChecklist")}
+                            </Link>
+                          )}
+                          {/* 245: who is fixing it and when; mechanics take it, managers give it out. */}
+                          <IssueOwner issueId={issue.id} locale={locale} />
+                        </div>
+                        <button {...hint(tHint('issueResolved'))}
+                          className="btn btn-secondary"
+                          style={{ fontSize: "13px", padding: "4px 12px", flexShrink: 0, opacity: isResolving ? 0.6 : 1 }}
+                          disabled={isResolving}
+                          onClick={() => handleResolveIssue(issue.id)}
+                        >
+                          {isResolving ? t("issues.resolving") : t("issues.markResolved")}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Vehicle Checklists */}
+            <div className="surface" style={{ padding: "var(--space-6)" }}>
+              <div style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", marginBottom: "var(--space-4)" }}>
+                {t("checklists.title")}
+              </div>
+              {checklistsLoading ? (
+                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>
+                  {t("checklists.loading")}
+                </div>
+              ) : vehicleChecklists.length === 0 ? (
+                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>
+                  {t("checklists.empty")}
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+                  {vehicleChecklists.map((checklist) => (
+                    <div
+                      key={checklist.id}
+                      style={{
+                        padding: "var(--space-4)",
+                        background: "rgb(var(--border) / 0.3)",
+                        borderRadius: "var(--radius)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "var(--space-3)",
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))", marginBottom: "var(--space-1)" }}>
+                          {checklist.template_name || checklist.checklist_type}
+                        </div>
+                        <div>
+                          <span
+                            style={{
+                              display: "inline-block",
+                              padding: "2px 8px",
+                              borderRadius: "var(--radius)",
+                              fontSize: "12px",
+                              fontWeight: 500,
+                              background: checklist.status === "completed"
+                                ? "rgb(var(--success) / 0.12)"
+                                : checklist.status === "in_progress"
+                                ? "rgb(var(--warning) / 0.12)"
+                                : "rgb(var(--muted) / 0.15)",
+                              color: checklist.status === "completed"
+                                ? "rgb(var(--success))"
+                                : checklist.status === "in_progress"
+                                ? "rgb(var(--warning))"
+                                : "rgb(var(--muted))",
+                            }}
+                          >
+                            {getChecklistStatusLabel(checklist.status)}
+                          </span>
+                        </div>
+                      </div>
+                      <Link
+                        href={`/${locale}/staff/checklists/${checklist.id}?from=vehicle&vehicleId=${vehicle.id}`}
+                        className="btn btn-secondary"
+                        style={{ fontSize: "14px", padding: "var(--space-2) var(--space-4)", minHeight: "36px" }}
+                      >
+                        {getChecklistActionLabel(checklist.status)}
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Usability PR 5: the van's specs fold away; daily work comes first. */}
             <details className="vehicle-specs" data-testid="vehicle-specs">
               <summary data-testid="vehicle-specs-summary" style={{ cursor: "pointer", fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", padding: "var(--space-2) 0" }}>
@@ -1138,155 +1288,6 @@ export default function VehicleDetailPage({
                       </div>
                     );
                   })}
-                </div>
-              )}
-            </div>
-
-            {/* Open Vehicle Issues */}
-            <div id="issues" className="surface" style={{ padding: "var(--space-6)" }}>
-              <div style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", marginBottom: "var(--space-4)" }}>
-                {t("issues.title")}
-              </div>
-              {issuesLoading ? (
-                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>{t("issues.loading")}</div>
-              ) : vehicleIssues.length === 0 ? (
-                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>{t("issues.empty")}</div>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                  {vehicleIssues.map((issue) => {
-                    const isResolving = resolvingIssueId === issue.id;
-                    return (
-                      <div
-                        key={issue.id}
-                        data-testid="vehicle-issue"
-                        data-issue-id={issue.id}
-                        style={{
-                          padding: "var(--space-4)",
-                          background: issue.blocking ? "rgb(var(--error) / 0.06)" : "rgb(var(--warning) / 0.06)",
-                          border: `1px solid ${issue.blocking ? "rgb(var(--error) / 0.25)" : "rgb(var(--warning) / 0.25)"}`,
-                          borderRadius: "var(--radius)",
-                          display: "flex",
-                          alignItems: "flex-start",
-                          justifyContent: "space-between",
-                          gap: "var(--space-3)",
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)", flex: 1 }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
-                            <span style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))" }}>
-                              {issue.title || t("issues.fallbackTitle")}
-                            </span>
-                            <span
-                              style={{
-                                fontSize: "11px",
-                                fontWeight: 600,
-                                padding: "2px 8px",
-                                borderRadius: "var(--radius)",
-                                background: issue.blocking ? "rgb(var(--error) / 0.15)" : "rgb(var(--warning) / 0.15)",
-                                color: issue.blocking ? "rgb(var(--error))" : "rgb(var(--warning))",
-                              }}
-                            >
-                              {issue.blocking ? t("issues.blocking") : t("issues.attention")}
-                            </span>
-                          </div>
-                          {issue.description && (
-                            <div style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{issue.description}</div>
-                          )}
-                          {issue.createdAt && (
-                            <div style={{ fontSize: "12px", color: "rgb(var(--muted))" }}>
-                              {t("issues.reported", { date: new Date(issue.createdAt).toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" }) })}
-                            </div>
-                          )}
-                          {issue.checklistInstanceId && (
-                            <Link href={`/${locale}/staff/checklists/${issue.checklistInstanceId}`} style={{ fontSize: "11px", color: "rgb(var(--brand))" }}>
-                              {t("issues.viewChecklist")}
-                            </Link>
-                          )}
-                          {/* 245: who is fixing it and when; mechanics take it, managers give it out. */}
-                          <IssueOwner issueId={issue.id} locale={locale} />
-                        </div>
-                        <button {...hint(tHint('issueResolved'))}
-                          className="btn btn-secondary"
-                          style={{ fontSize: "13px", padding: "4px 12px", flexShrink: 0, opacity: isResolving ? 0.6 : 1 }}
-                          disabled={isResolving}
-                          onClick={() => handleResolveIssue(issue.id)}
-                        >
-                          {isResolving ? t("issues.resolving") : t("issues.markResolved")}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Vehicle Checklists */}
-            <div className="surface" style={{ padding: "var(--space-6)" }}>
-              <div style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", marginBottom: "var(--space-4)" }}>
-                {t("checklists.title")}
-              </div>
-              {checklistsLoading ? (
-                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>
-                  {t("checklists.loading")}
-                </div>
-              ) : vehicleChecklists.length === 0 ? (
-                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>
-                  {t("checklists.empty")}
-                </div>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                  {vehicleChecklists.map((checklist) => (
-                    <div
-                      key={checklist.id}
-                      style={{
-                        padding: "var(--space-4)",
-                        background: "rgb(var(--border) / 0.3)",
-                        borderRadius: "var(--radius)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "var(--space-3)",
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))", marginBottom: "var(--space-1)" }}>
-                          {checklist.template_name || checklist.checklist_type}
-                        </div>
-                        <div>
-                          <span
-                            style={{
-                              display: "inline-block",
-                              padding: "2px 8px",
-                              borderRadius: "var(--radius)",
-                              fontSize: "12px",
-                              fontWeight: 500,
-                              background: checklist.status === "completed"
-                                ? "rgb(var(--success) / 0.12)"
-                                : checklist.status === "in_progress"
-                                ? "rgb(var(--warning) / 0.12)"
-                                : "rgb(var(--muted) / 0.15)",
-                              color: checklist.status === "completed"
-                                ? "rgb(var(--success))"
-                                : checklist.status === "in_progress"
-                                ? "rgb(var(--warning))"
-                                : "rgb(var(--muted))",
-                            }}
-                          >
-                            {getChecklistStatusLabel(checklist.status)}
-                          </span>
-                        </div>
-                      </div>
-                      <Link
-                        href={`/${locale}/staff/checklists/${checklist.id}?from=vehicle&vehicleId=${vehicle.id}`}
-                        className="btn btn-secondary"
-                        style={{ fontSize: "14px", padding: "var(--space-2) var(--space-4)", minHeight: "36px" }}
-                      >
-                        {getChecklistActionLabel(checklist.status)}
-                      </Link>
-                    </div>
-                  ))}
                 </div>
               )}
             </div>

@@ -170,8 +170,8 @@
     "overLimitChip": "Překročen limit plánu",
     "loginEmailHint": "Registrovali jste se se sdílenou adresou?",
     "changeLoginEmail": "Změnit můj přihlašovací e-mail",
-    "availabilityHint": "Volno a dostupnost týmu:",
-    "availabilityLink": "Dostupnost týmu",
+    "availabilityHint": "Práce a problémy celého týmu:",
+    "availabilityLink": "Práce týmu",
     "supportBadge": "Podpora CamperFlow"
   },
   "vehicleDetail": {
@@ -640,7 +640,11 @@
       "checklistsShort": "Stav",
       "groupDaily": "Každý den",
       "groupSetup": "Nastavení",
-      "vouchers": "Poukázky"
+      "vouchers": "Poukázky",
+      "today": "Dnes",
+      "problems": "Problémy",
+      "timeOff": "Volno",
+      "pay": "Moje výplata"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
@@ -1024,7 +1028,13 @@
         "blocking": "nemůže vyjet",
         "openProblem": "Otevřít problém",
         "needTimeOff": "{count, plural, one {# volno ke schválení} few {# volna ke schválení} other {# volen ke schválení}}",
-        "needProblems": "{count, plural, one {# problém blokuje auto a nikdo ho neřeší} few {# problémy blokují auta a nikdo je neřeší} other {# problémů blokuje auta a nikdo je neřeší}}"
+        "needProblems": "{count, plural, one {# problém blokuje auto a nikdo ho neřeší} few {# problémy blokují auta a nikdo je neřeší} other {# problémů blokuje auta a nikdo je neřeší}}",
+        "mineTitle": "Moje:",
+        "mineJobs": "{count, plural, =0 {žádná práce v příštích 7 dnech} one {# práce v příštích 7 dnech} few {# práce v příštích 7 dnech} other {# prací v příštích 7 dnech}}",
+        "mineProblems": "{count, plural, one {# problém k opravě} few {# problémy k opravě} other {# problémů k opravě}}",
+        "mineTimeOff": "Volno",
+        "mineTimeOffPending": "Volno ({count} čeká)",
+        "minePay": "Moje výplata"
       }
     },
     "checklistsPage": {
@@ -1743,7 +1753,8 @@
       "notes": "Poznámky",
       "active": "Aktivní",
       "canOverridePrices": "Může měnit ceny u rezervací",
-      "isTrainee": "Zaučovaný (přidá se k jakémukoli úklidu, nad rámec míst)"
+      "isTrainee": "Zaučovaný (přidá se k jakémukoli úklidu, nad rámec míst)",
+      "canHandover": "Může dělat předání a vrácení"
     },
     "errors": {
       "profileNotFound": "Profil uživatele nenalezen",
@@ -7360,12 +7371,18 @@
       "approvalChange": "Změnit na stránce Tým",
       "approvalOffLeftover": "{n, plural, one {# žádost přišla, když bylo schvalování zapnuté, a stále čeká na odpověď.} few {# žádosti přišly, když bylo schvalování zapnuté, a stále čekají na odpověď.} other {# žádostí přišlo, když bylo schvalování zapnuté, a stále čekají na odpověď.}}"
     },
-    "notNeeded": "Administrátoři a manažeři dostupnost nepotřebují: volno si blokují jen uklízeči, mechanici a ostatní zaměstnanci. Zde vidíte kalendář týmu a schvalujete jejich žádosti. Pokud také uklízíte nebo opravujete dodávky, na stránce Tým si zaškrtněte Úklid nebo Mechanik.",
+    "notNeeded": "Administrátoři a manažeři tu volno nepotřebují: čas si blokují jen uklízeči, mechanici a ostatní zaměstnanci. Jejich žádosti schvalujete na stránce Tým. Pokud také uklízíte nebo opravujete vozy, zaškrtněte si na stránce Tým Úklid nebo Mechanika.",
     "tabs": {
       "label": "Práce",
       "mine": "Moje",
       "team": "Tým"
-    }
+    },
+    "moreLabel": "Vaše další stránky",
+    "linkTimeOff": "Volno",
+    "linkPay": "Moje výplata",
+    "teamHint": "Jak se rozdělují práce, kdo kdy pracuje a volno ke schválení najdete na stránce Tým.",
+    "teamLink": "Otevřít Tým",
+    "timeOffTitle": "Volno"
   },
   "bookingFreeStay": {
     "title": "Zvláštní dohoda (přátelé, rodina a zaměstnanci)",
@@ -9201,7 +9218,7 @@
     "windowTime": "{from}–{to}",
     "cantDo": "Nemůžu",
     "teamTitle": "Práce týmu",
-    "teamIntro": "Úklidy, kontroly a problémy aut celého týmu. Rozdělte je a podívejte se, kdo kdy pracuje.",
+    "teamIntro": "Úklidy, kontroly a problémy vozů celého týmu. Tady je rozdělte; kdo kdy pracuje, najdete na stránce Tým.",
     "rangeLabel": "Zobrazit",
     "range": {
       "today": "Dnes",
@@ -9264,6 +9281,16 @@
         "mechanical": "Kontrola",
         "problem": "Problém auta"
       }
+    },
+    "problemsPage": {
+      "title": "Problémy",
+      "intro": "Otevřené problémy vozů. Vezměte si, co umíte opravit, nebo se podívejte, kdo na tom dělá.",
+      "empty": "Žádné otevřené problémy.",
+      "group": {
+        "mine": "Moje",
+        "nobody": "Zatím nikdo",
+        "others": "Někdo na tom dělá"
+      }
     }
   },
   "jobPay": {
@@ -9324,6 +9351,8 @@
     "ratesHelp": "Tyto částky vidí jen manažeři a tato osoba. Dokončená práce si ponechá sazbu, se kterou byla započítána.",
     "perCleaning": "Za úklid",
     "perMechanical": "Za technickou práci",
-    "ratesSaved": "Sazby uloženy."
+    "ratesSaved": "Sazby uloženy.",
+    "myPageTitle": "Moje výplata",
+    "myNone": "Zatím tu nic není. Výplata se tu zobrazí, až vám manažer nastaví sazbu za práci a dokončíte práce."
   }
 }

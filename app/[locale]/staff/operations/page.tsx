@@ -12,7 +12,6 @@ import { getOpsTodo } from '@/lib/staff/operations/getOpsTodo'
 import { getOpsMissedHandovers } from '@/lib/staff/operations/getOpsMissedHandovers'
 import { getOpsPickupsToday } from '@/lib/staff/operations/getOpsPickupsToday'
 import { getOpsUpcomingPickups } from '@/lib/staff/operations/getOpsUpcomingPickups'
-import type { OpsUpcomingPickup } from '@/lib/staff/operations/getOpsUpcomingPickups'
 import { getOpsUpcomingReturns, type OpsUpcomingReturn } from '@/lib/staff/operations/getOpsUpcomingReturns'
 import { getOpsInvoiceReminders } from '@/lib/staff/operations/getOpsInvoiceReminders'
 import { getOpsBlockedVehicles } from '@/lib/staff/operations/getOpsBlockedVehicles'
@@ -103,7 +102,7 @@ export default async function OperationsPage({
   // Managers get the whole page; cleaners and mechanics a short one: no To do (money, contracts),
   // no guest reminders (they hold the guest's portal link), no Check dates (prices), no booking or
   // block buttons on the calendar, and no guest names or phones.
-  const { manager } = await opsViewer()
+  const { manager, handovers } = await opsViewer()
   const none = async () => [] as never[]
   const loaders = [
     { name: 'getOpsPickupsToday',      fn: getOpsPickupsToday },
@@ -321,50 +320,18 @@ export default async function OperationsPage({
     .slice(0, 5)
     .map((item) => ({ ...item, summary: compact(item), grouped: item.chips.some((c) => c.kind) }))
 
-  // Build the Next pickup tile feed: today's active pickups first, then upcoming.
-  // This ensures pickups that are happening now or are overdue stay visible.
-  // Exclude bookings whose handover is already done — they belong in On Rent Now.
-  const todayPickupsAsUpcoming: OpsUpcomingPickup[] = pickups.filter((p) => p.handoverStatus !== 'completed').map((p) => ({
-    id: p.id,
-    bookingNumber: p.bookingNumber,
-    customerName: p.customerName,
-    vehicleName: p.vehicleName,
-    pickupAt: p.pickupAt,
-    returnAt: null,
-    nights: null,
-    opsFlag: p.opsFlag,
-    opsPriority: p.opsPriority,
-    daysUntil: 0,
-    nextAction: p.nextAction ?? null,
-    hoursToPickup: p.hoursToPickup ?? null,
-    vehicleBlocked: p.vehicleBlocked ?? false,
-    hasBlockingIssue: p.hasBlockingIssue,
-    hasAttentionIssue: false,
-    hasUrgentIssue: p.hasBlockingIssue,
-    hasExpiredCompliance: p.hasExpiredCompliance,
-    hasOpenVehicleIssue: p.hasOpenVehicleIssue,
-    vehicleStatus: p.vehicleStatus,
-    vehicleId: p.vehicleId,
-    openVehicleIssueChecklistInstanceId: p.openVehicleIssueChecklistInstanceId,
-    guestCount: null,
-    hasPets: false,
-    hasAirportPickup: false,
-    hasExtraDriver: false,
-    handoverDone: p.handoverStatus === 'completed',
-    prepDone: p.vehicleStatus === 'ready',
-    expiredComplianceName: p.expiredComplianceName,
-    openVehicleIssueTitle: p.openVehicleIssueTitle,
-    openVehicleIssueIsChecklistFlag: p.openVehicleIssueIsChecklistFlag,
-  }))
   const todayPickupIds = new Set(pickups.map((p) => p.id))
   const overdueUpcoming = upcomingPickups.filter((p) => !todayPickupIds.has(p.id) && p.daysUntil < 0)
   // Usability audit 2026-12-31: no full card for a pickup weeks away; the next two weeks only.
   const futureUpcoming = upcomingPickups.filter((p) => !todayPickupIds.has(p.id) && p.daysUntil >= 0 && p.daysUntil <= 14)
+  // Cowork staff plan (Kevin 2027-01-01): no repeats. Today's handovers and returns are rows in the
+  // Today list at the top, so Next up leaves them out (a pickup not flagged as today's, e.g. just after
+  // midnight in the company's zone, and an overdue one stay).
   const nextPickups = [
     ...overdueUpcoming,
-    ...todayPickupsAsUpcoming,
     ...futureUpcoming,
   ].slice(0, 3)
+  const nextReturns = upcomingReturns.filter((r) => r.daysUntil >= 1).slice(0, 3)
 
   const demoBanner = isAlpineDemo ? (
     <div
@@ -451,6 +418,7 @@ export default async function OperationsPage({
           {/* Today list (usability audit, Kevin 2026-12-31): the day's jobs first, one tap into each. */}
           <OperationsToday
             manager={manager}
+            handovers={handovers}
             locale={locale}
             pickups={pickups}
             today={todayJobs}
@@ -476,7 +444,7 @@ export default async function OperationsPage({
                 { id: 'ops-section-timeline', label: t('arrange.tiles.timeline') },
                 { id: 'ops-section-missed-handovers', label: t('arrange.tiles.missed') },
                 { id: 'ops-section-attention', label: t('arrange.tiles.attention') },
-                { id: 'ops-section-next-up', label: t('arrange.tiles.nextUp') },
+                ...(handovers ? [{ id: 'ops-section-next-up', label: t('arrange.tiles.nextUp') }] : []),
                 ...(manager ? [{ id: 'ops-section-reminders', label: t('arrange.tiles.reminders') }] : []),
                 { id: 'ops-section-on-rent', label: t('arrange.tiles.onRent') },
               ]}>
@@ -556,10 +524,11 @@ export default async function OperationsPage({
                     </div>
                   </div>
                 )}
+                {handovers && (
                 <div id="ops-section-next-up">
                   <OperationsNextUp
                     pickups={nextPickups}
-                    returns={upcomingReturns.slice(0, 3)}
+                    returns={nextReturns}
                     companyTimezone={timelineData.companyTimezone}
                     preArrivalReminders={invoiceReminders.filter(r => r.type === 'pre_arrival')}
                     returnPrepReminders={invoiceReminders.filter(r => r.type === 'return_prep')}
@@ -567,6 +536,7 @@ export default async function OperationsPage({
                     today={timelineData.today}
                   />
                 </div>
+                )}
 
                 {manager && (
                   <div id="ops-section-reminders">

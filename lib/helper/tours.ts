@@ -122,7 +122,8 @@ export const TOURS: Tour[] = [
     ],
   },
   {
-    id: 'availability', path: /^\/staff\/availability\/?$/, stops: [
+    // Time off has its own page (Cowork staff plan, 2027-01-01).
+    id: 'availability', path: /^\/staff\/time-off\/?$/, stops: [
       { key: 'form', target: tid('avail-form') },
       { key: 'mine', target: tid('avail-mine') },
       { key: 'month', target: tid('avail-month') },

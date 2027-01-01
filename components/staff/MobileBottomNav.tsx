@@ -8,12 +8,12 @@ import { createClient } from '@/lib/supabase/client'
 import { clearOfflinePages } from '@/lib/offline/pagesCache'
 import { useTheme } from '@/contexts/ThemeContext'
 import { usePendingRequestCount } from './usePendingRequestCount'
-import { useCanManage } from './useCanManage'
+import { useCanManage, useStaffKind } from './useCanManage'
 import { usePendingTimeOffCount } from './usePendingTimeOffCount'
 import TextSizeControl from '@/components/staff/TextSizeControl'
 
 // Paths that are "owned" by the More sheet
-const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing', '/staff/requests', '/staff/reports', '/staff/vouchers', '/staff/availability', '/staff/setup', '/staff/guest-content']
+const MORE_SECTION_PREFIXES = ['/staff/time-off', '/staff/pay', '/staff/problems', '/staff/checklists', '/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing', '/staff/requests', '/staff/reports', '/staff/vouchers', '/staff/availability', '/staff/setup', '/staff/guest-content']
 
 // Auth/unauthenticated pages where the nav should not appear
 const AUTH_PATH_FRAGMENTS = ['/staff/login', '/staff/reset', '/staff/invite']
@@ -70,6 +70,25 @@ function ChecklistsIcon({ active }: { active: boolean }) {
   )
 }
 
+function JobsIcon({ active }: { active: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <circle cx="11" cy="11" r="8.5" stroke="currentColor" strokeWidth="1.6" fill={active ? 'rgb(var(--brand) / 0.15)' : 'none'}/>
+      <path d="M11 6.5V11l3 2" stroke={active ? 'rgb(var(--brand))' : 'currentColor'} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  )
+}
+
+function ProblemsIcon({ active }: { active: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <path d="M11 2.5L20 18.5H2L11 2.5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" fill={active ? 'rgb(var(--brand) / 0.15)' : 'none'}/>
+      <path d="M11 8.5v4.5" stroke={active ? 'rgb(var(--brand))' : 'currentColor'} strokeWidth="1.6" strokeLinecap="round"/>
+      <circle cx="11" cy="15.6" r="1" fill={active ? 'rgb(var(--brand))' : 'currentColor'}/>
+    </svg>
+  )
+}
+
 function MoreIcon({ active }: { active: boolean }) {
   const color = active ? 'rgb(var(--brand))' : 'currentColor'
   return (
@@ -93,6 +112,10 @@ export default function MobileBottomNav() {
   const canManage = useCanManage()
   const manager = canManage === true
   const pendingTimeOff = usePendingTimeOffCount(manager) // staff blocks waiting for approval (177)
+  // Menus per type (Cowork staff plan, Kevin 2027-01-01): cleaners and mechanics get Today · My jobs ·
+  // (Problems for mechanics) · Vehicles · More; no Bookings. Managers keep the full bar.
+  const kind = useStaffKind()
+  const worker = kind !== null && !kind.manager
 
   // Hide on auth/non-authenticated pages
   if (AUTH_PATH_FRAGMENTS.some(f => pathname.includes(f))) return null
@@ -100,23 +123,36 @@ export default function MobileBottomNav() {
   const coreAccess = company?.core_operations_access ?? true
   const reviewFunnelAccess = company?.review_funnel_access ?? true
 
-  const isMoreActive = MORE_SECTION_PREFIXES.some(p => pathname.includes(p))
-
-  const tabs = [
-    ...(coreAccess ? [
+  const tabs: { key: string; href: string; Icon: (p: { active: boolean }) => React.ReactElement; label?: string }[] = [
+    ...(coreAccess && worker ? [
+      { key: 'operations',   href: `/${locale}/staff/operations`,   Icon: OperationsIcon, label: 'today' },
+      { key: 'availability', href: `/${locale}/staff/availability`, Icon: JobsIcon },
+      ...(kind?.mechanic ? [{ key: 'problems', href: `/${locale}/staff/problems`, Icon: ProblemsIcon }] : []),
+      { key: 'vehicles',     href: `/${locale}/staff/vehicles`,     Icon: VehiclesIcon },
+    ] : coreAccess ? [
       { key: 'operations', href: `/${locale}/staff/operations`, Icon: OperationsIcon },
       { key: 'bookings',   href: `/${locale}/staff/bookings`,   Icon: BookingsIcon   },
       { key: 'vehicles',   href: `/${locale}/staff/vehicles`,   Icon: VehiclesIcon   },
       { key: 'checklists', href: `/${locale}/staff/checklists`, Icon: ChecklistsIcon },
     ] : []),
   ]
+  const onTab = tabs.some(({ href }) => pathname === href || pathname.startsWith(href + '/'))
+  const isMoreActive = !onTab && MORE_SECTION_PREFIXES.some(p => pathname.includes(p))
 
   // Quick tidy (usability audit 2026-12-31): daily pages first, set-up pages under their own heading.
   const moreLinksAll: { key: string; href: string }[] = [
     ...(coreAccess ? [
       // Requests and Clients hold guest contact details and prices: managers only (Kevin 2027-01-01).
       ...(manager ? [{ key: 'requests', href: `/${locale}/staff/requests` }] : []),
-      { key: 'availability', href: `/${locale}/staff/availability` },
+      ...(worker ? [
+        { key: 'timeOff',    href: `/${locale}/staff/time-off`   },
+        { key: 'pay',        href: `/${locale}/staff/pay`        },
+        ...(kind?.mechanic ? [] : [{ key: 'problems', href: `/${locale}/staff/problems` }]),
+        { key: 'checklists', href: `/${locale}/staff/checklists` },
+      ] : [
+        { key: 'availability', href: `/${locale}/staff/availability` },
+        { key: 'problems',     href: `/${locale}/staff/problems`     },
+      ]),
       ...(manager ? [{ key: 'team', href: `/${locale}/staff/team` }] : []),
       ...(manager ? [{ key: 'customers', href: `/${locale}/staff/customers` }] : []),
       // Set-up and company pages are for managers only.
@@ -139,7 +175,7 @@ export default function MobileBottomNav() {
     ] : []),
     { key: 'notifications', href: `/${locale}/staff/settings/notifications` },
   ]
-  const DAILY = new Set(['requests', 'availability', 'customers', 'reports', 'vouchers'])
+  const DAILY = new Set(['requests', 'availability', 'problems', 'timeOff', 'pay', 'checklists', 'customers', 'reports', 'vouchers'])
   const moreLinks = [...moreLinksAll.filter(l => DAILY.has(l.key)), ...moreLinksAll.filter(l => !DAILY.has(l.key))]
   const firstSetup = moreLinks.find(l => !DAILY.has(l.key))?.key
   const hasDaily = moreLinks.some(l => DAILY.has(l.key))
@@ -273,7 +309,7 @@ export default function MobileBottomNav() {
                 {key === 'requests' && pendingRequests > 0 && (
                   <span data-testid="nav-requests-count" style={{ marginLeft: 8, padding: '0 7px', borderRadius: 999, fontSize: '12px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingRequests}</span>
                 )}
-                {key === 'availability' && pendingTimeOff > 0 && (
+                {key === 'team' && pendingTimeOff > 0 && (
                   <span data-testid="nav-availability-count" style={{ marginLeft: 8, padding: '0 7px', borderRadius: 999, fontSize: '12px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingTimeOff}</span>
                 )}
               </Link>
@@ -327,7 +363,7 @@ export default function MobileBottomNav() {
         }}
         aria-label="Main navigation"
       >
-        {tabs.map(({ key, href, Icon }) => {
+        {tabs.map(({ key, href, Icon, label }) => {
           const isActive = pathname === href || pathname.startsWith(href + '/')
           return (
             <Link
@@ -353,7 +389,7 @@ export default function MobileBottomNav() {
             >
               <Icon active={isActive} />
               {/* Settings audit fix 8: the 5-tab bar keeps the short word; menus and the page say "Vehicle condition". */}
-              {t(key === 'checklists' ? 'checklistsShort' : key)}
+              {t(label ?? (key === 'checklists' ? 'checklistsShort' : key))}
             </Link>
           )
         })}

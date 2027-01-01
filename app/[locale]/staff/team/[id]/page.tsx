@@ -25,6 +25,7 @@ interface StaffProfile {
   can_mechanical: boolean;
   can_override_prices: boolean;
   is_trainee?: boolean;
+  can_handover?: boolean;
   photo_url: string | null;
   phone: string | null;
   email: string | null;
@@ -42,6 +43,7 @@ interface StaffFormData {
   can_mechanical: boolean;
   can_override_prices: boolean;
   is_trainee?: boolean;
+  can_handover?: boolean;
   photo_url: string;
   phone: string;
   email: string;
@@ -128,7 +130,7 @@ export default function StaffMemberPage() {
 
         const { data, error } = await supabase
           .from("staff_profiles")
-          .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, is_trainee, photo_url, phone, email, notes, active")
+          .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, is_trainee, can_handover, photo_url, phone, email, notes, active")
           .eq("profile_id", staffId)
           .eq("company_id", currentUserProfile.company_id)
           .single();
@@ -151,6 +153,7 @@ export default function StaffMemberPage() {
           can_mechanical: data.can_mechanical || false,
           can_override_prices: data.can_override_prices || false,
           is_trainee: data.is_trainee || false,
+          can_handover: data.can_handover !== false,
           photo_url: data.photo_url || "",
           phone: data.phone || "",
           email: data.email || "",
@@ -172,7 +175,7 @@ export default function StaffMemberPage() {
     const supabase = createClient();
     const { data } = await supabase
       .from("staff_profiles")
-      .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, is_trainee, photo_url, phone, email, notes, active")
+      .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, is_trainee, can_handover, photo_url, phone, email, notes, active")
       .eq("profile_id", staffId)
       .eq("company_id", companyId)
       .single();
@@ -299,6 +302,7 @@ export default function StaffMemberPage() {
         can_mechanical: member.can_mechanical || false,
         can_override_prices: member.can_override_prices || false,
         is_trainee: member.is_trainee || false,
+        can_handover: member.can_handover !== false,
         photo_url: member.photo_url || "",
         phone: member.phone || "",
         email: member.email || "",
@@ -365,6 +369,8 @@ export default function StaffMemberPage() {
           ...(isAdmin ? { can_override_prices: formData.can_override_prices } : {}),
           // Trainees (239): join any cleaning on top of the places; managers only (the database checks too).
           ...(isAdmin ? { is_trainee: formData.is_trainee === true } : {}),
+          // Handovers (246): managers only (the database checks too).
+          ...(isAdmin ? { can_handover: formData.can_handover !== false } : {}),
           photo_url: formData.photo_url || null,
           phone: formData.phone || null,
           email: formData.email || null,
@@ -423,7 +429,7 @@ export default function StaffMemberPage() {
 
       const { data } = await supabase
         .from("staff_profiles")
-        .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, is_trainee, photo_url, phone, email, notes, active")
+        .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, is_trainee, can_handover, photo_url, phone, email, notes, active")
         .eq("profile_id", staffId)
         .eq("company_id", companyId)
         .single();

@@ -23,6 +23,33 @@ function askCanManage(): Promise<boolean> {
   return answer
 }
 
+// Menus per type (Cowork staff plan, Kevin 2027-01-01): managers keep the full menus; other staff
+// get their own bar, with Problems for mechanics. null while loading.
+export type StaffKind = { manager: boolean; mechanic: boolean }
+let kindShared: { at: number; answer: Promise<StaffKind> } | null = null
+function askKind(): Promise<StaffKind> {
+  if (kindShared && Date.now() - kindShared.at < 15_000) return kindShared.answer
+  const answer = (async () => {
+    const { data: { user } } = await getUserShared()
+    if (!user) return { manager: false, mechanic: false }
+    const { data } = await getStaffProfileShared(user.id)
+    return { manager: !!data && (data.role === 'admin' || data.can_manage === true), mechanic: data?.can_mechanical === true }
+  })()
+  answer.catch(() => { kindShared = null })
+  kindShared = { at: Date.now(), answer }
+  return answer
+}
+
+export function useStaffKind(): StaffKind | null {
+  const [kind, setKind] = useState<StaffKind | null>(null)
+  useEffect(() => {
+    let alive = true
+    askKind().then((v) => { if (alive) setKind(v) }, () => { if (alive) setKind({ manager: false, mechanic: false }) })
+    return () => { alive = false }
+  }, [])
+  return kind
+}
+
 export function useCanManage(): boolean | null {
   const [canManage, setCanManage] = useState<boolean | null>(null)
   useEffect(() => {

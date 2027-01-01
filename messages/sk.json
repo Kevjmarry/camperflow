@@ -170,8 +170,8 @@
     "overLimitChip": "Nad limitom plánu",
     "loginEmailHint": "Registrovali ste sa so zdieľanou adresou?",
     "changeLoginEmail": "Zmeniť môj prihlasovací e-mail",
-    "availabilityHint": "Voľno a dostupnosť tímu:",
-    "availabilityLink": "Dostupnosť tímu",
+    "availabilityHint": "Práce a problémy celého tímu:",
+    "availabilityLink": "Práce tímu",
     "supportBadge": "Podpora CamperFlow"
   },
   "vehicleDetail": {
@@ -640,7 +640,11 @@
       "checklistsShort": "Stav",
       "groupDaily": "Každý deň",
       "groupSetup": "Nastavenie",
-      "vouchers": "Poukážky"
+      "vouchers": "Poukážky",
+      "today": "Dnes",
+      "problems": "Problémy",
+      "timeOff": "Voľno",
+      "pay": "Moja výplata"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",
@@ -1024,7 +1028,13 @@
         "blocking": "nemôže vyjsť",
         "openProblem": "Otvoriť problém",
         "needTimeOff": "{count, plural, one {# voľno na schválenie} few {# voľná na schválenie} other {# voľien na schválenie}}",
-        "needProblems": "{count, plural, one {# problém blokuje auto a nikto ho nerieši} few {# problémy blokujú autá a nikto ich nerieši} other {# problémov blokuje autá a nikto ich nerieši}}"
+        "needProblems": "{count, plural, one {# problém blokuje auto a nikto ho nerieši} few {# problémy blokujú autá a nikto ich nerieši} other {# problémov blokuje autá a nikto ich nerieši}}",
+        "mineTitle": "Moje:",
+        "mineJobs": "{count, plural, =0 {žiadna práca v najbližších 7 dňoch} one {# práca v najbližších 7 dňoch} few {# práce v najbližších 7 dňoch} other {# prác v najbližších 7 dňoch}}",
+        "mineProblems": "{count, plural, one {# problém na opravu} few {# problémy na opravu} other {# problémov na opravu}}",
+        "mineTimeOff": "Voľno",
+        "mineTimeOffPending": "Voľno ({count} čaká)",
+        "minePay": "Moja výplata"
       }
     },
     "checklistsPage": {
@@ -1743,7 +1753,8 @@
       "notes": "Poznámky",
       "active": "Aktívny",
       "canOverridePrices": "Môže meniť ceny na rezerváciách",
-      "isTrainee": "Zaškoľovaný (pridá sa k akémukoľvek upratovaniu, nad rámec miest)"
+      "isTrainee": "Zaškoľovaný (pridá sa k akémukoľvek upratovaniu, nad rámec miest)",
+      "canHandover": "Môže robiť odovzdania a vrátenia"
     },
     "errors": {
       "profileNotFound": "Profil používateľa sa nenašiel",
@@ -7360,12 +7371,18 @@
       "approvalChange": "Zmeniť na stránke Tím",
       "approvalOffLeftover": "{n, plural, one {# žiadosť prišla, keď bolo schvaľovanie zapnuté, a stále čaká na odpoveď.} few {# žiadosti prišli, keď bolo schvaľovanie zapnuté, a stále čakajú na odpoveď.} other {# žiadostí prišlo, keď bolo schvaľovanie zapnuté, a stále čakajú na odpoveď.}}"
     },
-    "notNeeded": "Administrátori a manažéri dostupnosť nepotrebujú: voľno si blokujú len upratovači, mechanici a ostatní zamestnanci. Tu vidíte kalendár tímu a schvaľujete ich žiadosti. Ak aj upratujete alebo opravujete dodávky, na stránke Tím si zaškrtnite Upratovanie alebo Mechanik.",
+    "notNeeded": "Administrátori a manažéri tu voľno nepotrebujú: čas si blokujú len upratovači, mechanici a ostatní zamestnanci. Ich žiadosti schvaľujete na stránke Tím. Ak aj upratujete alebo opravujete autá, zaškrtnite si na stránke Tím Upratovanie alebo Mechanika.",
     "tabs": {
       "label": "Práce",
       "mine": "Moje",
       "team": "Tím"
-    }
+    },
+    "moreLabel": "Vaše ďalšie stránky",
+    "linkTimeOff": "Voľno",
+    "linkPay": "Moja výplata",
+    "teamHint": "Ako sa rozdeľujú práce, kto kedy pracuje a voľno na schválenie nájdete na stránke Tím.",
+    "teamLink": "Otvoriť Tím",
+    "timeOffTitle": "Voľno"
   },
   "bookingFreeStay": {
     "title": "Osobitná dohoda (priatelia, rodina a zamestnanci)",
@@ -9201,7 +9218,7 @@
     "windowTime": "{from}–{to}",
     "cantDo": "Nemôžem",
     "teamTitle": "Práce tímu",
-    "teamIntro": "Upratovania, kontroly a problémy áut celého tímu. Rozdeľte ich a pozrite, kto kedy pracuje.",
+    "teamIntro": "Upratovania, kontroly a problémy áut celého tímu. Tu ich rozdeľte; kto kedy pracuje, nájdete na stránke Tím.",
     "rangeLabel": "Zobraziť",
     "range": {
       "today": "Dnes",
@@ -9264,6 +9281,16 @@
         "mechanical": "Kontrola",
         "problem": "Problém auta"
       }
+    },
+    "problemsPage": {
+      "title": "Problémy",
+      "intro": "Otvorené problémy áut. Vezmite si, čo viete opraviť, alebo pozrite, kto na tom robí.",
+      "empty": "Žiadne otvorené problémy.",
+      "group": {
+        "mine": "Moje",
+        "nobody": "Zatiaľ nikto",
+        "others": "Niekto na tom robí"
+      }
     }
   },
   "jobPay": {
@@ -9324,6 +9351,8 @@
     "ratesHelp": "Tieto sumy vidia len manažéri a táto osoba. Dokončená práca si ponechá sadzbu, s ktorou bola započítaná.",
     "perCleaning": "Za upratovanie",
     "perMechanical": "Za technickú prácu",
-    "ratesSaved": "Sadzby uložené."
+    "ratesSaved": "Sadzby uložené.",
+    "myPageTitle": "Moja výplata",
+    "myNone": "Zatiaľ tu nič nie je. Výplata sa tu zobrazí, keď vám manažér nastaví sadzbu za prácu a dokončíte práce."
   }
 }

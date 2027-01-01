@@ -26,9 +26,11 @@ type Row = {
 // Cleaners and mechanics (manager false, Kevin 2027-01-01): no guest names, no guest problems (they
 // open the booking, which they can't use), no office lines; their own jobs and van problems stay.
 export default async function OperationsToday({
-  locale, pickups, today, requests, officeJobs, tomorrow, onRent, companyTimezone, manager = true,
+  locale, pickups, today, requests, officeJobs, tomorrow, onRent, companyTimezone, manager = true, handovers = true,
 }: {
   manager?: boolean
+  /** 246 "Can do handovers": without it no handover / return rows and no "tomorrow" link. */
+  handovers?: boolean
   locale: string
   pickups: OpsPickup[]
   today: OpsToday
@@ -46,7 +48,7 @@ export default async function OperationsToday({
   const jobCount = jobs.manager ? jobs.cleaning + jobs.mechanical : 0
   const needYou = manager ? today.needYou.timeOff + today.needYou.problems : 0
 
-  const rows: Row[] = [
+  const rows: Row[] = !handovers ? [] : [
     ...pickups.filter((p) => p.handoverStatus !== 'completed').map((p): Row => ({
       key: `h-${p.id}`, at: p.pickupAt, kind: 'handover',
       title: [p.vehicleName, manager ? p.customerName : ''].filter(Boolean).join(' · '), sub: p.bookingNumber,
@@ -147,7 +149,7 @@ export default async function OperationsToday({
             </Link>
           )}
           {needYou > 0 && (
-            <Link href={`${base}/availability?tab=team`} data-testid="ops-today-need-you" data-time-off={today.needYou.timeOff} data-problems={today.needYou.problems}
+            <Link href={today.needYou.problems ? `${base}/problems` : `${base}/team`} data-testid="ops-today-need-you" data-time-off={today.needYou.timeOff} data-problems={today.needYou.problems}
               style={{ fontWeight: 600, color: today.needYou.problems ? 'rgb(var(--danger))' : 'rgb(var(--brand))' }}>
               {[
                 today.needYou.timeOff ? t('needTimeOff', { count: today.needYou.timeOff }) : '',
@@ -163,8 +165,28 @@ export default async function OperationsToday({
         </div>
       )}
 
+      {/* A manager who also cleans or fixes vans (Kevin 2027-01-01): their own work in one line. */}
+      {manager && today.mine && (
+        <div data-testid="ops-today-mine" data-jobs={today.mine.jobs} data-problems={today.mine.problems} data-time-off={today.mine.timeOffPending}
+          style={{ display: 'flex', gap: 'var(--space-2) var(--space-4)', flexWrap: 'wrap', alignItems: 'baseline', fontSize: '14px', borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-3)' }}>
+          <strong style={{ color: 'rgb(var(--text))' }}>{t('mineTitle')}</strong>
+          <Link href={`${base}/availability?tab=mine`} data-testid="ops-today-mine-jobs" style={{ color: 'rgb(var(--brand))', fontWeight: 600 }}>
+            {t('mineJobs', { count: today.mine.jobs })} ›
+          </Link>
+          {today.mine.problems > 0 && (
+            <Link href={`${base}/problems`} data-testid="ops-today-mine-problems" style={{ color: 'rgb(var(--brand))', fontWeight: 600 }}>
+              {t('mineProblems', { count: today.mine.problems })} ›
+            </Link>
+          )}
+          <Link href={`${base}/time-off`} data-testid="ops-today-mine-time-off" style={{ color: 'rgb(var(--brand))' }}>
+            {today.mine.timeOffPending > 0 ? t('mineTimeOffPending', { count: today.mine.timeOffPending }) : t('mineTimeOff')} ›
+          </Link>
+          <Link href={`${base}/pay`} data-testid="ops-today-mine-pay" style={{ color: 'rgb(var(--brand))' }}>{t('minePay')} ›</Link>
+        </div>
+      )}
+
       <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap', fontSize: '14px' }}>
-        <a href="#ops-section-next-up" data-testid="ops-today-tomorrow" style={{ color: 'rgb(var(--brand))' }}>{t('tomorrow', { count: tomorrow })} ›</a>
+        {handovers && <a href="#ops-section-next-up" data-testid="ops-today-tomorrow" style={{ color: 'rgb(var(--brand))' }}>{t('tomorrow', { count: tomorrow })} ›</a>}
         <a href="#ops-section-on-rent" data-testid="ops-today-on-rent" style={{ color: 'rgb(var(--brand))' }}>{t('onRent', { count: onRent })} ›</a>
         <a href="#ops-section-timeline" data-testid="ops-today-calendar" style={{ color: 'rgb(var(--brand))' }}>{t('calendar')} ›</a>
       </div>

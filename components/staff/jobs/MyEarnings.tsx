@@ -16,7 +16,8 @@ const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', ga
 const tile: React.CSSProperties = { border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', padding: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }
 const muted: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: 13 }
 
-export default function MyEarnings() {
+// showEmpty (My pay page): a line instead of nothing for someone with no pay yet.
+export default function MyEarnings({ showEmpty = false }: { showEmpty?: boolean } = {}) {
   const t = useTranslations('jobPay')
   const lang = useLocale()
   const tz = useTheme().company?.company_timezone || undefined
@@ -45,9 +46,10 @@ export default function MyEarnings() {
   }, [supabase, range.from, range.to])
 
   const mine = data?.rows.find((r) => r.mine)
-  if (!data || !mine) return null
-  const hasPay = mine.per_cleaning != null || mine.per_mechanical != null || mine.cleanings + mine.mechanical > 0 || mine.balance !== 0 || data.jobs.length > 0
-  if (!hasPay) return null
+  const hasPay = !!mine && (mine.per_cleaning != null || mine.per_mechanical != null || mine.cleanings + mine.mechanical > 0 || mine.balance !== 0 || (data?.jobs.length ?? 0) > 0)
+  if (!data || !mine || !hasPay) {
+    return showEmpty && data ? <p data-testid="my-earnings-none" style={muted}>{t('myNone')}</p> : null
+  }
   const money = (n: number) => payMoney(Number(n), data.currency, lang)
 
   return (

@@ -170,8 +170,8 @@
     "overLimitChip": "Ponad limit planu",
     "loginEmailHint": "Zarejestrowano się wspólnym adresem?",
     "changeLoginEmail": "Zmień mój e-mail logowania",
-    "availabilityHint": "Wolne i dostępność zespołu:",
-    "availabilityLink": "Dostępność zespołu",
+    "availabilityHint": "Prace i problemy całego zespołu:",
+    "availabilityLink": "Prace zespołu",
     "supportBadge": "Wsparcie CamperFlow"
   },
   "vehicleDetail": {
@@ -640,7 +640,11 @@
       "checklistsShort": "Stan",
       "groupDaily": "Na co dzień",
       "groupSetup": "Konfiguracja",
-      "vouchers": "Vouchery"
+      "vouchers": "Vouchery",
+      "today": "Dziś",
+      "problems": "Problemy",
+      "timeOff": "Wolne",
+      "pay": "Moja wypłata"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -1024,7 +1028,13 @@
         "blocking": "nie może wyjechać",
         "openProblem": "Otwórz usterkę",
         "needTimeOff": "{count, plural, one {# wolne do zatwierdzenia} few {# wolne do zatwierdzenia} other {# wolnych do zatwierdzenia}}",
-        "needProblems": "{count, plural, one {# usterka blokuje auto, nikt się nią nie zajmuje} few {# usterki blokują auta, nikt się nimi nie zajmuje} other {# usterek blokuje auta, nikt się nimi nie zajmuje}}"
+        "needProblems": "{count, plural, one {# usterka blokuje auto, nikt się nią nie zajmuje} few {# usterki blokują auta, nikt się nimi nie zajmuje} other {# usterek blokuje auta, nikt się nimi nie zajmuje}}",
+        "mineTitle": "Moje:",
+        "mineJobs": "{count, plural, =0 {brak prac w najbliższych 7 dniach} one {# praca w najbliższych 7 dniach} few {# prace w najbliższych 7 dniach} other {# prac w najbliższych 7 dniach}}",
+        "mineProblems": "{count, plural, one {# problem do naprawy} few {# problemy do naprawy} other {# problemów do naprawy}}",
+        "mineTimeOff": "Wolne",
+        "mineTimeOffPending": "Wolne ({count} czeka)",
+        "minePay": "Moja wypłata"
       }
     },
     "checklistsPage": {
@@ -1743,7 +1753,8 @@
       "notes": "Notatki",
       "active": "Aktywny",
       "canOverridePrices": "Może zmieniać ceny w rezerwacjach",
-      "isTrainee": "Praktykant (dołącza do każdego sprzątania, ponad limit miejsc)"
+      "isTrainee": "Praktykant (dołącza do każdego sprzątania, ponad limit miejsc)",
+      "canHandover": "Może robić wydania i zwroty"
     },
     "errors": {
       "profileNotFound": "Nie znaleziono profilu użytkownika",
@@ -7360,12 +7371,18 @@
       "approvalChange": "Zmień na stronie Zespół",
       "approvalOffLeftover": "{n, plural, one {# prośba przyszła, gdy zatwierdzanie było włączone, i nadal czeka na odpowiedź.} few {# prośby przyszły, gdy zatwierdzanie było włączone, i nadal czekają na odpowiedź.} other {# próśb przyszło, gdy zatwierdzanie było włączone, i nadal czeka na odpowiedź.}}"
     },
-    "notNeeded": "Administratorzy i menedżerowie nie potrzebują dostępności: czas wolny blokują tylko sprzątający, mechanicy i pozostali pracownicy. Tu widzisz kalendarz zespołu i zatwierdzasz ich prośby. Jeśli sam też sprzątasz lub naprawiasz kampery, zaznacz u siebie Sprzątanie lub Mechanik na stronie Zespół.",
+    "notNeeded": "Administratorzy i menedżerowie nie potrzebują tu wolnego: czas blokują tylko sprzątający, mechanicy i pozostali pracownicy. Ich prośby zatwierdzasz na stronie Zespół. Jeśli też sprzątasz lub naprawiasz pojazdy, zaznacz dla siebie Sprzątanie lub Mechanika na stronie Zespół.",
     "tabs": {
       "label": "Zadania",
       "mine": "Moje",
       "team": "Zespół"
-    }
+    },
+    "moreLabel": "Twoje pozostałe strony",
+    "linkTimeOff": "Wolne",
+    "linkPay": "Moja wypłata",
+    "teamHint": "Sposób przydzielania prac, kto kiedy pracuje i wolne do zatwierdzenia znajdziesz na stronie Zespół.",
+    "teamLink": "Otwórz Zespół",
+    "timeOffTitle": "Wolne"
   },
   "bookingFreeStay": {
     "title": "Specjalne porozumienie (przyjaciele, rodzina i pracownicy)",
@@ -9201,7 +9218,7 @@
     "windowTime": "{from}–{to}",
     "cantDo": "Nie mogę",
     "teamTitle": "Zadania zespołu",
-    "teamIntro": "Sprzątania, przeglądy i usterki aut całego zespołu. Przydzielaj je i zobacz, kto kiedy pracuje.",
+    "teamIntro": "Sprzątania, przeglądy i problemy pojazdów całego zespołu. Tu je przydzielasz; kto kiedy pracuje, znajdziesz na stronie Zespół.",
     "rangeLabel": "Pokaż",
     "range": {
       "today": "Dziś",
@@ -9264,6 +9281,16 @@
         "mechanical": "Przegląd",
         "problem": "Usterka auta"
       }
+    },
+    "problemsPage": {
+      "title": "Problemy",
+      "intro": "Otwarte problemy pojazdów. Weź ten, który umiesz naprawić, albo zobacz, kto się nim zajmuje.",
+      "empty": "Brak otwartych problemów.",
+      "group": {
+        "mine": "Moje",
+        "nobody": "Jeszcze nikt",
+        "others": "Ktoś się tym zajmuje"
+      }
     }
   },
   "jobPay": {
@@ -9324,6 +9351,8 @@
     "ratesHelp": "Te kwoty widzą tylko menedżerowie i ta osoba. Ukończone zadanie zachowuje stawkę, z którą zostało policzone.",
     "perCleaning": "Za sprzątanie",
     "perMechanical": "Za zadanie mechaniczne",
-    "ratesSaved": "Stawki zapisane."
+    "ratesSaved": "Stawki zapisane.",
+    "myPageTitle": "Moja wypłata",
+    "myNone": "Na razie nic tu nie ma. Wypłata pojawi się tu, gdy menedżer ustawi stawkę za pracę i zakończysz prace."
   }
 }

@@ -170,8 +170,8 @@
     "overLimitChip": "Über Planlimit",
     "loginEmailHint": "Mit einer gemeinsamen Adresse registriert?",
     "changeLoginEmail": "Meine Anmelde-E-Mail ändern",
-    "availabilityHint": "Freie Zeiten und Verfügbarkeit des Teams:",
-    "availabilityLink": "Verfügbarkeit des Teams",
+    "availabilityHint": "Aufgaben und Probleme des ganzen Teams:",
+    "availabilityLink": "Team-Aufgaben",
     "supportBadge": "CamperFlow-Support"
   },
   "vehicleDetail": {
@@ -640,7 +640,11 @@
       "checklistsShort": "Zustand",
       "groupDaily": "Täglich",
       "groupSetup": "Einrichtung",
-      "vouchers": "Gutscheine"
+      "vouchers": "Gutscheine",
+      "today": "Heute",
+      "problems": "Probleme",
+      "timeOff": "Freie Tage",
+      "pay": "Mein Lohn"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -1024,7 +1028,13 @@
         "blocking": "kann nicht raus",
         "openProblem": "Problem öffnen",
         "needTimeOff": "{count, plural, one {# Freistellung zu genehmigen} other {# Freistellungen zu genehmigen}}",
-        "needProblems": "{count, plural, one {# Problem blockiert ein Fahrzeug, niemand kümmert sich} other {# Probleme blockieren Fahrzeuge, niemand kümmert sich}}"
+        "needProblems": "{count, plural, one {# Problem blockiert ein Fahrzeug, niemand kümmert sich} other {# Probleme blockieren Fahrzeuge, niemand kümmert sich}}",
+        "mineTitle": "Meins:",
+        "mineJobs": "{count, plural, =0 {keine Aufgaben in den nächsten 7 Tagen} one {# Aufgabe in den nächsten 7 Tagen} other {# Aufgaben in den nächsten 7 Tagen}}",
+        "mineProblems": "{count, plural, one {# Problem zu beheben} other {# Probleme zu beheben}}",
+        "mineTimeOff": "Freie Tage",
+        "mineTimeOffPending": "Freie Tage ({count} offen)",
+        "minePay": "Mein Lohn"
       }
     },
     "checklistsPage": {
@@ -1743,7 +1753,8 @@
       "notes": "Notizen",
       "active": "Aktiv",
       "canOverridePrices": "Darf Preise in Buchungen ändern",
-      "isTrainee": "Azubi (macht bei jeder Reinigung mit, zusätzlich zu den Plätzen)"
+      "isTrainee": "Azubi (macht bei jeder Reinigung mit, zusätzlich zu den Plätzen)",
+      "canHandover": "Darf Übergaben und Rücknahmen machen"
     },
     "errors": {
       "profileNotFound": "Benutzerprofil nicht gefunden",
@@ -7360,12 +7371,18 @@
       "approvalChange": "Auf der Team-Seite ändern",
       "approvalOffLeftover": "{n, plural, one {# Anfrage kam, als die Freigabe an war, und wartet noch auf Ihre Antwort.} other {# Anfragen kamen, als die Freigabe an war, und warten noch auf Ihre Antwort.}}"
     },
-    "notNeeded": "Admins und Manager brauchen keine Verfügbarkeit: Nur Reinigungskräfte, Mechaniker und anderes Personal tragen ihre freie Zeit ein. Hier sehen Sie den Teamkalender und genehmigen Anfragen. Wenn Sie selbst auch reinigen oder Vans reparieren, kreuzen Sie auf der Team-Seite Reinigung oder Mechanik für sich an.",
+    "notNeeded": "Admins und Manager brauchen hier keine freien Tage: Nur Reinigungskräfte, Mechaniker und andere Mitarbeitende blockieren ihre Zeit. Ihre Anfragen genehmigen Sie auf der Seite Team. Wenn Sie auch reinigen oder Fahrzeuge reparieren, haken Sie auf der Seite Team Reinigung oder Mechanik für sich an.",
     "tabs": {
       "label": "Aufgaben",
       "mine": "Meine",
       "team": "Team"
-    }
+    },
+    "moreLabel": "Ihre weiteren Seiten",
+    "linkTimeOff": "Freie Tage",
+    "linkPay": "Mein Lohn",
+    "teamHint": "Wie Aufgaben verteilt werden, wer wann arbeitet und freie Tage zum Genehmigen finden Sie auf der Seite Team.",
+    "teamLink": "Team öffnen",
+    "timeOffTitle": "Freie Tage"
   },
   "bookingFreeStay": {
     "title": "Sondervereinbarung (Freunde, Familie & Team)",
@@ -9201,7 +9218,7 @@
     "windowTime": "{from}–{to}",
     "cantDo": "Kann ich nicht",
     "teamTitle": "Team-Aufgaben",
-    "teamIntro": "Reinigungen, Technik-Checks und Fahrzeugprobleme des ganzen Teams. Verteilen Sie sie und sehen Sie, wer wann arbeitet.",
+    "teamIntro": "Reinigungen, Werkstattchecks und Fahrzeugprobleme des ganzen Teams. Hier verteilen; wer wann arbeitet, steht auf der Seite Team.",
     "rangeLabel": "Zeigen",
     "range": {
       "today": "Heute",
@@ -9264,6 +9281,16 @@
         "mechanical": "Technik-Check",
         "problem": "Fahrzeugproblem"
       }
+    },
+    "problemsPage": {
+      "title": "Probleme",
+      "intro": "Offene Fahrzeugprobleme. Übernehmen Sie eins, das Sie beheben können, oder sehen Sie, wer daran arbeitet.",
+      "empty": "Keine offenen Probleme.",
+      "group": {
+        "mine": "Meine",
+        "nobody": "Noch niemand dran",
+        "others": "Jemand ist dran"
+      }
     }
   },
   "jobPay": {
@@ -9324,6 +9351,8 @@
     "ratesHelp": "Nur Manager und diese Person sehen diese Beträge. Ein erledigter Auftrag behält den Satz, mit dem er gezählt wurde.",
     "perCleaning": "Pro Reinigung",
     "perMechanical": "Pro technischem Auftrag",
-    "ratesSaved": "Sätze gespeichert."
+    "ratesSaved": "Sätze gespeichert.",
+    "myPageTitle": "Mein Lohn",
+    "myNone": "Noch nichts da. Ihr Lohn erscheint hier, sobald Ihr Manager einen Satz pro Aufgabe festlegt und Sie Aufgaben abschließen."
   }
 }

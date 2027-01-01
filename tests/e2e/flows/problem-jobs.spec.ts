@@ -112,11 +112,11 @@ test('van page: "I\'ll fix it" makes me the owner; Vehicles shows the open probl
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 
-  // Vehicles list: the van carries the "Open issue" note, whatever its status (Cowork 2027-01-01).
+  // Vehicles list: the van carries the "Open problem" note, whatever its status (Cowork 2027-01-01).
   const { data: v } = await db.from('vehicles').select('lifecycle_status, operational_hold').eq('id', vehicleId!).eq('company_id', DEMO_COMPANY_ID).single();
   if ((v?.lifecycle_status ?? 'active') === 'active' && !v?.operational_hold) {
     await page.goto(`/${LOCALE}/staff/vehicles`);
-    await expect(page.getByTestId(`vehicle-row-${vehicleId}`)).toContainText('Open issue', { timeout: 60_000 });
+    await expect(page.getByTestId(`vehicle-row-${vehicleId}`)).toContainText('Open problem', { timeout: 60_000 });
   }
 });
 
@@ -146,8 +146,12 @@ test('My jobs: my problem is on Mine; on Team it shows its owner and leaves the 
   for (const p of await page.getByTestId('jobs-team-problem').all()) await expect(p).toHaveAttribute('data-unassigned', 'true');
   // The week grid has my row (problem owners are listed even without a trade), with the problem today.
   await page.getByTestId('jobs-filter-unassigned').click(); // filter off again
-  const myRow = page.getByTestId('jobs-week').locator(`[data-testid="jobs-week-row"][data-profile-id="${me.profile_id}"]`);
-  await expect(myRow).toBeVisible({ timeout: 30_000 });
+  const overflowJobs = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflowJobs).toBeLessThanOrEqual(1);
+  // Who works when is on the Team page (Cowork staff plan, 2027-01-01).
+  await page.goto(`/${LOCALE}/staff/team`);
+  const myRow = page.getByTestId('team-week-section').getByTestId('jobs-week').locator(`[data-testid="jobs-week-row"][data-profile-id="${me.profile_id}"]`);
+  await expect(myRow).toBeVisible({ timeout: 60_000 });
   const todayCell = myRow.locator(`[data-testid="jobs-week-cell"][data-date="${new Date(nowMs).toISOString().slice(0, 10)}"]`);
   if (await todayCell.count()) await expect(todayCell).not.toHaveAttribute('data-count', '0');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -175,7 +179,16 @@ test('Operations: my problem is a row on Today; a van-stopping problem with nobo
   const need = page.getByTestId('ops-today-need-you');
   await expect(need).toBeVisible({ timeout: 60_000 });
   expect(Number(await need.getAttribute('data-problems'))).toBeGreaterThanOrEqual(1);
-  await expect(need).toHaveAttribute('href', `/${LOCALE}/staff/availability?tab=team`);
+  await expect(need).toHaveAttribute('href', `/${LOCALE}/staff/problems`);
+  // Problems page (Cowork staff plan, 2027-01-01): it is listed under "Nobody on it yet", marked as stopping the van.
+  await page.goto(`/${LOCALE}/staff/problems`);
+  const prow = page.locator(`[data-testid="problems-row"][data-issue-id="${issueId}"]`);
+  await expect(prow).toBeVisible({ timeout: 60_000 });
+  await expect(prow).toHaveAttribute('data-blocking', 'true');
+  await expect(page.getByTestId('problems-group-nobody').locator(`[data-issue-id="${issueId}"]`)).toHaveCount(1);
+  await expect(prow.getByTestId('problems-van')).toHaveAttribute('href', `/${LOCALE}/staff/vehicles/${vehicleId}#issues`);
+  const overflowP = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflowP).toBeLessThanOrEqual(1);
   await db.from('vehicle_issues').update({ blocking: false }).eq('id', issueId).eq('company_id', DEMO_COMPANY_ID);
 });
 

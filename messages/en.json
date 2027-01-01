@@ -170,8 +170,8 @@
     "overLimitChip": "Over plan limit",
     "loginEmailHint": "Signed up with a shared address?",
     "changeLoginEmail": "Change my login email",
-    "availabilityHint": "Time off and availability of the team:",
-    "availabilityLink": "Team availability",
+    "availabilityHint": "Everyone's jobs and problems:",
+    "availabilityLink": "Team jobs",
     "supportBadge": "CamperFlow support"
   },
   "vehicleDetail": {
@@ -640,7 +640,11 @@
       "checklistsShort": "Condition",
       "groupDaily": "Daily",
       "groupSetup": "Set-up",
-      "vouchers": "Vouchers"
+      "vouchers": "Vouchers",
+      "today": "Today",
+      "problems": "Problems",
+      "timeOff": "Time off",
+      "pay": "My pay"
     },
     "operations": {
       "missedHandovers": {
@@ -748,12 +752,12 @@
       },
       "status": {
         "blockedVehicle": "Blocked vehicle",
-        "blockingChecklistIssue": "Blocking checklist issue",
+        "blockingChecklistIssue": "Blocking checklist problem",
         "expiredCompliance": "Expired vehicle compliance",
-        "openVehicleIssue": "Open vehicle issue",
+        "openVehicleIssue": "Open van problem",
         "readyForPickup": "Ready for pickup",
-        "urgentIssue": "Urgent issue",
-        "attentionIssue": "Attention issue",
+        "urgentIssue": "Urgent problem",
+        "attentionIssue": "Problem to check",
         "handoverComplete": "Handover complete",
         "prepNeeded": "Prep required"
       },
@@ -803,12 +807,12 @@
       "attentionChip": {
         "blocked": "Blocked",
         "operationalHold": "Operational hold",
-        "checklistIssue": "Checklist issue",
+        "checklistIssue": "Checklist problem",
         "expiredCompliance": "Expired vehicle compliance",
         "warningCompliance": "Vehicle compliance due soon",
-        "vehicleIssue": "Vehicle issue",
-        "urgentIssue": "Urgent issue",
-        "attentionIssue": "Attention issue",
+        "vehicleIssue": "Van problem",
+        "urgentIssue": "Urgent problem",
+        "attentionIssue": "Problem to check",
         "expiredPrefix": "Expired",
         "expiringPrefix": "Due soon:",
         "checklistFlag": "Checklist flag",
@@ -1024,7 +1028,13 @@
         "blocking": "can't go out",
         "openProblem": "Open problem",
         "needTimeOff": "{count, plural, one {# time off to approve} other {# time off requests to approve}}",
-        "needProblems": "{count, plural, one {# van problem stops a van, nobody on it} other {# van problems stop vans, nobody on them}}"
+        "needProblems": "{count, plural, one {# van problem stops a van, nobody on it} other {# van problems stop vans, nobody on them}}",
+        "mineTitle": "Mine:",
+        "mineJobs": "{count, plural, =0 {no jobs in the next 7 days} one {# job in the next 7 days} other {# jobs in the next 7 days}}",
+        "mineProblems": "{count, plural, one {# problem to fix} other {# problems to fix}}",
+        "mineTimeOff": "Time off",
+        "mineTimeOffPending": "Time off ({count} waiting)",
+        "minePay": "My pay"
       }
     },
     "checklistsPage": {
@@ -1073,7 +1083,7 @@
         "vehicle": "Vehicle",
         "dates": "Dates",
         "status": "Status",
-        "issue": "Issue",
+        "issue": "Problem",
         "severity": "Severity",
         "pickup": "Pickup",
         "pickupIn": "Pickup in",
@@ -1088,7 +1098,7 @@
         "inProgress": "In Progress",
         "completed": "Completed",
         "vehicleChecklists": "Vehicle Checklists",
-        "openIssues": "Open Issues ({count})"
+        "openIssues": "Open problems ({count})"
       },
       "empty": {
         "bookingChecklists": "No booking checklists found.",
@@ -1743,7 +1753,8 @@
       "notes": "Notes",
       "active": "Active",
       "canOverridePrices": "Can change prices on bookings",
-      "isTrainee": "Trainee (joins any cleaning, on top of the places)"
+      "isTrainee": "Trainee (joins any cleaning, on top of the places)",
+      "canHandover": "Can do handovers and returns"
     },
     "errors": {
       "profileNotFound": "User profile not found",
@@ -1805,7 +1816,7 @@
       "view": "View"
     },
     "blockingReason": {
-      "openIssue": "Open issue",
+      "openIssue": "Open problem",
       "expiredCompliance": "Expired vehicle compliance",
       "checklistIncomplete": "Checklist incomplete",
       "expiredComplianceWithName": "Expired: {name}"
@@ -7360,12 +7371,18 @@
       "approvalChange": "Change it on the Team page",
       "approvalOffLeftover": "{n, plural, one {# request was sent while approval was on and still needs your answer.} other {# requests were sent while approval was on and still need your answer.}}"
     },
-    "notNeeded": "Admins and managers don't need availability: only cleaners, mechanics and other staff block their time off. Here you see the team calendar and approve their requests. If you also clean or fix vans, tick Cleaning or Mechanical for yourself on the Team page.",
+    "notNeeded": "Admins and managers don't need time off here: only cleaners, mechanics and other staff block their time. You approve their requests on the Team page. If you also clean or fix vans, tick Cleaning or Mechanical for yourself on the Team page.",
     "tabs": {
       "label": "Jobs",
       "mine": "Mine",
       "team": "Team"
-    }
+    },
+    "moreLabel": "Your other pages",
+    "linkTimeOff": "Time off",
+    "linkPay": "My pay",
+    "teamHint": "How jobs are given out, who works when and time off to approve are on the Team page.",
+    "teamLink": "Open Team",
+    "timeOffTitle": "Time off"
   },
   "bookingFreeStay": {
     "title": "Special arrangement (friends, family & staff)",
@@ -9201,7 +9218,7 @@
     "windowTime": "{from}–{to}",
     "cantDo": "Can't do it",
     "teamTitle": "Team jobs",
-    "teamIntro": "Everyone's cleanings, repair checks and van problems. Give them out and see who works when.",
+    "teamIntro": "Everyone's cleanings, repair checks and van problems. Give them out here; who works when is on the Team page.",
     "rangeLabel": "Show",
     "range": {
       "today": "Today",
@@ -9264,6 +9281,16 @@
         "mechanical": "Repair check",
         "problem": "Van problem"
       }
+    },
+    "problemsPage": {
+      "title": "Problems",
+      "intro": "Open van problems. Take one you can fix, or see who is on it.",
+      "empty": "No open problems.",
+      "group": {
+        "mine": "Mine",
+        "nobody": "Nobody on it yet",
+        "others": "Someone is on it"
+      }
     }
   },
   "jobPay": {
@@ -9324,6 +9351,8 @@
     "ratesHelp": "Only managers and this person see these amounts. A finished job keeps the rate it was counted with.",
     "perCleaning": "Per cleaning",
     "perMechanical": "Per mechanical job",
-    "ratesSaved": "Rates saved."
+    "ratesSaved": "Rates saved.",
+    "myPageTitle": "My pay",
+    "myNone": "Nothing here yet. Your pay shows here once your manager sets your pay per job and you finish jobs."
   }
 }

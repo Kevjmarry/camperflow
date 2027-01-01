@@ -19,7 +19,9 @@ type Job = 'all' | 'cleaning' | 'mechanical'
 const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-4)', border: '1px solid rgb(var(--border))', borderRadius: '12px', minWidth: 0 }
 const muted: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: 14 }
 
-export default function TeamAvailability({ companyId, locale }: { companyId: string; locale: string }) {
+// ruleAbove (Team page, Cowork staff plan 2027-01-01): the time-off switch sits right above, so no second
+// read-only copy of the rule here (it went stale after a switch); the leftover note stays.
+export default function TeamAvailability({ companyId, locale, ruleAbove = false }: { companyId: string; locale: string; ruleAbove?: boolean }) {
   const t = useTranslations('staffAvailability')
   const tHint = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
@@ -92,6 +94,9 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
       </div>
 
       {/* Company rule (settings audit fix 9): shown here, set on the Team page. */}
+      {ruleAbove ? (approval === false && pending.length > 0 && (
+        <p data-testid="avail-approval-leftover" style={muted}>{t('team.approvalOffLeftover', { n: pending.length })}</p>
+      )) : (
       <section id="availability-approval" data-testid="avail-approval-state" data-on={approval === null ? undefined : approval ? 'true' : 'false'} style={card}>
         <p style={{ margin: 0, fontSize: 14 }}>
           <strong>{t('team.approval')}:</strong> {approval === null ? '…' : approval ? t('team.approvalOn') : t('team.approvalOff')}{' · '}
@@ -102,6 +107,7 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
           <p data-testid="avail-approval-leftover" style={{ ...muted, marginTop: 6 }}>{t('team.approvalOffLeftover', { n: pending.length })}</p>
         )}
       </section>
+      )}
 
       {/* Waiting for approval */}
       <section data-testid="avail-pending" data-count={pending.length} style={card}>
