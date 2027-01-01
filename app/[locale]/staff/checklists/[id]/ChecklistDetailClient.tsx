@@ -980,7 +980,8 @@ export default function ChecklistDetailClient({
     if (status === 'signed') void autoTickRef.current('office_contract_signed');
   }, []);
 
-  // A received deposit payment (booking_payments, 161) ticks "deposit collected".
+  // A received deposit payment (booking_payments, 161) ticks "deposit collected". Payments are
+  // managers only (247), so everyone asks booking_deposit_paid, which answers only yes or no.
   useEffect(() => {
     if (!isPickupOrHandover || isReadOnly || !instance.booking_id) return;
     if (noDepositNeeded(localInstanceRef.current.bookings) || localInstanceRef.current.office_deposit_collected) return;
@@ -988,15 +989,8 @@ export default function ChecklistDetailClient({
     if (!companyIdOfBooking) return;
     let alive = true;
     void (async () => {
-      const { data } = await supabase
-        .from('booking_payments')
-        .select('status')
-        .eq('booking_id', instance.booking_id!)
-        .eq('company_id', companyIdOfBooking)
-        .eq('kind', 'deposit')
-        .eq('status', 'paid')
-        .limit(1);
-      if (alive && (data ?? []).length > 0) void autoTickRef.current('office_deposit_collected');
+      const { data } = await supabase.rpc('booking_deposit_paid', { p_booking_id: instance.booking_id! });
+      if (alive && data === true) void autoTickRef.current('office_deposit_collected');
     })();
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
