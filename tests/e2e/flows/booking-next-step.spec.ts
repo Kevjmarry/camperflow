@@ -247,7 +247,7 @@ test('request card: two-line summary, "Van is free" check, one Approve; Change /
   const number = `${E2E_BOOKING_PREFIX}NX${Date.now()}`;
   const ins = await db.from('bookings').insert({
     company_id: DEMO_COMPANY_ID, booking_number: number, status: 'confirmed', vehicle_id: vehicleId,
-    pickup_at: `${day(31)}T15:00:00Z`, return_at: `${day(33)}T10:00:00Z`, customer_name: 'E2E Next Clash',
+    pickup_at: `${day(31)}T15:00:00Z`, return_at: `${day(33)}T10:00:00Z`, customer_name: 'E2E Next Clash', customer_phone: '+000000000',
     internal_notes: 'Created by the Playwright e2e suite (booking-next-step). Safe to delete.',
   }).select('id').single();
   expect(ins.error).toBeNull();
