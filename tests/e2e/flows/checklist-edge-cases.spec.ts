@@ -81,6 +81,12 @@ test('D3: a completed checklist keeps its van when the booking moves to another 
   const tb = await booking(30);
   const { data: b } = await db.from('bookings').select('vehicle_id, pickup_at, return_at').eq('id', tb.bookingId).single();
   test.skip(!b?.vehicle_id, 'no free demo van for these dates');
+  // The live DB provisions booking checklists without a van (023's copy trigger isn't live, found
+  // 2027-01-01), so give the handover the booking's van first: the rule under test is that a
+  // completed checklist keeps whatever van it was done on.
+  const setVan = await db.from('checklist_instances').update({ vehicle_id: b!.vehicle_id })
+    .eq('id', tb.handoverId).eq('company_id', DEMO_COMPANY_ID).select('id');
+  expect(setVan.error).toBeNull();
   const done = await db.from('checklist_instances')
     .update({ status: 'completed', started_at: new Date().toISOString(), completed_at: new Date().toISOString() })
     .eq('id', tb.handoverId).eq('company_id', DEMO_COMPANY_ID).select('id, vehicle_id');
