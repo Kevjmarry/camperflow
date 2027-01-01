@@ -27,6 +27,8 @@ import AuditChecklistBlock from './AuditChecklistBlock';
 import EquipmentChecklistSection, { type EquipmentState } from './EquipmentChecklistSection';
 import OfficeSectionCard from './OfficeSectionCard';
 import HandoverFooter from './HandoverFooter';
+import ChecklistSteps, { stepsFromMissing } from './ChecklistSteps';
+import JobClaimNotice from './JobClaimNotice';
 import LateHandoverBanner from './LateHandoverBanner';
 import ExpressHandoverToggle from './ExpressHandoverToggle';
 import type { HandoverCatchUp, HandoverExpress } from '@/lib/checklists/missedHandover';
@@ -146,6 +148,8 @@ export default function ChecklistDetailClient({
   // Usability audit PR 3 (2026-12-31): finished sections fold on load; the return ends on a "clean the van next" screen;
   // contract and deposit ticks the app set itself carry a short note.
   const [returnDone, setReturnDone] = useState<{ cleaningHref: string | null } | null>(null);
+  // Staff step plans (2027-01-01): a finished handover ends on a short "what happens next" screen too.
+  const [handoverDone, setHandoverDone] = useState(false);
   const [autoTicked, setAutoTicked] = useState<{ office_contract_signed?: boolean; office_deposit_collected?: boolean }>({});
   const autoTickTriedRef = useRef<Set<string>>(new Set());
   const [isOffline, setIsOffline] = useState(false);
@@ -614,7 +618,11 @@ export default function ChecklistDetailClient({
   // ── Navigation ───────────────────────────────────────────────────────────────
 
   const navigateBack = useCallback(() => {
-    if (from === 'booking' && instance.booking_id) {
+    if (from === 'today') {
+      router.push(`/${locale}/staff/operations`);
+    } else if (from === 'jobs') {
+      router.push(`/${locale}/staff/availability`);
+    } else if (from === 'booking' && instance.booking_id) {
       router.push(`/${locale}/staff/bookings/${instance.booking_id}`);
     } else if (from === 'vehicle' && instance.vehicle_id) {
       router.push(`/${locale}/staff/vehicles/${instance.vehicle_id}`);
@@ -659,24 +667,25 @@ export default function ChecklistDetailClient({
 
   // ── Still missing (PR 3 finish bar) ──────────────────────────────────────────
   // Every thing the finish button checks, in page order. Each entry says where to scroll.
-  type MissingEntry = { key: string; target: string; section?: string };
+  // `what` names the thing for the steps bar and the "Next: …" label (staff step plans, 2027-01-01).
+  type MissingEntry = { key: string; target: string; section?: string; what?: string };
   const getHandoverMissing = (): MissingEntry[] => {
     const out: MissingEntry[] = [];
     for (const f of getMissingPickupData()) {
-      out.push(f === 'photos' ? { key: 'photos', target: '#cf-evidence' } : { key: 'vehicle', target: '#cf-vehicle-data' });
+      out.push(f === 'photos' ? { key: 'photos', target: '#cf-evidence', what: 'photos' } : { key: 'vehicle', target: '#cf-vehicle-data', what: 'vehicle' });
     }
     if (!expressMode) {
       for (const it of [...localItems].sort((a, b) => a.template.sort_order - b.template.sort_order)) {
         if (it.template.ui_section === 'checklist_actions' && !it.checked && getPickupAuditDisplayLabel(it.template.label) !== null) {
-          out.push({ key: 'audit', target: `[data-testid="checklist-item-${it.id}"]`, section: it.template.section?.trim() || t('sectionOther') });
+          out.push({ key: 'audit', target: `[data-testid="checklist-item-${it.id}"]`, section: it.template.section?.trim() || t('sectionOther'), what: 'audit' });
         }
       }
     }
-    if (!localInstance.office_contract_signed) out.push({ key: 'office', target: '#cf-office' });
-    if (!localInstance.office_id_verified) out.push({ key: 'office', target: '#cf-office' });
-    if (!localInstance.office_deposit_collected && !noDepositNeeded(localInstance.bookings)) out.push({ key: 'office', target: '#cf-office' });
-    if (!localInstance.handover_documents_given) out.push({ key: 'handover', target: '#cf-office' });
-    if (!localInstance.handover_keys_given) out.push({ key: 'handover', target: '#cf-office' });
+    if (!localInstance.office_contract_signed) out.push({ key: 'office', target: '#cf-office', what: 'contract' });
+    if (!localInstance.office_id_verified) out.push({ key: 'office', target: '#cf-office', what: 'id' });
+    if (!localInstance.office_deposit_collected && !noDepositNeeded(localInstance.bookings)) out.push({ key: 'office', target: '#cf-office', what: 'deposit' });
+    if (!localInstance.handover_documents_given) out.push({ key: 'handover', target: '#cf-office', what: 'documents' });
+    if (!localInstance.handover_keys_given) out.push({ key: 'handover', target: '#cf-office', what: 'keys' });
     return out;
   };
 
@@ -690,9 +699,9 @@ export default function ChecklistDetailClient({
     }).map((m) => {
       if (m.key === 'audit') {
         const it = localItems.find((x) => x.id === m.itemId);
-        return { key: 'audit', target: `[data-testid="checklist-item-${m.itemId}"]`, section: it?.template.section?.trim() || t('sectionOther') };
+        return { key: 'audit', target: `[data-testid="checklist-item-${m.itemId}"]`, section: it?.template.section?.trim() || t('sectionOther'), what: 'audit' };
       }
-      return { key: m.key, target: m.key === 'equipment' || m.key === 'extras' ? '#cf-return-checks' : '#cf-return-office' };
+      return { key: m.key, target: m.key === 'equipment' || m.key === 'extras' ? '#cf-return-checks' : '#cf-return-office', what: m.key };
     });
 
   // Scrolls to a missing thing (opening its folded section first) and outlines it for a moment.
@@ -731,16 +740,17 @@ export default function ChecklistDetailClient({
     const missingExpressReason = expressMode && expressReason.trim() === '';
     setExpressReasonMissing(missingExpressReason);
 
+    // Asked first (staff step plans, 2027-01-01): the reason sits at the top of the page.
+    if (missingLateReason) {
+      setTimeout(() => setHandoverValidating(false), 400);
+      setHandoverBlockedError(t('lateHandoverReasonRequired'));
+      return;
+    }
     if (missingAudit || missingVehicleData || missingPhotos || missingOffice || missingHandover) {
       setValidationHighlights({ missingAudit, missingVehicleData, missingPhotos, missingOffice, missingHandover });
       setTimeout(() => setHandoverValidating(false), 400);
       setHandoverBlockedError(t('handoverErrorAllRequired'));
       jumpToMissing(missingList[0]);
-      return;
-    }
-    if (missingLateReason) {
-      setTimeout(() => setHandoverValidating(false), 400);
-      setHandoverBlockedError(t('lateHandoverReasonRequired'));
       return;
     }
     if (missingExpressReason) {
@@ -899,7 +909,7 @@ export default function ChecklistDetailClient({
     showHandoverSafetyModal,
     setHandoverSafetyModal,
     getMissingPickupData,
-    navigateAfterCompletion: () => { void navigateAfterCompletionWithLog(); },
+    navigateAfterCompletion: () => { void showHandoverDone(); },
     pickupExtrasCheckedRef,
     patchStaffMeta,
     skipAuditCheck: expressMode,
@@ -933,6 +943,17 @@ export default function ChecklistDetailClient({
     patchStaffMeta,
     t,
   });
+
+  // ── After a handover (staff step plans): "Handover finished · the van is on rent" ──
+  const showHandoverDone = async () => {
+    await logUnsavedCompletionIfNeeded();
+    setHandoverDone(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  // The steps bar and the "Next: …" label read the same missing list as the finish button.
+  const nextWhat = (m: MissingEntry | undefined, scope: 'handover' | 'return'): string | undefined =>
+    m?.what ? t(`next.${scope}.${m.what}`) : undefined;
 
   // ── After a return (PR 3): find the booking's cleaning checklist for "Start cleaning" ──
   const showReturnDone = async () => {
@@ -1876,15 +1897,20 @@ export default function ChecklistDetailClient({
     }
   })();
 
+  // Staff step plans (2027-01-01): a checklist opened from Today or My jobs goes back there.
   const backButtonLabel =
-    from === 'booking' && instance.booking_id
+    from === 'today' ? t('backToToday')
+      : from === 'jobs' ? t('backToJobs')
+      : from === 'booking' && instance.booking_id
       ? t('backToBooking')
       : from === 'vehicle' && instance.vehicle_id
       ? t('backToVehicle')
       : t('backToChecklists');
 
   const backHref =
-    from === 'booking' && instance.booking_id
+    from === 'today' ? `/${locale}/staff/operations`
+      : from === 'jobs' ? `/${locale}/staff/availability`
+      : from === 'booking' && instance.booking_id
       ? `/${locale}/staff/bookings/${instance.booking_id}`
       : from === 'vehicle' && instance.vehicle_id
       ? `/${locale}/staff/vehicles/${instance.vehicle_id}`
@@ -2012,8 +2038,39 @@ export default function ChecklistDetailClient({
         onAddNote={(text) => addSupplementaryNote(null, text)}
       />
 
-      {isPickupOrHandover ? (
+      {isPickupOrHandover && handoverDone ? (
+        <div className="surface" data-testid="handover-done" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'flex-start' }}>
+          <h2 style={{ margin: 0, fontSize: '20px', color: 'rgb(var(--success))' }}>✓ {t('handoverDoneTitle')}</h2>
+          <p style={{ margin: 0, color: 'rgb(var(--text))' }}>
+            {instance.bookings?.return_at
+              ? t('handoverDoneNext', { date: new Date(instance.bookings.return_at).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }) })
+              : t('handoverDoneNextNoDate')}
+          </p>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <Link href={`/${locale}/staff/operations`} className="btn btn-primary" data-testid="handover-done-today" style={{ textDecoration: 'none' }}>
+              {t('backToToday')}
+            </Link>
+            {instance.booking_id && (
+              <Link href={`/${locale}/staff/bookings/${instance.booking_id}`} className="btn btn-secondary" data-testid="handover-done-booking" style={{ textDecoration: 'none' }}>
+                {t('backToBooking')}
+              </Link>
+            )}
+          </div>
+        </div>
+      ) : isPickupOrHandover ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {!isReadOnly && (() => {
+            const missing = getHandoverMissing();
+            const steps = stepsFromMissing([
+              { key: 'van', label: t('steps.van'), has: (m) => ['vehicle', 'photos', 'audit'].includes(m.what ?? '') },
+              { key: 'contract', label: t('steps.contract'), has: (m) => m.what === 'contract' || m.what === 'id' },
+              { key: 'deposit', label: t('steps.deposit'), has: (m) => m.what === 'deposit' },
+              { key: 'keys', label: t('steps.keys'), has: (m) => m.what === 'documents' || m.what === 'keys' },
+            ], missing).map((s) => (s.key === 'contract' && driversBlocked ? { ...s, done: false } : s));
+            const whats: Record<string, string[]> = { van: ['vehicle', 'photos', 'audit'], contract: ['contract', 'id'], deposit: ['deposit'], keys: ['documents', 'keys'] };
+            return <ChecklistSteps steps={steps} title={t('steps.title')}
+              onJump={(key) => jumpToMissing(missing.find((m) => whats[key]?.includes(m.what ?? '')) ?? (key === 'contract' ? { key: 'office', target: '#cf-office' } : undefined))} />;
+          })()}
           {lateHandover && (
             <LateHandoverBanner
               reason={lateReason}
@@ -2270,6 +2327,7 @@ export default function ChecklistDetailClient({
                   blockedError={handoverBlockedError}
                   onComplete={() => withSavesFlushed(handleHandoverCompleteValidated)}
                   leftCount={missing.length}
+                  nextLabel={nextWhat(missing[0], 'handover')}
                   onJumpToMissing={() => jumpToMissing(missing[0])}
                 />
               );
@@ -2280,6 +2338,12 @@ export default function ChecklistDetailClient({
         <div className="surface" data-testid="return-done" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'flex-start' }}>
           <h2 style={{ margin: 0, fontSize: '20px', color: 'rgb(var(--success))' }}>✓ {t('returnDoneTitle')}</h2>
           <p style={{ margin: 0, color: 'rgb(var(--text))' }}>{t('returnDoneNext')}</p>
+          {/* Staff step plans: say who does the next money step when the deposit was not given back on the spot. */}
+          {(localInstance.return_deposit_status === 'pending_admin_return' || localInstance.return_deposit_status === 'held_damage') && (
+            <p data-testid="return-done-deposit" style={{ margin: 0, color: 'rgb(var(--text))' }}>
+              {t(localInstance.return_deposit_status === 'held_damage' ? 'returnDoneDepositKept' : 'returnDoneDepositOffice')}
+            </p>
+          )}
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {returnDone.cleaningHref && (
               <Link href={returnDone.cleaningHref} className="btn btn-primary" data-testid="return-done-cleaning" style={{ textDecoration: 'none' }}>
@@ -2295,7 +2359,17 @@ export default function ChecklistDetailClient({
         </div>
       ) : instance.checklist_type === 'return' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {/* PR 3: no "three phases" strip. */}
+          {!isReadOnly && (() => {
+            const missing = getReturnMissingEntries();
+            const whats: Record<string, string[]> = { condition: ['audit', 'equipment', 'extras'], keys: ['keys', 'documents'], deposit: ['deposit'] };
+            const steps = stepsFromMissing([
+              { key: 'condition', label: t('steps.condition'), has: (m) => whats.condition.includes(m.what ?? '') },
+              { key: 'keys', label: t('steps.keysBack'), has: (m) => whats.keys.includes(m.what ?? '') },
+              { key: 'deposit', label: t('steps.depositDecision'), has: (m) => m.what === 'deposit' },
+            ], missing);
+            return <ChecklistSteps steps={steps} title={t('steps.title')}
+              onJump={(key) => jumpToMissing(missing.find((m) => whats[key]?.includes(m.what ?? '')))} />;
+          })()}
 
           {/* Guest reports, incl. out-of-hours return photos, as return evidence (migration 123) */}
           {instance.booking_id && (
@@ -2568,6 +2642,7 @@ export default function ChecklistDetailClient({
                   void withSavesFlushed(handleReturnCompleteButton);
                 }}
                 leftCount={missing.length}
+                nextLabel={nextWhat(missing[0], 'return')}
                 onJumpToMissing={() => jumpToMissing(missing[0])}
                 label={t('finishReturnButton')}
                 testId="return-complete-button"
@@ -2578,6 +2653,9 @@ export default function ChecklistDetailClient({
         </div>
       ) : (
         <>
+          {(instance.checklist_type === 'cleaning' || instance.checklist_type === 'mechanical') && instance.booking_id && (
+            <JobClaimNotice instanceId={instance.id} jobType={instance.checklist_type} completed={localInstance.status === 'completed'} locale={locale} />
+          )}
           <StandardChecklistSections
             sections={checklistActionsSections}
             isChecklistLocked={isReadOnly}

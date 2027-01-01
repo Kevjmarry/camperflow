@@ -68,7 +68,7 @@ export default async function OperationsToday({
       key: `j-${j.checklistId}`, at: j.today ? j.plannedAt : null, kind: j.type === 'mechanical' ? 'mech' : 'clean', urgent: !j.today,
       title: j.vehicleName,
       sub: j.today ? (j.returnAt ? t('backSince', { day: day(j.returnAt) }) : '') : t('plannedDay', { day: day(j.plannedAt) }),
-      href: `${base}/checklists/${j.checklistId}?from=booking`,
+      href: `${base}/checklists/${j.checklistId}?from=today`,
       action: j.type === 'mechanical'
         ? (j.started ? t('continueMechanical') : t('startMechanical'))
         : (j.started ? t('continueCleaning') : t('startCleaning')),

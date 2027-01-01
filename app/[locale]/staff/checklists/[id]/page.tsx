@@ -96,7 +96,7 @@ export default async function ChecklistDetailPage({
   // The booking (248): through staff_bookings, so staff without handovers get no guest name.
   const { data: bookingRows } = instance.booking_id
     ? await staffBookings(supabase)
-        .select('id, booking_number, customer_name, status, company_id, pickup_at, staff_metadata, vehicle_id, free_stay, free_stay_deposit, vehicle:vehicles (id, name, vehicle_category)')
+        .select('id, booking_number, customer_name, status, company_id, pickup_at, return_at, staff_metadata, vehicle_id, free_stay, free_stay_deposit, vehicle:vehicles (id, name, vehicle_category)')
         .eq('id', instance.booking_id)
         .limit(1)
     : { data: [] };

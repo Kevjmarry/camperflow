@@ -3140,7 +3140,59 @@
     "returnDoneStartCleaning": "Začít úklid",
     "bookingNotActive": "Tato rezervace je zrušená nebo je koncept, proto tento checklist nelze dokončit. Nejprve zkontrolujte rezervaci.",
     "handoverStatusNotUpdated": "Předání je uloženo, ale rezervaci se nepodařilo nastavit na pronajatou. Otevřete rezervaci a zkontrolujte její stav.",
-    "returnStatusNotUpdated": "Vrácení je uloženo, ale rezervaci se nepodařilo uzavřít. Otevřete rezervaci a zkontrolujte její stav."
+    "returnStatusNotUpdated": "Vrácení je uloženo, ale rezervaci se nepodařilo uzavřít. Otevřete rezervaci a zkontrolujte její stav.",
+    "steps": {
+      "title": "Kroky kontrolního seznamu",
+      "van": "Kontrola vozidla",
+      "contract": "Smlouva a řidiči",
+      "deposit": "Kauce",
+      "keys": "Klíče a doklady",
+      "condition": "Stav a fotky",
+      "keysBack": "Klíče a doklady",
+      "depositDecision": "Rozhodnutí o kauci"
+    },
+    "next": {
+      "handover": {
+        "vehicle": "zadejte km, palivo a AdBlue",
+        "photos": "přidejte fotku",
+        "audit": "odškrtněte kontroly vozidla",
+        "contract": "podepište smlouvu",
+        "id": "zkontrolujte doklad totožnosti",
+        "deposit": "vyberte kauci",
+        "documents": "předejte doklady",
+        "keys": "předejte klíče"
+      },
+      "return": {
+        "audit": "odškrtněte kontroly vozidla",
+        "equipment": "zkontrolujte výbavu",
+        "extras": "zkontrolujte doplňky",
+        "keys": "převezměte klíče",
+        "documents": "převezměte doklady",
+        "deposit": "vyberte, co se stane s kaucí"
+      }
+    },
+    "finishBarNext": "Dále: {what} · zbývá {count}",
+    "handoverDoneTitle": "Předání dokončeno",
+    "handoverDoneNext": "Vozidlo je v pronájmu. Vrácení je {date}.",
+    "handoverDoneNextNoDate": "Vozidlo je v pronájmu.",
+    "backToToday": "Zpět na Dnes",
+    "returnDoneDepositOffice": "Kauci vrátí hostovi manažer.",
+    "returnDoneDepositKept": "Manažer rozhodne, kolik z kauce se ponechá.",
+    "backToJobs": "Zpět na Moje úkoly",
+    "job": {
+      "doneCleaning": "Úklid dokončen",
+      "doneMechanical": "Mechanická kontrola dokončena",
+      "backToToday": "Zpět na Dnes",
+      "openPay": "Moje výplata",
+      "openJobs": "Otevřít Moje úkoly",
+      "pay": {
+        "counts": "Počítá se do vaší výplaty.",
+        "noTick": "Na tomto úkolu jste nic neodškrtli, proto se nepočítá do vaší výplaty. Pokud je to chyba, řekněte to manažerovi.",
+        "notYours": "Tento úkol nebyl váš, proto není ve vaší výplatě. Pokud je to chyba, řekněte to manažerovi."
+      },
+      "notYours": "Tento úkol ještě není váš. Do výplaty se počítá, až si ho vezmete v Mých úkolech.",
+      "notYoursAssign": "Tento úkol vám nebyl přidělen. Požádejte manažera, aby vám ho přidělil, jinak se nepočítá do vaší výplaty."
+    }
   },
   "bookingsImport": {
     "backToBookings": "Zpět na rezervace",
@@ -9292,7 +9344,11 @@
         "nobody": "Zatím nikdo",
         "others": "Někdo na tom dělá"
       }
-    }
+    },
+    "openChecklist": "Otevřít kontrolní seznam",
+    "continueChecklist": "Pokračovat v seznamu",
+    "dropConfirm": "Odstoupit z tohoto úkolu? Vaše místo se uvolní pro někoho jiného.",
+    "cantDoConfirm": "Oznámit manažerovi, že tento úkol nemůžete udělat? Vrátí se k přidělení někomu jinému."
   },
   "jobPay": {
     "periodLabel": "Období",

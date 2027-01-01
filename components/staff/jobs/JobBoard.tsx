@@ -1,7 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { useConfirm } from '@/components/ui/useConfirm'
 import { createClient } from '@/lib/supabase/client'
 import { appNowMs } from '@/lib/time/appNow'
 import { zonedInput, zonedInputToIso } from '@/lib/time/zonedInput'
@@ -70,6 +72,7 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
   const [loaded, setLoaded] = useState(false)
   const [picked, setPicked] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState<string | null>(null)
+  const [confirmDialog, askConfirm] = useConfirm()
   const [msg, setMsg] = useState<{ id: string; ok: boolean; text: string } | null>(null)
   const companyId = useTheme().company?.id
   const [mode, setMode] = useState<JobMode | null>(null)
@@ -199,7 +202,9 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
     if (!(data as { ok?: boolean } | null)?.ok) { setMsg({ id: issueId, ok: false, text: t('problem.errors.failed') }); return }
     load()
   }
-  const drop = async (claimId: string) => {
+  const drop = async (claimId: string, given: boolean) => {
+    // Staff step plans (2027-01-01): dropping out frees the place for someone else, so ask first.
+    if (!(await askConfirm(t(given ? 'cantDoConfirm' : 'dropConfirm')))) return
     setBusy(claimId)
     await supabase.rpc('withdraw_job_claim', { p_claim_id: claimId })
     setBusy(null)
@@ -385,7 +390,13 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
                 <strong data-testid="jobs-mine-time">{claimTime(c)}</strong> · {typeLabel(j)} · {van(j)}
                 <span style={{ ...muted, display: 'block' }}>{windowText(j)} · {people(j)}</span>
               </span>
-              <button type="button" className="btn" disabled={busy === c.id} data-testid="jobs-drop" onClick={() => drop(c.id)}>{assignMode || extras[c.id]?.assigned ? t('cantDo') : t('drop')}</button>
+              <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {/* Staff step plans: the way into the job's checklist, also before its day. */}
+                <Link href={`/${locale}/staff/checklists/${j.instance_id}?from=jobs`} className="btn btn-primary" data-testid="jobs-open-checklist" style={{ textDecoration: 'none' }}>
+                  {t(j.started ? 'continueChecklist' : 'openChecklist')}
+                </Link>
+                <button type="button" className="btn" disabled={busy === c.id} data-testid="jobs-drop" onClick={() => drop(c.id, assignMode || !!extras[c.id]?.assigned)}>{assignMode || extras[c.id]?.assigned ? t('cantDo') : t('drop')}</button>
+              </span>
             </div>
           )
         })}
@@ -444,6 +455,7 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
         ))}
       </div>
       )}
+      {confirmDialog}
     </section>
   )
 }

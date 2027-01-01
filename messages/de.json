@@ -3140,7 +3140,59 @@
     "returnDoneStartCleaning": "Reinigung starten",
     "bookingNotActive": "Diese Buchung ist storniert oder ein Entwurf, daher kann diese Checkliste nicht abgeschlossen werden. Prüfen Sie zuerst die Buchung.",
     "handoverStatusNotUpdated": "Die Übergabe ist gespeichert, aber die Buchung konnte nicht auf vermietet gesetzt werden. Öffnen Sie die Buchung und prüfen Sie ihren Status.",
-    "returnStatusNotUpdated": "Die Rückgabe ist gespeichert, aber die Buchung konnte nicht abgeschlossen werden. Öffnen Sie die Buchung und prüfen Sie ihren Status."
+    "returnStatusNotUpdated": "Die Rückgabe ist gespeichert, aber die Buchung konnte nicht abgeschlossen werden. Öffnen Sie die Buchung und prüfen Sie ihren Status.",
+    "steps": {
+      "title": "Schritte der Checkliste",
+      "van": "Fahrzeug prüfen",
+      "contract": "Vertrag und Fahrer",
+      "deposit": "Kaution",
+      "keys": "Schlüssel und Papiere",
+      "condition": "Zustand und Fotos",
+      "keysBack": "Schlüssel und Papiere",
+      "depositDecision": "Entscheidung zur Kaution"
+    },
+    "next": {
+      "handover": {
+        "vehicle": "km, Kraftstoff und AdBlue eintragen",
+        "photos": "ein Foto hinzufügen",
+        "audit": "Fahrzeugprüfungen abhaken",
+        "contract": "Vertrag unterschreiben",
+        "id": "Ausweis prüfen",
+        "deposit": "Kaution einnehmen",
+        "documents": "Papiere übergeben",
+        "keys": "Schlüssel übergeben"
+      },
+      "return": {
+        "audit": "Fahrzeugprüfungen abhaken",
+        "equipment": "Ausstattung prüfen",
+        "extras": "Extras prüfen",
+        "keys": "Schlüssel zurücknehmen",
+        "documents": "Papiere zurücknehmen",
+        "deposit": "festlegen, was mit der Kaution passiert"
+      }
+    },
+    "finishBarNext": "Weiter: {what} · noch {count}",
+    "handoverDoneTitle": "Übergabe abgeschlossen",
+    "handoverDoneNext": "Das Fahrzeug ist vermietet. Rückgabe am {date}.",
+    "handoverDoneNextNoDate": "Das Fahrzeug ist vermietet.",
+    "backToToday": "Zurück zu Heute",
+    "returnDoneDepositOffice": "Ein Manager zahlt die Kaution an den Gast zurück.",
+    "returnDoneDepositKept": "Ein Manager entscheidet, wie viel von der Kaution einbehalten wird.",
+    "backToJobs": "Zurück zu Meine Aufträge",
+    "job": {
+      "doneCleaning": "Reinigung abgeschlossen",
+      "doneMechanical": "Mechanik-Check abgeschlossen",
+      "backToToday": "Zurück zu Heute",
+      "openPay": "Mein Lohn",
+      "openJobs": "Meine Aufträge öffnen",
+      "pay": {
+        "counts": "Er zählt für Ihren Lohn.",
+        "noTick": "Sie haben bei diesem Auftrag nichts abgehakt, deshalb zählt er nicht für Ihren Lohn. Sprechen Sie Ihren Manager an, wenn das nicht stimmt.",
+        "notYours": "Dieser Auftrag war nicht Ihrer, deshalb steht er nicht in Ihrem Lohn. Sprechen Sie Ihren Manager an, wenn das nicht stimmt."
+      },
+      "notYours": "Dieser Auftrag gehört Ihnen noch nicht. Er zählt erst für Ihren Lohn, wenn Sie ihn unter Meine Aufträge übernehmen.",
+      "notYoursAssign": "Dieser Auftrag wurde Ihnen nicht zugeteilt. Bitten Sie Ihren Manager, ihn Ihnen zuzuteilen, sonst zählt er nicht für Ihren Lohn."
+    }
   },
   "bookingsImport": {
     "backToBookings": "Zurück zu Buchungen",
@@ -9292,7 +9344,11 @@
         "nobody": "Noch niemand dran",
         "others": "Jemand ist dran"
       }
-    }
+    },
+    "openChecklist": "Checkliste öffnen",
+    "continueChecklist": "Checkliste fortsetzen",
+    "dropConfirm": "Diesen Auftrag abgeben? Ihr Platz wird für jemand anderen frei.",
+    "cantDoConfirm": "Ihrem Manager melden, dass Sie diesen Auftrag nicht machen können? Er wird dann neu zugeteilt."
   },
   "jobPay": {
     "periodLabel": "Zeitraum",

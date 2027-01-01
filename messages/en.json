@@ -3140,7 +3140,59 @@
     "returnDoneStartCleaning": "Start cleaning",
     "bookingNotActive": "This booking is cancelled or a draft, so this checklist can't be completed. Check the booking first.",
     "handoverStatusNotUpdated": "The handover is saved, but the booking could not be set to on rent. Open the booking and check its status.",
-    "returnStatusNotUpdated": "The return is saved, but the booking could not be closed. Open the booking and check its status."
+    "returnStatusNotUpdated": "The return is saved, but the booking could not be closed. Open the booking and check its status.",
+    "steps": {
+      "title": "Checklist steps",
+      "van": "Check the van",
+      "contract": "Contract and drivers",
+      "deposit": "Deposit",
+      "keys": "Keys and documents",
+      "condition": "Condition and photos",
+      "keysBack": "Keys and documents",
+      "depositDecision": "Deposit decision"
+    },
+    "next": {
+      "handover": {
+        "vehicle": "enter km, fuel and AdBlue",
+        "photos": "add a photo",
+        "audit": "tick the van checks",
+        "contract": "sign the contract",
+        "id": "check the ID",
+        "deposit": "collect the deposit",
+        "documents": "hand over the documents",
+        "keys": "hand over the keys"
+      },
+      "return": {
+        "audit": "tick the van checks",
+        "equipment": "check the equipment",
+        "extras": "check the extras",
+        "keys": "take the keys back",
+        "documents": "take the documents back",
+        "deposit": "choose what happens with the deposit"
+      }
+    },
+    "finishBarNext": "Next: {what} · {count} left",
+    "handoverDoneTitle": "Handover finished",
+    "handoverDoneNext": "The van is on rent. Return is due {date}.",
+    "handoverDoneNextNoDate": "The van is on rent.",
+    "backToToday": "Back to Today",
+    "returnDoneDepositOffice": "A manager sends the deposit back to the guest.",
+    "returnDoneDepositKept": "A manager decides how much of the deposit is kept.",
+    "backToJobs": "Back to My jobs",
+    "job": {
+      "doneCleaning": "Cleaning finished",
+      "doneMechanical": "Mechanical check finished",
+      "backToToday": "Back to Today",
+      "openPay": "My pay",
+      "openJobs": "Open My jobs",
+      "pay": {
+        "counts": "It counts for your pay.",
+        "noTick": "You ticked nothing on this job, so it doesn't count for your pay. Ask your manager if that's wrong.",
+        "notYours": "This job wasn't yours, so it's not on your pay. Ask your manager if that's wrong."
+      },
+      "notYours": "This job isn't yours yet. Work on it only counts for your pay once you take it in My jobs.",
+      "notYoursAssign": "This job hasn't been given to you. Ask your manager to give it to you, or it won't count for your pay."
+    }
   },
   "bookingsImport": {
     "backToBookings": "Back to bookings",
@@ -9292,7 +9344,11 @@
         "nobody": "Nobody on it yet",
         "others": "Someone is on it"
       }
-    }
+    },
+    "openChecklist": "Open checklist",
+    "continueChecklist": "Continue checklist",
+    "dropConfirm": "Drop out of this job? Your place opens for someone else.",
+    "cantDoConfirm": "Tell your manager you can't do this job? It goes back to be given to someone else."
   },
   "jobPay": {
     "periodLabel": "Period",

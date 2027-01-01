@@ -3140,7 +3140,59 @@
     "returnDoneStartCleaning": "Rozpocznij sprzątanie",
     "bookingNotActive": "Ta rezerwacja jest anulowana lub jest wersją roboczą, więc tej listy kontrolnej nie można zakończyć. Najpierw sprawdź rezerwację.",
     "handoverStatusNotUpdated": "Wydanie zostało zapisane, ale rezerwacji nie udało się ustawić jako wynajętej. Otwórz rezerwację i sprawdź jej status.",
-    "returnStatusNotUpdated": "Zwrot został zapisany, ale rezerwacji nie udało się zamknąć. Otwórz rezerwację i sprawdź jej status."
+    "returnStatusNotUpdated": "Zwrot został zapisany, ale rezerwacji nie udało się zamknąć. Otwórz rezerwację i sprawdź jej status.",
+    "steps": {
+      "title": "Kroki listy kontrolnej",
+      "van": "Sprawdź pojazd",
+      "contract": "Umowa i kierowcy",
+      "deposit": "Kaucja",
+      "keys": "Klucze i dokumenty",
+      "condition": "Stan i zdjęcia",
+      "keysBack": "Klucze i dokumenty",
+      "depositDecision": "Decyzja o kaucji"
+    },
+    "next": {
+      "handover": {
+        "vehicle": "wpisz km, paliwo i AdBlue",
+        "photos": "dodaj zdjęcie",
+        "audit": "odhacz kontrole pojazdu",
+        "contract": "podpisz umowę",
+        "id": "sprawdź dokument tożsamości",
+        "deposit": "pobierz kaucję",
+        "documents": "wydaj dokumenty",
+        "keys": "wydaj klucze"
+      },
+      "return": {
+        "audit": "odhacz kontrole pojazdu",
+        "equipment": "sprawdź wyposażenie",
+        "extras": "sprawdź dodatki",
+        "keys": "odbierz klucze",
+        "documents": "odbierz dokumenty",
+        "deposit": "wybierz, co stanie się z kaucją"
+      }
+    },
+    "finishBarNext": "Dalej: {what} · zostało {count}",
+    "handoverDoneTitle": "Wydanie zakończone",
+    "handoverDoneNext": "Pojazd jest w wynajmie. Zwrot {date}.",
+    "handoverDoneNextNoDate": "Pojazd jest w wynajmie.",
+    "backToToday": "Wróć do Dziś",
+    "returnDoneDepositOffice": "Kaucję zwraca gościowi menedżer.",
+    "returnDoneDepositKept": "Menedżer zdecyduje, jaka część kaucji zostanie zatrzymana.",
+    "backToJobs": "Wróć do Moich zadań",
+    "job": {
+      "doneCleaning": "Sprzątanie zakończone",
+      "doneMechanical": "Kontrola mechaniczna zakończona",
+      "backToToday": "Wróć do Dziś",
+      "openPay": "Moja wypłata",
+      "openJobs": "Otwórz Moje zadania",
+      "pay": {
+        "counts": "Liczy się do Twojej wypłaty.",
+        "noTick": "Nic nie odhaczono przez Ciebie w tym zadaniu, więc nie liczy się do wypłaty. Jeśli to błąd, zgłoś to menedżerowi.",
+        "notYours": "To zadanie nie było Twoje, więc nie ma go w Twojej wypłacie. Jeśli to błąd, zgłoś to menedżerowi."
+      },
+      "notYours": "To zadanie nie jest jeszcze Twoje. Liczy się do wypłaty dopiero, gdy weźmiesz je w Moich zadaniach.",
+      "notYoursAssign": "To zadanie nie zostało Ci przydzielone. Poproś menedżera o przydzielenie, inaczej nie liczy się do wypłaty."
+    }
   },
   "bookingsImport": {
     "backToBookings": "Powrót do rezerwacji",
@@ -9292,7 +9344,11 @@
         "nobody": "Jeszcze nikt",
         "others": "Ktoś się tym zajmuje"
       }
-    }
+    },
+    "openChecklist": "Otwórz listę kontrolną",
+    "continueChecklist": "Kontynuuj listę",
+    "dropConfirm": "Zrezygnować z tego zadania? Twoje miejsce zwolni się dla kogoś innego.",
+    "cantDoConfirm": "Zgłosić menedżerowi, że nie możesz wykonać tego zadania? Wróci do przydzielenia komuś innemu."
   },
   "jobPay": {
     "periodLabel": "Okres",

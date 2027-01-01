@@ -11,6 +11,8 @@ type HandoverFooterProps = {
   onComplete: () => void;
   /** Things still missing (from the same rules the finish button checks). */
   leftCount?: number;
+  /** The first missing thing by name: the bar then says "Next: … · N left" (staff step plans, 2027-01-01). */
+  nextLabel?: string;
   onJumpToMissing?: () => void;
   /** Button text; defaults to "Handover complete". */
   label?: string;
@@ -23,6 +25,7 @@ export default function HandoverFooter({
   blockedError,
   onComplete,
   leftCount = 0,
+  nextLabel,
   onJumpToMissing,
   label,
   testId = 'handover-complete-button',
@@ -90,7 +93,7 @@ export default function HandoverFooter({
                   textDecoration: 'underline',
                 }}
               >
-                {t('finishBarLeft', { count: leftCount })}
+                {nextLabel ? t('finishBarNext', { what: nextLabel, count: leftCount }) : t('finishBarLeft', { count: leftCount })}
               </button>
             )}
             <button
