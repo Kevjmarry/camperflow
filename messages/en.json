@@ -8906,7 +8906,8 @@
       "name": "Deposit back",
       "done": "The deposit was given back.",
       "todo": "The van is back. The deposit is still held: give it back or record what is kept.",
-      "later": "Given back after the return."
+      "later": "Given back after the return.",
+      "kept": "The deposit was kept in full."
     },
     "cancelled": {
       "name": "Cancelled",

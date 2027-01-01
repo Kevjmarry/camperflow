@@ -15,7 +15,7 @@ import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
 import { isHandoverStage } from '@/lib/checklists/handoverStage'
 
 type StepState = 'done' | 'todo' | 'skip'
-type Pay = { kind: string; status: string; refund_status?: string | null; paid_amount?: number | null; paid_at: string | null; emailed_at: string | null; reminded_at: string | null; created_at: string }
+type Pay = { kind: string; status: string; refund_status?: string | null; refunded_amount?: number | null; paid_amount?: number | null; paid_at: string | null; emailed_at: string | null; reminded_at: string | null; created_at: string }
 type Renter = Record<string, string | boolean | null>
 type Driver = { full_name: string; licence_number: string | null; licence_categories: string[] | null }
 type Checklist = { id?: string; checklist_type: string; status: string }
@@ -80,7 +80,7 @@ export default function BookingSteps(p: BookingStepsProps) {
     let off = false
     Promise.all([
       supabase.from('company_settings').select('payments_enabled').eq('id', p.companyId).maybeSingle(),
-      supabase.from('booking_payments').select('kind, status, refund_status, paid_amount, paid_at, emailed_at, reminded_at, created_at')
+      supabase.from('booking_payments').select('kind, status, refund_status, refunded_amount, paid_amount, paid_at, emailed_at, reminded_at, created_at')
         .eq('booking_id', p.bookingId).eq('company_id', p.companyId).order('created_at'),
       supabase.from('booking_renters').select('renter_type, full_name, company_name, street, postal_code, city, country, date_of_birth, id_document_number, phone, email, submitted_at, verified_at')
         .eq('booking_id', p.bookingId).eq('company_id', p.companyId).maybeSingle(),
@@ -186,7 +186,8 @@ export default function BookingSteps(p: BookingStepsProps) {
   if (paymentsOn && paidDeposits.length) {
     const back = gaveBackAtReturn || paidDeposits.every((r) => r.refund_status === 'refunded')
     steps.push({ key: 'depositBack', state: back ? 'done' : 'todo',
-      text: back ? t('depositBack.done') : returnDone ? t('depositBack.todo') : t('depositBack.later'), action: toMoney })
+      // 249: a deposit closed with "Keep the whole deposit" (refunded 0) was kept, not given back.
+      text: back ? t(!gaveBackAtReturn && paidDeposits.every((r) => r.refund_status === 'refunded' && Number(r.refunded_amount) === 0 && r.refunded_amount != null) ? 'depositBack.kept' : 'depositBack.done') : returnDone ? t('depositBack.todo') : t('depositBack.later'), action: toMoney })
   }
 
   // Staff step plans (Kevin 2027-01-01): a cancelled booking keeps a short bar of its own, so it is

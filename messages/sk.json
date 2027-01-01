@@ -8906,7 +8906,8 @@
       "name": "Vrátenie kaucie",
       "done": "Kaucia bola vrátená.",
       "todo": "Vozidlo je späť. Kaucia je stále zadržaná: vráťte ju alebo zapíšte, koľko sa ponecháva.",
-      "later": "Vracia sa po vrátení vozidla."
+      "later": "Vracia sa po vrátení vozidla.",
+      "kept": "Kaucia bola ponechaná celá."
     },
     "cancelled": {
       "name": "Zrušené",

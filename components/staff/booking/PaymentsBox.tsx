@@ -455,7 +455,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                     <button key="due" type="button" className="btn" disabled={busy} onClick={() => void act(p, 'refund_due', {}, 'saved')}
                       data-testid="payment-refund-due" {...hint(th('refundDue'))}>{t('markRefundDue')}</button>)
                   // 249: a deposit kept in full (damage, cleaning) is closed without a refund, so it stops waiting.
-                  if (canManage && p.kind === 'deposit' && p.paid_amount > 0 && p.refund_status !== 'refunded') more.push(
+                  if (canManage && p.kind === 'deposit' && p.status === 'paid' && p.refund_status !== 'refunded') more.push(
                     <button key="keep" type="button" className="btn" disabled={busy} onClick={() => void keepDeposit(p)}
                       data-testid="payment-keep-deposit">{t('keepDeposit')}</button>)
                   // 238: a cancelled booking's paid rental money can be refunded too.

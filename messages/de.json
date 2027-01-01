@@ -8906,7 +8906,8 @@
       "name": "Kaution zurück",
       "done": "Die Kaution wurde zurückgezahlt.",
       "todo": "Das Fahrzeug ist zurück. Die Kaution wird noch einbehalten: zurückzahlen oder eintragen, was einbehalten wird.",
-      "later": "Wird nach der Rückgabe zurückgezahlt."
+      "later": "Wird nach der Rückgabe zurückgezahlt.",
+      "kept": "Die Kaution wurde vollständig einbehalten."
     },
     "cancelled": {
       "name": "Storniert",

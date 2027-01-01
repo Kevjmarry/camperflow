@@ -32,6 +32,8 @@ export default function ProblemsPage() {
   const [shared, setShared] = useState<IssueOwnerShared | null>(null)
   const [problems, setProblems] = useState<Problem[] | null>(null)
   const [fixedRows, setFixedRows] = useState<FixedRow[]>([])
+  // resolved_by is stamped by the database and may hold the sign-in id, not the profile id: match both.
+  const [fixers, setFixers] = useState<{ profile_id: string; auth_user_id: string | null; name: string | null; email: string | null }[]>([])
   const [reopening, setReopening] = useState<string | null>(null)
   const [reopenFailed, setReopenFailed] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
@@ -48,15 +50,20 @@ export default function ProblemsPage() {
       ])
       // Managers: what was fixed lately, with the note, so a wrong "Fixed" can be put back.
       let fixed: FixedRow[] = []
+      let staff: { profile_id: string; auth_user_id: string | null; name: string | null; email: string | null }[] = []
       if (who?.me.manager) {
         const since = new Date(Date.now() - FIXED_DAYS * 86_400_000).toISOString()
         const { data: f } = await supabase.from('vehicle_issues').select('id, title, vehicle_id, fix_note, resolved_at, resolved_by, vehicles(name, registration_plate)')
           .eq('company_id', companyId).eq('resolved', true).gte('resolved_at', since).order('resolved_at', { ascending: false }).limit(30)
         fixed = (f ?? []) as unknown as FixedRow[]
+        if (fixed.length) {
+          const { data: st } = await supabase.from('staff_profiles').select('profile_id, auth_user_id, name, email').eq('company_id', companyId)
+          staff = (st ?? []) as typeof staff
+        }
       }
-      return { who, list: (data ?? []) as unknown as Problem[], fixed }
+      return { who, list: (data ?? []) as unknown as Problem[], fixed, staff }
     }
-    run().then((res) => { if (!off) { setShared(res.who); setProblems(res.list); setFixedRows(res.fixed) } })
+    run().then((res) => { if (!off) { setShared(res.who); setProblems(res.list); setFixedRows(res.fixed); setFixers(res.staff) } })
     return () => { off = true }
   }, [supabase, companyId, tick])
 
@@ -64,7 +71,7 @@ export default function ProblemsPage() {
   const groupOf = (p: Problem): Group => (p.assigned_profile_id && p.assigned_profile_id === myId ? 'mine' : !p.assigned_profile_id ? 'nobody' : 'others')
   const van = (p: { vehicles?: { name: string | null; registration_plate: string | null } | null }) => [p.vehicles?.name, p.vehicles?.registration_plate].filter(Boolean).join(' · ') || '–'
   const personName = (id: string | null) => {
-    const x = shared?.people.find((q) => q.profile_id === id)
+    const x = id ? fixers.find((q) => q.profile_id === id || q.auth_user_id === id) : undefined
     return x ? (x.name || x.email || null) : null
   }
   const reopen = async (id: string) => {

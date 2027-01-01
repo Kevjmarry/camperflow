@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { companyNowMs, createTestBooking, freeDemoVehicle, type TestBooking } from '../fixtures/checklist-data';
+import { openPaymentMore } from '../fixtures/booking-page';
 
 // Staff step plans, part B (migration 249, Kevin 2027-01-01):
 //   - "Fixed" on a van problem asks what was done (optional note) and goes through resolve_issue;
@@ -153,13 +154,14 @@ test('Payments: a manager keeps the whole deposit and it stops waiting', async (
   const box = page.getByTestId('booking-payments');
   await expect(box).toBeVisible({ timeout: 30_000 });
   const row = box.locator('[data-testid="payment-row"][data-kind="deposit"]');
-  await row.getByTestId('payment-more').click({ timeout: 20_000 });
+  await openPaymentMore(row);
   await row.getByTestId('payment-keep-deposit').click();
   // It asks first; Cancel changes nothing.
   await expect(page.getByTestId('confirm-dialog')).toContainText('Keep the whole deposit');
   await page.getByTestId('confirm-cancel').click();
   expect((await db.from('booking_payments').select('refund_status').eq('id', depositId).single()).data!.refund_status).toBeNull();
 
+  await openPaymentMore(row);
   await row.getByTestId('payment-keep-deposit').click();
   await page.getByTestId('confirm-ok').click();
   await expect(row).toContainText('deposit kept in full', { timeout: 20_000 });

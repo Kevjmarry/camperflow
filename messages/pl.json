@@ -8906,7 +8906,8 @@
       "name": "Zwrot kaucji",
       "done": "Kaucja została zwrócona.",
       "todo": "Pojazd wrócił. Kaucja jest nadal zatrzymana: zwróć ją lub zapisz, ile zostaje zatrzymane.",
-      "later": "Zwracana po zwrocie pojazdu."
+      "later": "Zwracana po zwrocie pojazdu.",
+      "kept": "Kaucja została zatrzymana w całości."
     },
     "cancelled": {
       "name": "Anulowana",
