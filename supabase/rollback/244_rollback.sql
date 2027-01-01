@@ -7,7 +7,7 @@ BEGIN;
 
 DROP FUNCTION IF EXISTS public.assign_job(uuid, uuid, timestamptz, timestamptz, uuid);
 
--- claim_job: the three [244] changes out.
+-- claim_job: the five [244] changes out.
 DO $patch$
 DECLARE
   fn  oid;
@@ -25,6 +25,10 @@ DECLARE
   a2 text := $a$IF v_jobtime IS NULL OR p_planned_at < v_jobtime THEN$a$;
   r3 text := $r$AND status IN ('active', 'needs_reply') AND NOT is_trainee AND id <> v_id AND NOT assigned /* [244] */$r$;
   a3 text := $a$AND status IN ('active', 'needs_reply') AND NOT is_trainee AND id <> v_id$a$;
+  r4 text := $r$AND status = 'active' AND is_trainee AND NOT assigned /* [244] an assigned trainee keeps their window */;$r$;
+  a4 text := $a$AND status = 'active' AND is_trainee;$a$;
+  r5 text := $r$IF v_places = 1 OR (SELECT count(*) FROM public.job_claims WHERE checklist_instance_id = v_inst.id AND status = 'active' AND NOT is_trainee AND assigned) + 1 >= v_places THEN /* [244] no place left to match */$r$;
+  a5 text := $a$IF v_places = 1 THEN$a$;
 BEGIN
   SELECT CASE WHEN count(*) = 1 THEN min(p.oid) END INTO fn
     FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
@@ -35,10 +39,10 @@ BEGIN
   def := pg_get_functiondef(fn);
   IF position('[244]' IN def) = 0 THEN
     RAISE NOTICE 'rollback 244: claim_job has no [244] change';
-  ELSIF position(r1 IN def) = 0 OR position(r2 IN def) = 0 OR position(r3 IN def) = 0 THEN
+  ELSIF position(r1 IN def) = 0 OR position(r2 IN def) = 0 OR position(r3 IN def) = 0 OR position(r4 IN def) = 0 OR position(r5 IN def) = 0 THEN
     RAISE EXCEPTION 'rollback 244: claim_job has a changed [244] part; fix it by hand';
   ELSE
-    EXECUTE replace(replace(replace(def, r1, a1), r2, a2), r3, a3);
+    EXECUTE replace(replace(replace(replace(replace(def, r1, a1), r2, a2), r3, a3), r4, a4), r5, a5);
   END IF;
 END
 $patch$;
@@ -68,14 +72,14 @@ BEGIN
 END
 $patch$;
 
--- manage_job_claim: no assigned mark.
+-- manage_job_claim: no assigned mark, no window.
 DO $patch$
 DECLARE
   fn  oid;
   def text;
-  r1 text := $r$is_trainee, counted_at, assigned)$r$;
+  r1 text := $r$is_trainee, counted_at, assigned, window_end)$r$;
   a1 text := $a$is_trainee, counted_at)$a$;
-  r2 text := $r$CASE WHEN v_done THEN now() END, true /* [244] put on by a manager */)$r$;
+  r2 text := $r$CASE WHEN v_done THEN now() END, true /* [244] put on by a manager */, CASE WHEN v_time = v_old.planned_at THEN v_old.window_end END)$r$;
   a2 text := $a$CASE WHEN v_done THEN now() END)$a$;
 BEGIN
   SELECT CASE WHEN count(*) = 1 THEN min(p.oid) END INTO fn

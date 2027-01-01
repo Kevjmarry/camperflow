@@ -266,13 +266,13 @@ export default function JobBoard({ locale }: { locale: string }) {
               const min = earliest(j)
               const max = j.next_pickup_at ? toLocalInput(Date.parse(j.next_pickup_at) - 60_000) : undefined
               const value = picked[j.instance_id] ?? defaultTime(j)
-              const earlier = !me.is_trainee && beatsPlanned(j, value)
+              const earlier = mode === 'earliest' && !me.is_trainee && beatsPlanned(j, value)
               return (
                 <div key={j.instance_id} data-testid="jobs-open-row" data-job-type={j.job_type} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 'var(--space-3)', borderRadius: 10, border: '1px solid rgb(var(--border))' }}>
                   <span style={{ fontSize: 14 }}><strong>{typeLabel(j)}</strong> · {van(j)}</span>
                   <span style={muted}>{windowText(j)}</span>
                   <span style={muted} data-testid="jobs-people">{people(j)}{j.job_time ? ` · ${t('jobTime', { time: fmt(j.job_time) })}` : ''}</span>
-                  {canDo && !assignMode && (
+                  {canDo && mode && !assignMode && (
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                       <input type="datetime-local" className="input" aria-label={t('whenLabel')} data-testid="jobs-when"
                         min={min} max={max} value={value}
@@ -284,15 +284,15 @@ export default function JobBoard({ locale }: { locale: string }) {
                       {full && !me.is_trainee && !earlier && <span style={muted}>{t('fullHint')}</span>}
                     </div>
                   )}
-                  {canDo && !assignMode && earlier && (
+                  {canDo && mode && !assignMode && earlier && (
                     <span data-testid="jobs-earlier-note" style={{ fontSize: 13, color: 'rgb(var(--warning))' }}>
                       {t(j.job_type === 'mechanical' ? 'earlierNoteMechanical' : 'earlierNote')}
                     </span>
                   )}
                   {me.can_manage && (() => {
                     const pick = assignPick[j.instance_id] ?? {}
-                    const from = pick.from ?? defaultTime(j)
-                    const to = pick.to ?? defaultEnd(j, from)
+                    const from = pick.from || defaultTime(j)
+                    const to = pick.to || defaultEnd(j, from)
                     const onJob = new Set(j.claims.map((c) => c.profile_id))
                     const choices = staffList.filter((p) => canDoJob(p, j) && !onJob.has(p.profile_id))
                     const set = (patch: { who?: string; from?: string; to?: string }) => setAssignPick((all) => ({ ...all, [j.instance_id]: { ...all[j.instance_id], ...patch } }))

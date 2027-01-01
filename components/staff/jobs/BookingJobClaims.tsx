@@ -69,6 +69,8 @@ export default function BookingJobClaims({ bookingId, companyId, locale }: { boo
   }, [supabase, bookingId, companyId, canManage, tick])
 
   const manage = async (inst: Inst, action: 'add' | 'remove' | 'swap', profileId?: string, claim?: Row) => {
+    const fromV = pick[`from:${inst.id}`] || '', toV = pick[`to:${inst.id}`] || ''
+    if (action === 'add' && (!!fromV !== !!toV)) { setMsg({ job: inst.id, ok: false, text: t('manageErrors.bad_window') }); return }
     const who = (p?: Person) => p?.name || p?.email || '?'
     const claimName = claim?.staff?.name || claim?.staff?.email || '?'
     const person = people.find((p) => p.profile_id === profileId)
@@ -79,7 +81,7 @@ export default function BookingJobClaims({ bookingId, companyId, locale }: { boo
     if (!(await askConfirm(question + doneNote, { danger: action === 'remove' }))) return
     setBusy(true); setMsg(null)
     // 244: Add with a from/to time gives the person that window (assign_job); without, the job's time.
-    const win = action === 'add' ? pick[`from:${inst.id}`] && pick[`to:${inst.id}`] ? { from: pick[`from:${inst.id}`], to: pick[`to:${inst.id}`] } : null : null
+    const win = action === 'add' && fromV && toV ? { from: fromV, to: toV } : null
     const { data, error } = win
       ? await supabase.rpc('assign_job', {
           p_instance_id: inst.id, p_profile_id: profileId ?? null,

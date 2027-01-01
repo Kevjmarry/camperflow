@@ -58,6 +58,10 @@ DECLARE
      AND COALESCE((SELECT cs.job_mode FROM public.company_settings cs WHERE cs.id = v_me.company_id), 'assign') <> 'first_come') THEN$r$;
   a3   text := $a$AND status IN ('active', 'needs_reply') AND NOT is_trainee AND id <> v_id$a$;
   r3   text := $r$AND status IN ('active', 'needs_reply') AND NOT is_trainee AND id <> v_id AND NOT assigned /* [244] */$r$;
+  a4   text := $a$AND status = 'active' AND is_trainee;$a$;
+  r4   text := $r$AND status = 'active' AND is_trainee AND NOT assigned /* [244] an assigned trainee keeps their window */;$r$;
+  a5   text := 'IF v_places = 1 THEN';
+  r5   text := $r$IF v_places = 1 OR (SELECT count(*) FROM public.job_claims WHERE checklist_instance_id = v_inst.id AND status = 'active' AND NOT is_trainee AND assigned) + 1 >= v_places THEN /* [244] no place left to match */$r$;
 BEGIN
   SELECT CASE WHEN count(*) = 1 THEN min(p.oid) END INTO fn
     FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
@@ -78,7 +82,13 @@ BEGIN
   IF (length(def) - length(replace(def, a3, ''))) / length(a3) <> 1 THEN
     RAISE EXCEPTION '244: claim_job anchor 3 not found exactly once; the live definition differs';
   END IF;
-  EXECUTE replace(replace(replace(def, a1, r1), a2, r2), a3, r3);
+  IF (length(def) - length(replace(def, a4, ''))) / length(a4) <> 1 THEN
+    RAISE EXCEPTION '244: claim_job anchor 4 not found exactly once; the live definition differs';
+  END IF;
+  IF (length(def) - length(replace(def, a5, ''))) / length(a5) <> 1 THEN
+    RAISE EXCEPTION '244: claim_job anchor 5 not found exactly once; the live definition differs';
+  END IF;
+  EXECUTE replace(replace(replace(replace(replace(def, a1, r1), a2, r2), a3, r3), a4, r4), a5, r5);
 END
 $patch$;
 
@@ -113,9 +123,9 @@ DECLARE
   fn  oid;
   def text;
   a1  text := 'is_trainee, counted_at)';
-  r1  text := 'is_trainee, counted_at, assigned)';
+  r1  text := 'is_trainee, counted_at, assigned, window_end)';
   a2  text := 'CASE WHEN v_done THEN now() END)';
-  r2  text := 'CASE WHEN v_done THEN now() END, true /* [244] put on by a manager */)';
+  r2  text := 'CASE WHEN v_done THEN now() END, true /* [244] put on by a manager */, CASE WHEN v_time = v_old.planned_at THEN v_old.window_end END)';
 BEGIN
   SELECT CASE WHEN count(*) = 1 THEN min(p.oid) END INTO fn
     FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
@@ -181,6 +191,12 @@ BEGIN
     IF v_claim.id IS NULL THEN
       RETURN jsonb_build_object('error', 'not_found');
     END IF;
+    -- The other people managers put on must leave this person a place.
+    IF NOT v_claim.is_trainee AND (SELECT count(*) FROM public.job_claims
+          WHERE checklist_instance_id = p_instance_id AND status = 'active' AND NOT is_trainee AND assigned AND id <> v_claim.id)
+        >= (SELECT CASE WHEN ci.checklist_type = 'mechanical' THEN 1 ELSE 2 END FROM public.checklist_instances ci WHERE ci.id = p_instance_id) THEN
+      RETURN jsonb_build_object('error', 'full');
+    END IF;
     v_id := v_claim.id;
   END IF;
 
@@ -188,6 +204,8 @@ BEGIN
      SET planned_at = p_start, window_end = p_end, assigned = true, status = 'active', reply_by = NULL, replaced_by = NULL, updated_at = now()
    WHERE id = v_id AND company_id = v_me.company_id
   RETURNING * INTO v_claim;
+  -- Over the places now (a reply turned active): the people managers put on stay, others make room.
+  PERFORM public.job_settle(p_instance_id);
 
   BEGIN
     SELECT v.name, ci.checklist_type INTO v_van, v_type
