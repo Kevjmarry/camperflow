@@ -1,34 +1,29 @@
 -- 249: staff step plans, part B (Kevin 2027-01-01).
 --
 -- Everything here is ADDED: no existing function, policy or column is replaced, so the rollback
--- only drops what this file creates.
+-- only drops what this file creates. Nothing in the live app calls the new functions yet.
 --
 --   1. Van problems: resolve_issue(id, note) and reopen_issue(id), a fix note, and a guard:
 --      only the person on the problem, a mechanic or a manager marks it fixed; only a manager
 --      reopens it. (Before: any staff member could set resolved.)
---   2. Time off: the person is told when it is approved or declined; managers are told when
---      someone cancels time off that was already approved; the "time off request" push opens
---      the Team page, where the approvals are.
---   3. Pay: the person is told when a payment to them is recorded.
---   4. ask_manager(booking, reason): handover staff who are stuck (a driver needs approval, no
+--   2. ask_manager(booking, reason): handover staff who are stuck (a driver needs approval, no
 --      contract template) tell the managers with one tap.
---   5. keep_deposit(payment): a manager closes a deposit that is kept in full (update_payment
+--   3. keep_deposit(payment): a manager closes a deposit that is kept in full (update_payment
 --      refuses a refund of 0, so such a deposit could never be closed).
 --
+-- The time off and pay pushes are in 250: they go live together with the app that has their texts.
 -- Every function checks the caller's company inside. Nothing is granted to anon.
+-- Live check 2027-01-01: vehicle_issues has company_id, resolved_at and resolved_by, and the live
+-- trigger trg_vehicle_issues_set_resolution_fields stamps the last two; 249 leaves them to it.
 
 BEGIN;
 
--- ── 0. Push types ────────────────────────────────────────────────────────────
+-- ── 0. Push type ─────────────────────────────────────────────────────────────
 INSERT INTO public.notification_types (key, default_enabled, default_audience, sort_order) VALUES
-  ('time_off_decided',   true, ARRAY['cleaning','mechanical'], 240),
-  ('time_off_cancelled', true, ARRAY['admins','managers'],     245),
-  ('pay_recorded',       true, ARRAY['cleaning','mechanical'], 250),
-  ('manager_needed',     true, ARRAY['admins','managers'],     255)
+  ('manager_needed', true, ARRAY['admins','managers'], 255)
 ON CONFLICT (key) DO NOTHING;
 
 -- ── 1. Van problems: fixed by the right people, with a note ──────────────────
-ALTER TABLE public.vehicle_issues ADD COLUMN IF NOT EXISTS resolved_at timestamptz;
 ALTER TABLE public.vehicle_issues ADD COLUMN IF NOT EXISTS fix_note text;
 ALTER TABLE public.vehicle_issues DROP CONSTRAINT IF EXISTS vehicle_issues_fix_note_len;
 ALTER TABLE public.vehicle_issues ADD CONSTRAINT vehicle_issues_fix_note_len CHECK (fix_note IS NULL OR char_length(fix_note) <= 500);
@@ -58,13 +53,18 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
+DECLARE
+  v_company uuid;
 BEGIN
   IF auth.uid() IS NULL OR pg_trigger_depth() > 1 THEN
     RETURN NEW;
   END IF;
-  IF NEW.resolved IS DISTINCT FROM OLD.resolved
-     AND NOT public.issue_resolve_allowed(OLD.company_id, OLD.assigned_profile_id, NEW.resolved IS NOT TRUE) THEN
-    RAISE EXCEPTION 'not_allowed_to_resolve' USING ERRCODE = '42501';
+  IF NEW.resolved IS DISTINCT FROM OLD.resolved THEN
+    -- The problem's own company, or its van's when an old row has none.
+    v_company := COALESCE(OLD.company_id, (SELECT v.company_id FROM public.vehicles v WHERE v.id = OLD.vehicle_id));
+    IF NOT public.issue_resolve_allowed(v_company, OLD.assigned_profile_id, NEW.resolved IS NOT TRUE) THEN
+      RAISE EXCEPTION 'not_allowed_to_resolve' USING ERRCODE = '42501';
+    END IF;
   END IF;
   RETURN NEW;
 END;
@@ -93,7 +93,7 @@ BEGIN
   IF v_note IS NOT NULL AND char_length(v_note) > 500 THEN
     RETURN jsonb_build_object('error', 'note_too_long');
   END IF;
-  SELECT * INTO v_row FROM public.vehicle_issues WHERE id = p_issue_id AND company_id = v_company FOR UPDATE;
+  SELECT vi.* INTO v_row FROM public.vehicle_issues vi WHERE vi.id = p_issue_id AND COALESCE(vi.company_id, (SELECT v.company_id FROM public.vehicles v WHERE v.id = vi.vehicle_id)) = v_company FOR UPDATE OF vi;
   IF v_row.id IS NULL THEN
     RETURN jsonb_build_object('error', 'not_found');
   END IF;
@@ -104,8 +104,8 @@ BEGIN
     RETURN jsonb_build_object('error', 'not_allowed');
   END IF;
   UPDATE public.vehicle_issues
-     SET resolved = true, resolved_at = now(), fix_note = v_note
-   WHERE id = v_row.id AND company_id = v_company;
+     SET resolved = true, fix_note = v_note
+   WHERE id = v_row.id;
   RETURN jsonb_build_object('ok', true);
 END;
 $$;
@@ -125,9 +125,9 @@ BEGIN
   IF v_company IS NULL OR NOT public.current_staff_can_manage() THEN
     RETURN jsonb_build_object('error', 'not_allowed');
   END IF;
-  UPDATE public.vehicle_issues
-     SET resolved = false, resolved_at = NULL
-   WHERE id = p_issue_id AND company_id = v_company AND resolved = true;
+  UPDATE public.vehicle_issues vi
+     SET resolved = false
+   WHERE vi.id = p_issue_id AND COALESCE(vi.company_id, (SELECT v.company_id FROM public.vehicles v WHERE v.id = vi.vehicle_id)) = v_company AND vi.resolved = true;
   GET DIAGNOSTICS v_n = ROW_COUNT;
   IF v_n = 0 THEN
     RETURN jsonb_build_object('error', 'not_found');
@@ -138,102 +138,7 @@ $$;
 REVOKE ALL ON FUNCTION public.reopen_issue(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.reopen_issue(uuid) TO authenticated;
 
--- ── 2. Time off: tell the person the answer, tell managers about a cancelled approval ──
-CREATE OR REPLACE FUNCTION public.push_on_time_off_change()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-DECLARE
-  v_name text;
-  v_sent integer := 0;
-BEGIN
-  BEGIN
-    IF OLD.status = 'pending' AND NEW.status IN ('approved', 'declined') THEN
-      v_sent := public.push_enqueue_profile(
-        NEW.company_id, NEW.profile_id, 'time_off_decided', 'time_off_decided:' || NEW.id,
-        jsonb_build_object('pickup_date', NEW.start_date, 'return_date', NEW.end_date,
-                           'approved', NEW.status = 'approved', 'path', '/staff/time-off'));
-    ELSIF OLD.status = 'approved' AND NEW.status = 'cancelled'
-          AND EXISTS (SELECT 1 FROM public.staff_profiles sp
-                       WHERE sp.profile_id = NEW.profile_id AND sp.company_id = NEW.company_id AND sp.auth_user_id = auth.uid()) THEN
-      -- Cancelled by the person themselves (a manager who cancels it already knows).
-      SELECT COALESCE(NULLIF(btrim(sp.name), ''), sp.email) INTO v_name
-        FROM public.staff_profiles sp WHERE sp.profile_id = NEW.profile_id AND sp.company_id = NEW.company_id;
-      v_sent := public.push_enqueue(
-        NEW.company_id, 'time_off_cancelled', 'time_off_cancelled:' || NEW.id,
-        jsonb_build_object('guest_name', v_name, 'pickup_date', NEW.start_date, 'return_date', NEW.end_date, 'path', '/staff/team'),
-        NULL, NEW.profile_id);
-    END IF;
-    IF v_sent > 0 THEN
-      PERFORM public.push_wake_delivery();
-    END IF;
-  EXCEPTION WHEN OTHERS THEN
-    RAISE WARNING 'push_on_time_off_change failed: %', SQLERRM;
-  END;
-  RETURN NEW;
-END;
-$$;
-REVOKE ALL ON FUNCTION public.push_on_time_off_change() FROM PUBLIC, anon, authenticated;
-
-DROP TRIGGER IF EXISTS trg_push_on_time_off_change ON public.staff_unavailability;
-CREATE TRIGGER trg_push_on_time_off_change
-  AFTER UPDATE OF status ON public.staff_unavailability
-  FOR EACH ROW WHEN (OLD.status IS DISTINCT FROM NEW.status)
-  EXECUTE FUNCTION public.push_on_time_off_change();
-
--- The "time off request" push opens the Team page (the approvals moved there; the push still
--- pointed at My jobs). Done on the queue so request_time_off itself stays untouched.
-CREATE OR REPLACE FUNCTION public.push_outbox_time_off_path()
-RETURNS trigger
-LANGUAGE plpgsql
-SET search_path = public
-AS $$
-BEGIN
-  IF jsonb_typeof(NEW.payload) = 'object' AND NEW.payload->>'path' = '/staff/availability' THEN
-    NEW.payload := jsonb_set(NEW.payload, '{path}', '"/staff/team"'::jsonb);
-  END IF;
-  RETURN NEW;
-END;
-$$;
-REVOKE ALL ON FUNCTION public.push_outbox_time_off_path() FROM PUBLIC, anon, authenticated;
-
-DROP TRIGGER IF EXISTS trg_push_outbox_time_off_path ON public.push_outbox;
-CREATE TRIGGER trg_push_outbox_time_off_path
-  BEFORE INSERT ON public.push_outbox
-  FOR EACH ROW WHEN (NEW.notification_type = 'staff_time_off')
-  EXECUTE FUNCTION public.push_outbox_time_off_path();
-
--- ── 3. Pay: tell the person when a payment to them is recorded ───────────────
-CREATE OR REPLACE FUNCTION public.push_on_staff_payout()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-BEGIN
-  BEGIN
-    IF public.push_enqueue_profile(
-         NEW.company_id, NEW.profile_id, 'pay_recorded', 'pay_recorded:' || NEW.id,
-         jsonb_build_object('amount', NEW.amount, 'expiry_date', NEW.paid_on, 'path', '/staff/pay',
-                            'currency', (SELECT cs.booking_currency FROM public.company_settings cs WHERE cs.id = NEW.company_id))) > 0 THEN
-      PERFORM public.push_wake_delivery();
-    END IF;
-  EXCEPTION WHEN OTHERS THEN
-    RAISE WARNING 'push_on_staff_payout failed: %', SQLERRM;
-  END;
-  RETURN NEW;
-END;
-$$;
-REVOKE ALL ON FUNCTION public.push_on_staff_payout() FROM PUBLIC, anon, authenticated;
-
-DROP TRIGGER IF EXISTS trg_push_on_staff_payout ON public.staff_payouts;
-CREATE TRIGGER trg_push_on_staff_payout
-  AFTER INSERT ON public.staff_payouts
-  FOR EACH ROW EXECUTE FUNCTION public.push_on_staff_payout();
-
--- ── 4. ask_manager(): handover staff who are stuck tell the managers ─────────
+-- ── 2. ask_manager(): handover staff who are stuck tell the managers ─────────
 CREATE OR REPLACE FUNCTION public.ask_manager(p_booking_id uuid, p_reason text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -253,7 +158,7 @@ BEGIN
     RETURN jsonb_build_object('error', 'bad_reason');
   END IF;
   SELECT b.booking_number INTO v_number FROM public.bookings b
-   WHERE b.id = p_booking_id AND b.company_id = v_me.company_id;
+   WHERE b.id = p_booking_id AND b.company_id = v_me.company_id AND b.status IN ('confirmed', 'on_rent');
   IF NOT FOUND THEN
     RETURN jsonb_build_object('error', 'not_found');
   END IF;
@@ -277,7 +182,7 @@ $$;
 REVOKE ALL ON FUNCTION public.ask_manager(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.ask_manager(uuid, text) TO authenticated;
 
--- ── 5. keep_deposit(): a manager closes a deposit that is kept in full ────────
+-- ── 3. keep_deposit(): a manager closes a deposit that is kept in full ────────
 CREATE OR REPLACE FUNCTION public.keep_deposit(p_payment_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
