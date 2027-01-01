@@ -985,7 +985,11 @@
           "deposit": "Request the deposit",
           "checkin": "Check the online check-in",
           "invoice": "Tax invoice to send: {number}",
-          "refund": "Deposit to refund: {number}"
+          "refund": "Deposit to refund: {number}",
+          "deposit_back": "Return finished, deposit still held: {number}",
+          "guest_reports": "{count, plural, one {# guest report to answer} other {# guest reports to answer}}",
+          "time_off": "{count, plural, one {# time off request to approve} other {# time off requests to approve}}",
+          "problems": "{count, plural, one {# van problem with nobody on it} other {# van problems with nobody on them}}"
         }
       },
       "today": {
@@ -1035,7 +1039,9 @@
         "mineProblems": "{count, plural, one {# problem to fix} other {# problems to fix}}",
         "mineTimeOff": "Time off",
         "mineTimeOffPending": "Time off ({count} waiting)",
-        "minePay": "My pay"
+        "minePay": "My pay",
+        "continueReturn": "Continue return",
+        "seeOpenJobs": "See jobs you can take"
       }
     },
     "checklistsPage": {
@@ -8844,7 +8850,14 @@
       "continueHandover": "Continue handover",
       "contract": "Sign the contract",
       "return": "Start return",
-      "continueReturn": "Continue return"
+      "continueReturn": "Continue return",
+      "refund": "Refund deposit"
+    },
+    "depositBack": {
+      "name": "Deposit back",
+      "done": "The deposit was given back.",
+      "todo": "The van is back. The deposit is still held: give it back or record what is kept.",
+      "later": "Given back after the return."
     }
   },
   "support": {

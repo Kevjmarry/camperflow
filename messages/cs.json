@@ -985,7 +985,11 @@
           "deposit": "Vyžádat kauci",
           "checkin": "Zkontrolovat online check-in",
           "invoice": "Poslat daňový doklad: {number}",
-          "refund": "Vrátit kauci: {number}"
+          "refund": "Vrátit kauci: {number}",
+          "deposit_back": "Vrácení dokončeno, kauce stále zadržena: {number}",
+          "guest_reports": "{count, plural, one {# hlášení hosta k vyřízení} few {# hlášení hostů k vyřízení} other {# hlášení hostů k vyřízení}}",
+          "time_off": "{count, plural, one {# žádost o volno ke schválení} few {# žádosti o volno ke schválení} other {# žádostí o volno ke schválení}}",
+          "problems": "{count, plural, one {# problém vozidla, který nikdo neřeší} few {# problémy vozidel, které nikdo neřeší} other {# problémů vozidel, které nikdo neřeší}}"
         }
       },
       "today": {
@@ -1035,7 +1039,9 @@
         "mineProblems": "{count, plural, one {# problém k opravě} few {# problémy k opravě} other {# problémů k opravě}}",
         "mineTimeOff": "Volno",
         "mineTimeOffPending": "Volno ({count} čeká)",
-        "minePay": "Moje výplata"
+        "minePay": "Moje výplata",
+        "continueReturn": "Pokračovat ve vrácení",
+        "seeOpenJobs": "Zobrazit úkoly, které si můžete vzít"
       }
     },
     "checklistsPage": {
@@ -8844,7 +8850,14 @@
       "continueHandover": "Pokračovat v předání",
       "contract": "Podepsat smlouvu",
       "return": "Zahájit vrácení",
-      "continueReturn": "Pokračovat ve vrácení"
+      "continueReturn": "Pokračovat ve vrácení",
+      "refund": "Vrátit kauci"
+    },
+    "depositBack": {
+      "name": "Vrácení kauce",
+      "done": "Kauce byla vrácena.",
+      "todo": "Vozidlo je zpět. Kauce je stále zadržena: vraťte ji nebo zapište, kolik se ponechává.",
+      "later": "Vrací se po vrácení vozidla."
     }
   },
   "support": {

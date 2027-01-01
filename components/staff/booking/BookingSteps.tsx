@@ -15,7 +15,7 @@ import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
 import { isHandoverStage } from '@/lib/checklists/handoverStage'
 
 type StepState = 'done' | 'todo' | 'skip'
-type Pay = { kind: string; status: string; paid_at: string | null; emailed_at: string | null; reminded_at: string | null; created_at: string }
+type Pay = { kind: string; status: string; refund_status?: string | null; paid_at: string | null; emailed_at: string | null; reminded_at: string | null; created_at: string }
 type Renter = Record<string, string | boolean | null>
 type Driver = { full_name: string; licence_number: string | null; licence_categories: string[] | null }
 type Checklist = { id?: string; checklist_type: string; status: string }
@@ -41,7 +41,7 @@ export interface BookingStepsProps {
 
 /** The booking's one next step: a jump to a box on the page (target) or a link to a checklist (href). */
 export interface NextStep {
-  kind: 'approve' | 'request' | 'received' | 'handover' | 'contract' | 'return'
+  kind: 'approve' | 'request' | 'received' | 'handover' | 'contract' | 'return' | 'refund'
   label: string
   target?: string
   href?: string
@@ -51,7 +51,7 @@ export interface NextStep {
 export type BookingStage = 'money' | 'handover' | 'return'
 
 interface Step {
-  key: 'confirmed' | 'first' | 'checkin' | 'balance' | 'deposit' | 'handover' | 'return'
+  key: 'confirmed' | 'first' | 'checkin' | 'balance' | 'deposit' | 'handover' | 'return' | 'depositBack'
   state: StepState
   text: string
   extra?: React.ReactNode
@@ -78,7 +78,7 @@ export default function BookingSteps(p: BookingStepsProps) {
     let off = false
     Promise.all([
       supabase.from('company_settings').select('payments_enabled').eq('id', p.companyId).maybeSingle(),
-      supabase.from('booking_payments').select('kind, status, paid_at, emailed_at, reminded_at, created_at')
+      supabase.from('booking_payments').select('kind, status, refund_status, paid_at, emailed_at, reminded_at, created_at')
         .eq('booking_id', p.bookingId).eq('company_id', p.companyId).order('created_at'),
       supabase.from('booking_renters').select('renter_type, full_name, company_name, street, postal_code, city, country, date_of_birth, id_document_number, phone, email, submitted_at, verified_at')
         .eq('booking_id', p.bookingId).eq('company_id', p.companyId).maybeSingle(),
@@ -174,6 +174,15 @@ export default function BookingSteps(p: BookingStepsProps) {
   steps.push({ key: 'return', state: returnDone ? 'done' : 'todo', text: returnDone ? t('return.done') : t('return.todo'),
     action: returnDone ? undefined : { label: t('handover.openChecklist'), target: 'booking-checklists' } })
 
+  // Staff step plans (Kevin 2027-01-01): a booking is not finished while the guest's deposit is still
+  // held. Only for deposits taken through Payments (managers see them); none paid: no step.
+  const paidDeposits = deposits.filter((r) => r.status === 'paid' || r.status === 'partly_paid')
+  if (paymentsOn && paidDeposits.length) {
+    const back = paidDeposits.every((r) => r.refund_status === 'refunded')
+    steps.push({ key: 'depositBack', state: back ? 'done' : 'todo',
+      text: back ? t('depositBack.done') : returnDone ? t('depositBack.todo') : t('depositBack.later'), action: toMoney })
+  }
+
   // The step to do next: the first one still open. Optional or "not needed" steps never block.
   const current = steps.find((s) => s.state === 'todo')?.key ?? null
   const moneyDone = steps.filter((s) => ['first', 'balance', 'deposit'].includes(s.key)).every((s) => s.state !== 'todo')
@@ -182,7 +191,7 @@ export default function BookingSteps(p: BookingStepsProps) {
 
   const { onReady, onStage } = p
   useEffect(() => { onReady?.(ready) }, [ready, onReady])
-  const stage: BookingStage | null = !loaded ? null : (current === 'return' || current === null) ? 'return' : ready ? 'handover' : 'money'
+  const stage: BookingStage | null = !loaded ? null : (current === 'return' || current === 'depositBack' || current === null) ? 'return' : ready ? 'handover' : 'money'
   useEffect(() => { if (stage) onStage?.(stage) }, [stage, onStage])
 
   // Usability PR 4: the step to do next as one big button. A started or waiting checklist opens
@@ -209,7 +218,8 @@ export default function BookingSteps(p: BookingStepsProps) {
                     const started = ret.some((c) => c.status === 'in_progress')
                     return { kind: 'return', label: t(started ? 'nextAction.continueReturn' : 'nextAction.return'), href: checklistHref(ret), target: 'booking-checklists' } as NextStep
                   })()
-                : null
+                : current === 'depositBack' ? { kind: 'refund', label: t('nextAction.refund'), target: 'booking-payments' }
+                  : null
   const { onNext } = p
   const nextKey = next ? `${next.kind}|${next.label}|${next.href ?? ''}|${next.target ?? ''}` : ''
   useEffect(() => { onNext?.(next) },

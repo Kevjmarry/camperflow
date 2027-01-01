@@ -985,7 +985,11 @@
           "deposit": "Poproś o kaucję",
           "checkin": "Sprawdź odprawę online",
           "invoice": "Faktura do wysłania: {number}",
-          "refund": "Kaucja do zwrotu: {number}"
+          "refund": "Kaucja do zwrotu: {number}",
+          "deposit_back": "Zwrot zakończony, kaucja nadal zatrzymana: {number}",
+          "guest_reports": "{count, plural, one {# zgłoszenie gościa do obsłużenia} few {# zgłoszenia gości do obsłużenia} many {# zgłoszeń gości do obsłużenia} other {# zgłoszenia gości do obsłużenia}}",
+          "time_off": "{count, plural, one {# wniosek o wolne do zatwierdzenia} few {# wnioski o wolne do zatwierdzenia} many {# wniosków o wolne do zatwierdzenia} other {# wniosku o wolne do zatwierdzenia}}",
+          "problems": "{count, plural, one {# problem z pojazdem, którym nikt się nie zajmuje} few {# problemy z pojazdami, którymi nikt się nie zajmuje} many {# problemów z pojazdami, którymi nikt się nie zajmuje} other {# problemu z pojazdami, którymi nikt się nie zajmuje}}"
         }
       },
       "today": {
@@ -1035,7 +1039,9 @@
         "mineProblems": "{count, plural, one {# problem do naprawy} few {# problemy do naprawy} other {# problemów do naprawy}}",
         "mineTimeOff": "Wolne",
         "mineTimeOffPending": "Wolne ({count} czeka)",
-        "minePay": "Moja wypłata"
+        "minePay": "Moja wypłata",
+        "continueReturn": "Kontynuuj zwrot",
+        "seeOpenJobs": "Zobacz zadania, które możesz wziąć"
       }
     },
     "checklistsPage": {
@@ -8844,7 +8850,14 @@
       "continueHandover": "Kontynuuj wydanie",
       "contract": "Podpisz umowę",
       "return": "Rozpocznij zwrot",
-      "continueReturn": "Kontynuuj zwrot"
+      "continueReturn": "Kontynuuj zwrot",
+      "refund": "Zwróć kaucję"
+    },
+    "depositBack": {
+      "name": "Zwrot kaucji",
+      "done": "Kaucja została zwrócona.",
+      "todo": "Pojazd wrócił. Kaucja jest nadal zatrzymana: zwróć ją lub zapisz, ile zostaje zatrzymane.",
+      "later": "Zwracana po zwrocie pojazdu."
     }
   },
   "support": {

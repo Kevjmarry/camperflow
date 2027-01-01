@@ -59,7 +59,7 @@ export default async function OperationsToday({
       key: `r-${r.bookingId}`, at: r.returnAt, kind: 'return', urgent: r.overdue,
       title: [r.vehicleName, manager ? r.customerName : ''].filter(Boolean).join(' · '), sub: r.overdue ? t('overdue', { day: day(r.returnAt) }) : r.bookingNumber,
       href: r.checklistId ? `${base}/checklists/${r.checklistId}?from=booking` : `${base}/bookings/${r.bookingId}`,
-      action: t('startReturn'),
+      action: r.started ? t('continueReturn') : t('startReturn'),
     })),
   ].sort((a, b) => (a.at ?? '').localeCompare(b.at ?? ''))
 
@@ -108,7 +108,11 @@ export default async function OperationsToday({
       <h2 style={{ fontSize: '18px', fontWeight: 600, margin: 0, color: 'rgb(var(--text))' }}>{t('title')}</h2>
 
       {all.length === 0 ? (
-        <p data-testid="ops-today-empty" style={{ margin: 0, color: 'rgb(var(--muted))' }}>{t('empty')}</p>
+        <p data-testid="ops-today-empty" style={{ margin: 0, color: 'rgb(var(--muted))' }}>
+          {t('empty')}
+          {/* Staff step plans (2027-01-01): a worker with an empty day is pointed at the jobs they can take. */}
+          {!manager && <> <Link href={`${base}/availability`} data-testid="ops-today-open-jobs" style={{ fontWeight: 600, color: 'rgb(var(--brand))' }}>{t('seeOpenJobs')} ›</Link></>}
+        </p>
       ) : (
         <div>
           {all.map((r) => (

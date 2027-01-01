@@ -21,6 +21,8 @@ export interface OpsTodayReturn {
   returnAt: string
   overdue: boolean
   checklistId: string | null
+  /** The return checklist is already started (staff step plans, 2027-01-01: "Continue return"). */
+  started: boolean
 }
 
 /** One of the signed-in person's own jobs (cleaning or mechanical) due today or earlier. */
@@ -144,8 +146,10 @@ export async function getOpsToday(): Promise<OpsToday> {
     : { data: [], error: null }
   if (rlError) throw rlError
   const listOf = new Map<string, string>()
+  const startedOf = new Set<string>()
   for (const ci of (returnLists ?? []) as { id: string; booking_id: string; status: string }[]) {
     if (!listOf.has(ci.booking_id) || ci.status !== 'completed') listOf.set(ci.booking_id, ci.id)
+    if (ci.status === 'in_progress') startedOf.add(ci.booking_id)
   }
 
   const returns: OpsTodayReturn[] = returnRows.map((r) => ({
@@ -156,6 +160,7 @@ export async function getOpsToday(): Promise<OpsToday> {
     returnAt: r.return_at,
     overdue: r.ops_flag === 'overdue_return',
     checklistId: listOf.get(r.id) ?? null,
+    started: startedOf.has(r.id),
   }))
 
   const jobs = await todayJobs(supabase, companyId, boardRes, nowMs, nowIso, jobsSince, tzRow.data?.company_timezone || 'UTC')

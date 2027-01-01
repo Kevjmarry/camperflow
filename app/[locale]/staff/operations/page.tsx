@@ -9,6 +9,7 @@ import OperationsOnRentNow from '@/components/staff/operations/OperationsOnRentN
 import OperationsMissedHandovers from '@/components/staff/operations/OperationsMissedHandovers'
 import OperationsTodo from '@/components/staff/operations/OperationsTodo'
 import { getOpsTodo } from '@/lib/staff/operations/getOpsTodo'
+import { OPS_TODO_COUNT_KINDS } from '@/lib/staff/operations/opsTodoKinds'
 import { getOpsMissedHandovers } from '@/lib/staff/operations/getOpsMissedHandovers'
 import { getOpsPickupsToday } from '@/lib/staff/operations/getOpsPickupsToday'
 import { getOpsUpcomingPickups } from '@/lib/staff/operations/getOpsUpcomingPickups'
@@ -410,7 +411,7 @@ export default async function OperationsPage({
             pickups={pickups}
             today={todayJobs}
             requests={todoItems.find((i) => i.kind === 'requests')?.count ?? 0}
-            officeJobs={todoItems.filter((i) => i.kind !== 'requests').length}
+            officeJobs={todoItems.filter((i) => !OPS_TODO_COUNT_KINDS.includes(i.kind)).length}
             tomorrow={upcomingPickups.filter((p) => p.daysUntil === 1).length + upcomingReturns.filter((r) => r.daysUntil === 1).length}
             onRent={onRentNow.length}
             companyTimezone={timelineData.companyTimezone}

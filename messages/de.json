@@ -985,7 +985,11 @@
           "deposit": "Kaution anfordern",
           "checkin": "Online-Check-in prüfen",
           "invoice": "Steuerrechnung senden: {number}",
-          "refund": "Kaution zurückzahlen: {number}"
+          "refund": "Kaution zurückzahlen: {number}",
+          "deposit_back": "Rückgabe abgeschlossen, Kaution noch einbehalten: {number}",
+          "guest_reports": "{count, plural, one {# Gästemeldung zu beantworten} other {# Gästemeldungen zu beantworten}}",
+          "time_off": "{count, plural, one {# Abwesenheit zu genehmigen} other {# Abwesenheiten zu genehmigen}}",
+          "problems": "{count, plural, one {# Fahrzeugproblem ohne Zuständigen} other {# Fahrzeugprobleme ohne Zuständigen}}"
         }
       },
       "today": {
@@ -1035,7 +1039,9 @@
         "mineProblems": "{count, plural, one {# Problem zu beheben} other {# Probleme zu beheben}}",
         "mineTimeOff": "Freie Tage",
         "mineTimeOffPending": "Freie Tage ({count} offen)",
-        "minePay": "Mein Lohn"
+        "minePay": "Mein Lohn",
+        "continueReturn": "Rückgabe fortsetzen",
+        "seeOpenJobs": "Aufträge ansehen, die Sie übernehmen können"
       }
     },
     "checklistsPage": {
@@ -8844,7 +8850,14 @@
       "continueHandover": "Übergabe fortsetzen",
       "contract": "Vertrag unterschreiben",
       "return": "Rückgabe starten",
-      "continueReturn": "Rückgabe fortsetzen"
+      "continueReturn": "Rückgabe fortsetzen",
+      "refund": "Kaution zurückzahlen"
+    },
+    "depositBack": {
+      "name": "Kaution zurück",
+      "done": "Die Kaution wurde zurückgezahlt.",
+      "todo": "Das Fahrzeug ist zurück. Die Kaution wird noch einbehalten: zurückzahlen oder eintragen, was einbehalten wird.",
+      "later": "Wird nach der Rückgabe zurückgezahlt."
     }
   },
   "support": {
