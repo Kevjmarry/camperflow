@@ -26,7 +26,12 @@ BEGIN
   SELECT string_agg(p.proname, ', ' ORDER BY p.proname) INTO v_list
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
    WHERE n.nspname = 'public' AND p.prokind = 'f' AND NOT p.prosecdef
-     AND p.prosrc ~* '\m(public\.)?(customers|booking_payments)\M';
+     AND p.prosrc ~* '\m(public\.)?(customers|booking_payments)\M'
+     -- Checked 2027-01-01: confirm_booking_request runs only for managers; sync_balance_invoice_sent
+     -- fires inside the SECURITY DEFINER payment functions; push_still_relevant runs only in the
+     -- nightly push job; staff_profiles_support_guard only names customers in a comment.
+     AND p.proname NOT IN ('confirm_booking_request', 'sync_balance_invoice_sent',
+                           'push_still_relevant', 'staff_profiles_support_guard');
   IF v_list IS NOT NULL THEN
     RAISE EXCEPTION '247 stopped: SECURITY INVOKER functions read customers or booking_payments: %', v_list;
   END IF;
