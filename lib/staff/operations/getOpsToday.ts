@@ -1,0 +1,140 @@
+import { createClient } from '@/lib/supabase/server'
+import { opsProfile } from '@/lib/staff/operations/opsLookups'
+
+// Today list on Operations (usability audit, Kevin 2026-12-31): the jobs of the day that the other
+// loaders don't already bring. Today's handovers come from getOpsPickupsToday on the page. This adds:
+//   - returns due today or overdue, with their return checklist (one tap to start it);
+//   - vans to clean: cleaning checklists not finished whose rental has ended;
+//   - guest problem reports still open (a guest who "needs help" first).
+// Every read is scoped to the staff member's company, on top of RLS.
+
+export interface OpsTodayReturn {
+  bookingId: string
+  bookingNumber: string
+  customerName: string
+  vehicleName: string
+  returnAt: string
+  overdue: boolean
+  checklistId: string | null
+}
+
+export interface OpsTodayCleaning {
+  checklistId: string
+  bookingId: string
+  bookingNumber: string | null
+  vehicleName: string
+  returnAt: string | null
+  started: boolean
+}
+
+export interface OpsTodayReport {
+  id: string
+  kind: 'problem' | 'self_return' | 'lost_item'
+  needsHelp: boolean
+  bookingId: string
+  bookingNumber: string | null
+  customerName: string | null
+  customerPhone: string | null
+  vehicleName: string | null
+  createdAt: string
+}
+
+export interface OpsToday {
+  returns: OpsTodayReturn[]
+  cleaning: OpsTodayCleaning[]
+  reports: OpsTodayReport[]
+}
+
+const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null)
+
+export async function getOpsToday(): Promise<OpsToday> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const profile = user ? await opsProfile(supabase, user.id) : null
+  const companyId = profile?.company_id
+  if (!companyId) return { returns: [], cleaning: [], reports: [] }
+
+  const [returnsRes, cleaningRes, reportsRes] = await Promise.all([
+    supabase.from('ops_bookings')
+      .select('id, booking_number, customer_name, vehicle_name, return_at, ops_flag')
+      .eq('company_id', companyId)
+      .eq('operational_status', 'on_rent')
+      .in('ops_flag', ['return_today', 'overdue_return'])
+      .order('return_at', { ascending: true })
+      .limit(30),
+    supabase.from('checklist_instances')
+      .select('id, status, booking_id, bookings!inner(id, booking_number, status, return_at, company_id, vehicles(name))')
+      .eq('company_id', companyId)
+      .eq('checklist_type', 'cleaning')
+      .neq('status', 'completed')
+      .eq('bookings.company_id', companyId)
+      .eq('bookings.status', 'completed')
+      .limit(30),
+    supabase.from('guest_reports')
+      .select('id, kind, details, booking_id, created_at, bookings(booking_number, customer_name, customer_phone, vehicles(name))')
+      .eq('company_id', companyId)
+      .eq('status', 'open')
+      .order('created_at', { ascending: false })
+      .limit(20),
+  ])
+  if (returnsRes.error) throw returnsRes.error
+  if (cleaningRes.error) throw cleaningRes.error
+  if (reportsRes.error) throw reportsRes.error
+
+  const returnRows = (returnsRes.data ?? []) as { id: string; booking_number: string; customer_name: string; vehicle_name: string; return_at: string; ops_flag: string }[]
+  const ids = returnRows.map((r) => r.id)
+  const { data: returnLists, error: rlError } = ids.length
+    ? await supabase.from('checklist_instances').select('id, booking_id, status')
+        .eq('company_id', companyId).eq('checklist_type', 'return').in('booking_id', ids)
+    : { data: [], error: null }
+  if (rlError) throw rlError
+  const listOf = new Map<string, string>()
+  for (const ci of (returnLists ?? []) as { id: string; booking_id: string; status: string }[]) {
+    if (!listOf.has(ci.booking_id) || ci.status !== 'completed') listOf.set(ci.booking_id, ci.id)
+  }
+
+  const returns: OpsTodayReturn[] = returnRows.map((r) => ({
+    bookingId: r.id,
+    bookingNumber: r.booking_number,
+    customerName: r.customer_name,
+    vehicleName: r.vehicle_name,
+    returnAt: r.return_at,
+    overdue: r.ops_flag === 'overdue_return',
+    checklistId: listOf.get(r.id) ?? null,
+  }))
+
+  type CleanRow = { id: string; status: string; booking_id: string; bookings: unknown }
+  const cleaning: OpsTodayCleaning[] = ((cleaningRes.data ?? []) as CleanRow[])
+    .map((c) => {
+      const b = one(c.bookings as { booking_number: string | null; return_at: string | null; vehicles: { name: string } | { name: string }[] | null } | null)
+      return {
+        checklistId: c.id,
+        bookingId: c.booking_id,
+        bookingNumber: b?.booking_number ?? null,
+        vehicleName: one(b?.vehicles)?.name ?? '',
+        returnAt: b?.return_at ?? null,
+        started: c.status === 'in_progress',
+      }
+    })
+    .sort((a, b) => (a.returnAt ?? '').localeCompare(b.returnAt ?? ''))
+
+  type ReportRow = { id: string; kind: OpsTodayReport['kind']; details: { urgency?: string } | null; booking_id: string; created_at: string; bookings: unknown }
+  const reports: OpsTodayReport[] = ((reportsRes.data ?? []) as ReportRow[])
+    .map((r) => {
+      const b = one(r.bookings as { booking_number: string | null; customer_name: string | null; customer_phone: string | null; vehicles: { name: string } | { name: string }[] | null } | null)
+      return {
+        id: r.id,
+        kind: r.kind,
+        needsHelp: r.kind === 'problem' && r.details?.urgency === 'need_help',
+        bookingId: r.booking_id,
+        bookingNumber: b?.booking_number ?? null,
+        customerName: b?.customer_name ?? null,
+        customerPhone: b?.customer_phone ?? null,
+        vehicleName: one(b?.vehicles)?.name ?? null,
+        createdAt: r.created_at,
+      }
+    })
+    .sort((a, b) => Number(b.needsHelp) - Number(a.needsHelp))
+
+  return { returns, cleaning, reports }
+}

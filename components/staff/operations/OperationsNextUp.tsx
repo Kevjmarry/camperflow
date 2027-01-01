@@ -352,8 +352,10 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
             grid-template-columns: 1fr;
           }
         }
+        @media (max-width: 767px) { .next-up-view-switch { display: none !important; } }
       `}</style>
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }} data-testid="next-up-view-switch">
+      {/* Card / List switch: wide screens only (usability audit 2026-12-31: a setting, not a job, on phones). */}
+      <div className="next-up-view-switch" style={{ display: 'flex', justifyContent: 'flex-end' }} data-testid="next-up-view-switch">
         <div style={{ display: 'inline-flex', border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)' }}>
           {(['card', 'list'] as const).map((mode, i) => (
             <button className="tap-area"

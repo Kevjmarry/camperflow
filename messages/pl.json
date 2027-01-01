@@ -71,7 +71,9 @@
       "confirmPasswordPlaceholder": "Powtórz nowe hasło",
       "updatePassword": "Zaktualizuj hasło",
       "updating": "Aktualizowanie…",
-      "success": "Hasło zostało zaktualizowane! Przekierowujemy Cię do logowania…"
+      "success": "Hasło zostało zaktualizowane! Przekierowujemy Cię do logowania…",
+      "linkUsed": "Ten link został już użyty lub wygasł.",
+      "newLink": "Wyślij mi nowy link"
     },
     "invite": {
       "title": "Ustaw hasło",
@@ -238,7 +240,7 @@
     },
     "photoAlt": "Pojazd",
     "compliance": {
-      "title": "Przeglądy i dokumenty pojazdu",
+      "title": "Dokumenty i terminy serwisu",
       "addButton": "Dodaj wpis",
       "loading": "Ładowanie przeglądów i dokumentów...",
       "empty": "Nie znaleziono żadnych wpisów.",
@@ -616,7 +618,9 @@
       "textSizeLarge": "Duży",
       "textSizeXLarge": "Bardzo duży",
       "guestMessages": "Wiadomości dla gości",
-      "checklistsShort": "Stan"
+      "checklistsShort": "Stan",
+      "groupDaily": "Na co dzień",
+      "groupSetup": "Konfiguracja"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -919,7 +923,8 @@
         "showDone": "Pokaż ukończone kroki ({count})",
         "hideDone": "Ukryj ukończone kroki",
         "openGuide": "Otwórz kreator konfiguracji",
-        "moreSteps": "{count, plural, one {Jeszcze # krok w przewodniku konfiguracji} few {Jeszcze # kroki w przewodniku konfiguracji} other {Jeszcze # kroków w przewodniku konfiguracji}}"
+        "moreSteps": "{count, plural, one {Jeszcze # krok w przewodniku konfiguracji} few {Jeszcze # kroki w przewodniku konfiguracji} other {Jeszcze # kroków w przewodniku konfiguracji}}",
+        "continue": "Kontynuuj"
       },
       "arrange": {
         "open": "Ułóż kafelki",
@@ -957,6 +962,35 @@
           "invoice": "Faktura do wysłania: {number}",
           "refund": "Kaucja do zwrotu: {number}"
         }
+      },
+      "today": {
+        "title": "Dziś",
+        "empty": "Na dziś nic nie zaplanowano.",
+        "startHandover": "Rozpocznij wydanie",
+        "continueHandover": "Kontynuuj wydanie",
+        "startReturn": "Rozpocznij zwrot",
+        "startCleaning": "Rozpocznij sprzątanie",
+        "continueCleaning": "Kontynuuj sprzątanie",
+        "openReport": "Otwórz",
+        "overdue": "Spóźnienie od {day}",
+        "backSince": "Zwrócony {day}",
+        "needsHelp": "Potrzebuje pomocy",
+        "kind": {
+          "handover": "Wydanie",
+          "return": "Zwrot",
+          "clean": "Sprzątanie",
+          "report": "Wiadomość od gościa"
+        },
+        "report": {
+          "problem": "Problem",
+          "self_return": "Samodzielny zwrot",
+          "lost_item": "Zgubiona rzecz"
+        },
+        "requests": "{count, plural, one {# nowe zapytanie} few {# nowe zapytania} other {# nowych zapytań}}",
+        "officeJobs": "{count, plural, one {# zadanie biurowe (płatności, umowy)} few {# zadania biurowe (płatności, umowy)} other {# zadań biurowych (płatności, umowy)}}",
+        "tomorrow": "Jutro ({count})",
+        "onRent": "W trasie ({count})",
+        "calendar": "Kalendarz"
       }
     },
     "checklistsPage": {
@@ -1060,7 +1094,10 @@
         "latest": "Ostatnia kontrola",
         "by": "wykonał(a) {name}",
         "history": "Historia ({n} wcześniejszych rezerwacji)",
-        "historyHint": "Najnowsze na górze. Porównaj zdjęcia z wydania i zwrotu, aby sprawdzić, kiedy powstała szkoda i kto kontrolował."
+        "historyHint": "Najnowsze na górze. Porównaj zdjęcia z wydania i zwrotu, aby sprawdzić, kiedy powstała szkoda i kto kontrolował.",
+        "todoNow": "Do zrobienia teraz",
+        "todoNowEmpty": "Nic na teraz. Wszystkie pojazdy są w porządku.",
+        "allVans": "Wszystkie pojazdy ({n}) ›"
       }
     },
     "bookings": {
@@ -1139,7 +1176,8 @@
           "none": "Nie wybrano",
           "fee": "Cena w jedną stronę dla tej pary: {fee}. Doliczana do kwoty rezerwacji.",
           "feeWithAgreed": "Cena w jedną stronę dla tej pary: {fee}. Uzgodniona cena to pełna kwota, więc opłata nie jest doliczana."
-        }
+        },
+        "requestHoldWarning": "Na te daty i ten pojazd czeka prośba o rezerwację od {name}. Jeśli utworzysz rezerwację w tym terminie, tej prośby nie będzie można już zatwierdzić."
       }
     },
     "vehicles": {
@@ -1527,7 +1565,10 @@
       "customerLoadFailed": "Nie udało się wczytać danych klienta",
       "reminderMarkFailed": "Nie udało się oznaczyć przypomnienia",
       "overlap": "Pojazd jest już zarezerwowany w tym czasie (rezerwacja {bookingNumber}). Wybierz inne daty lub inny pojazd.",
-      "deleteHasRecords": "Ta rezerwacja ma podpisaną umowę lub ukończoną checklistę, które muszą zostać zachowane jako dokumentacja. Zamiast usuwać rezerwację, anuluj ją."
+      "deleteHasRecords": "Ta rezerwacja ma podpisaną umowę albo rozpoczętą lub ukończoną listę kontrolną, które trzeba zachować jako zapis. Zamiast usuwać, anuluj rezerwację.",
+      "deleteHasMoney": "Ta rezerwacja ma otrzymane płatności lub zgłoszenia gościa, które trzeba zachować jako dowód. Zamiast usuwać, anuluj rezerwację.",
+      "cancelOnRent": "Ta rezerwacja jest w wynajmie: pojazd jest wydany. Najpierw cofnij wydanie, potem anuluj.",
+      "vehicleInactive": "Ten pojazd jest oznaczony jako sprzedany lub zarchiwizowany i nie może mieć aktywnej rezerwacji. Wybierz inny pojazd."
     },
     "warning": {
       "vehicleConflict": "Uwaga: pojazd jest już zarezerwowany w tym okresie (rezerwacja {bookingNumber}). Wybierz inny pojazd lub termin.",
@@ -1539,7 +1580,8 @@
     },
     "confirm": {
       "cancelBooking": "Anulować tę rezerwację? Status zostanie zmieniony na Anulowana.",
-      "deleteBooking": "Czy na pewno chcesz usunąć tę rezerwację? Tej operacji nie można cofnąć."
+      "deleteBooking": "Czy na pewno chcesz usunąć tę rezerwację? Tej operacji nie można cofnąć.",
+      "vanAfterHandover": "Wydanie odbyło się już z obecnym pojazdem. Jego listy kontrolne, przebieg i zdjęcia zostaną przy tym pojeździe. Mimo to zmienić pojazd?"
     },
     "pickupChecklistReopenHint": "Lista kontrolna przekazania została poprzednio ukończona. Możesz ją edytować i ponownie ukończyć.",
     "revert": {
@@ -1579,6 +1621,18 @@
       "groupMoney": "Pieniądze",
       "groupGuest": "Od gościa",
       "stickyBackToTop": "Wróć na początek rezerwacji"
+    },
+    "afterChange": {
+      "priceCleared": "Zatwierdzona cena prośby ({price}) dotyczyła poprzednich dat lub pojazdu, więc nie ustala już sumy. Wpisz uzgodnioną cenę, jeśli chcesz ją zachować.",
+      "checkPayments": "Ta rezerwacja ma otwarte wezwania do zapłaty. Ich kwoty i terminy nie zmieniają się same: sprawdź je w sekcji Płatności.",
+      "extrasFailed": "Nie udało się przeliczyć dodatków dla nowych dat. Otwórz Dodatki i zapisz je ponownie.",
+      "agreedPrice": "Uzgodniona cena ({price}) dotyczyła poprzednich dat lub pojazdu i sama się nie zmieni. Sprawdź ją.",
+      "signedContract": "Podpisana umowa zawiera poprzednie daty lub pojazd. Anuluj ją i podpisz nową.",
+      "depositDiffers": "Kaucja nowego pojazdu wynosi {amount}. Sprawdź prośbę o kaucję w Płatnościach.",
+      "paymentsAfterUncancel": "Prośby o płatność anulowane razem z rezerwacją pozostają anulowane. Poproś o płatności ponownie w Płatnościach.",
+      "discountUsedUp": "Kod rabatowy tej rezerwacji wyczerpał się, gdy była anulowana, więc nie liczy się ponownie. Cena pozostaje bez zmian.",
+      "tooManyGuests": "Nowy pojazd ma mniej miejsc niż gości w rezerwacji, więc nie udało się przeliczyć dodatków. Sprawdź pojazd i gości.",
+      "extrasUnavailable": "Brak zapasu na nowe daty dla: {names}. Te dodatki nie są już zarezerwowane; zmień je w Dodatkach."
     }
   },
   "staffTeamMember": {
@@ -1701,7 +1755,8 @@
       "preparing": "W przygotowaniu",
       "onRent": "W wynajmie",
       "liveLabel": "Aktualny status pojazdu",
-      "outOfService": "Wyłączony z użytku"
+      "outOfService": "Wyłączony z użytku",
+      "needsCleaningStart": "Do sprzątania · Rozpocznij"
     },
     "buttons": {
       "edit": "Edytuj",
@@ -1728,7 +1783,8 @@
       "tabActive": "Aktywne ({count})",
       "tabRetired": "Sprzedane i zarchiwizowane ({count})",
       "noneRetired": "Brak sprzedanych ani zarchiwizowanych pojazdów."
-    }
+    },
+    "foundFold": "Dodaj pojazdy ze strony lub dokumentów"
   },
   "staffVehicleEdit": {
     "title": "Edytuj pojazd",
@@ -1957,7 +2013,8 @@
       "arrival": "Szczegóły przyjazdu",
       "insurance": "Ubezpieczenie",
       "addons": "Dodaj dodatki"
-    }
+    },
+    "cancelledBack": "Wróć do rezerwacji"
   },
   "staffGuestContent": {
     "navigation": {
@@ -2858,12 +2915,12 @@
     "handoverModeIntro": "To przekazanie przebiega w trzech fazach: najpierw oprowadzenie gościa po pojeździe, następnie audyt dokumentacyjny, a na końcu formalności biurowe.",
     "phase1Label": "Oprowadzenie",
     "phase1Desc": "Oprowadź gościa po pojeździe — sterowanie, wyposażenie, zestaw awaryjny i wszystko, co powinien wiedzieć. Nie ma tu pozycji do zaznaczenia; to Twoje prowadzone, wolne od formalności oprowadzenie.",
-    "phase2Label": "Audyt",
+    "phase2Label": "Sprawdzenie pojazdu",
     "phase2Desc": "Przejdź przez każdą pozycję listy kontrolnej. Oznacz wszelkie uszkodzenia, brakujące wyposażenie lub problemy przed wręczeniem kluczy.",
     "auditVehicleDataTitle": "Dane pojazdu",
     "auditVehicleDataDesc": "Zarejestruj aktualny stan licznika, poziom paliwa i poziom AdBlue przy drzwiach kierowcy przed rozpoczęciem inspekcji.",
     "distanceDriven": "Przejechany dystans",
-    "auditEvidenceTitle": "Dokumentacja",
+    "auditEvidenceTitle": "Zdjęcia",
     "auditEvidenceDesc": "Sfotografuj dokładnie stan pojazdu — przód, tył, boki i wnętrze. Zdjęcia są obowiązkowe przy każdym przekazaniu i muszą być wykonane przed zakończeniem tej listy kontrolnej.",
     "evidenceRequiredBadge": "Obowiązkowe",
     "evidenceRequiredHint": "Wymagane jest co najmniej jedno zdjęcie. Żadne przekazanie nie może zostać zakończone bez dokumentacji zdjęciowej.",
@@ -2885,11 +2942,11 @@
     "unsavedFieldNote": "Notatka do „{item}”",
     "unsavedLogEntry": "Zakończono z {count, plural, one {# niezapisaną zmianą} other {# niezapisanymi zmianami}}: {fields}",
     "evidenceNoPhotos": "Nie dodano jeszcze żadnych zdjęć",
-    "auditChecklistTitle": "Akcje listy kontrolnej",
+    "auditChecklistTitle": "Kontrole",
     "auditChecklistDesc": "Dokładnie przejdź przez każdą sekcję. Przycisku oznaczania używaj tylko do nowo wykrytych usterek lub uszkodzeń. Wszystkie pola i kroki na tej stronie muszą być wypełnione przed przekazaniem.",
     "phase3Label": "Biuro",
     "phase3Desc": "Sfinalizuj formalności: podpisz umowę wynajmu, zweryfikuj tożsamość, pobierz kaucję i wręcz klucze. Nie są wymagane żadne kroki cyfrowe.",
-    "officeConfirmationsTitle": "Potwierdzenia biurowe",
+    "officeConfirmationsTitle": "Dokumenty",
     "officeContractSigned": "Umowa wynajmu podpisana",
     "officeIdVerified": "Tożsamość zweryfikowana",
     "officeDepositCollected": "Kaucja pobrana",
@@ -2898,7 +2955,7 @@
     "officeIdPhotosTitle": "Zdjęcie dokumentu tożsamości (opcjonalnie)",
     "officeIdPhotosDesc": "Dołącz zdjęcie dokumentu tożsamości klienta do swoich akt. Jest to opcjonalne i jeszcze niezsynchronizowane.",
     "officeAddIdPhoto": "Dodaj zdjęcie dowodu",
-    "handoverCompleteButton": "Przekazanie zakończone",
+    "handoverCompleteButton": "Zakończ przekazanie",
     "handoverErrorAuditIncomplete": "Wszystkie pozycje listy audytu muszą być zaznaczone przed zakończeniem przekazania.",
     "handoverErrorMissingData": "Dane pojazdu (km, paliwo, AdBlue) i co najmniej jedno zdjęcie dokumentacyjne są wymagane.",
     "handoverErrorOfficeIncomplete": "Wszystkie potwierdzenia biurowe (kaucja, tożsamość, umowa) muszą być zaznaczone.",
@@ -2910,11 +2967,11 @@
     "returnDocumentsReceived": "Dokumenty odebrane",
     "returnContractClosed": "Umowa zamknięta",
     "returnDepositStatusTitle": "Status kaucji",
-    "returnDepositReturned": "Zwrócona klientowi",
-    "returnDepositPendingAdmin": "Oczekuje na zwrot przez administrację",
-    "returnDepositHeldDamage": "Zatrzymana z powodu uszkodzeń",
+    "returnDepositReturned": "Zwróć teraz",
+    "returnDepositPendingAdmin": "Wyśle ją biuro",
+    "returnDepositHeldDamage": "Zatrzymaj (uszkodzenie)",
     "returnErrorAuditIncomplete": "Wszystkie pozycje audytu zwrotu muszą być zaznaczone przed zakończeniem zwrotu.",
-    "returnErrorCloseIncomplete": "Wszystkie potwierdzenia zamknięcia zwrotu (klucze, dokumenty, umowa) muszą być wypełnione.",
+    "returnErrorCloseIncomplete": "Potwierdź zwrot kluczy i dokumentów oraz wybierz, co dzieje się z kaucją.",
     "returnErrorDepositRequired": "Status kaucji musi być ustawiony przed zakończeniem zwrotu.",
     "returnErrorExtrasIncomplete": "Wszystkie przekazane dodatki muszą być oznaczone jako zwrócone przed zakończeniem zwrotu.",
     "returnKmBelowHandover": "Km przy zwrocie nie może być niższy niż km przy przekazaniu ({handoverKm} km).",
@@ -2928,7 +2985,7 @@
     "returnVehicleDataDesc": "Zarejestruj stan licznika przy zwrocie i poziomy pojazdu.",
     "returnEvidenceTitle": "Dokumentacja zdjęciowa",
     "returnEvidenceDesc": "Zrób zdjęcia ogólnego stanu pojazdu oraz wszelkich nowych uszkodzeń stwierdzonych przy zwrocie.",
-    "returnChecklistActionsTitle": "Akcje listy kontrolnej",
+    "returnChecklistActionsTitle": "Kontrole",
     "returnChecklistActionsDesc": "Wykonaj wszystkie wymagane kontrole zwrotu przed zamknięciem wynajmu.",
     "returnCloseOutTitle": "Zamknięcie zwrotu",
     "returnCloseOutDesc": "Potwierdź klucze, dokumenty i pozycje zamknięcia umowy.",
@@ -3014,7 +3071,22 @@
         "incomplete": "Oznacz każde wyposażenie jako OK, uszkodzone lub brak."
       }
     },
-    "freeStayNoDeposit": "Bez kaucji: specjalne porozumienie (przyjaciele, rodzina i pracownicy)."
+    "freeStayNoDeposit": "Bez kaucji: specjalne porozumienie (przyjaciele, rodzina i pracownicy).",
+    "finishBarLeft": "Zostało {count}",
+    "finishReturnButton": "Zakończ zwrot",
+    "handoverMoreOptions": "Więcej opcji",
+    "problemToggle": "Problem?",
+    "sectionDone": "{count} gotowe",
+    "autoTickContract": "Zaznaczone na podstawie podpisanej umowy",
+    "autoTickDeposit": "Zaznaczone na podstawie płatności",
+    "returnDepositKeepNote": "Kwotę, którą zatrzymujesz, wpisz przy płatności kaucji w rezerwacji.",
+    "returnDepositKeepLink": "Otwórz płatności",
+    "returnDoneTitle": "Zwrot zakończony",
+    "returnDoneNext": "Teraz trzeba posprzątać pojazd.",
+    "returnDoneStartCleaning": "Rozpocznij sprzątanie",
+    "bookingNotActive": "Ta rezerwacja jest anulowana lub jest wersją roboczą, więc tej listy kontrolnej nie można zakończyć. Najpierw sprawdź rezerwację.",
+    "handoverStatusNotUpdated": "Wydanie zostało zapisane, ale rezerwacji nie udało się ustawić jako wynajętej. Otwórz rezerwację i sprawdź jej status.",
+    "returnStatusNotUpdated": "Zwrot został zapisany, ale rezerwacji nie udało się zamknąć. Otwórz rezerwację i sprawdź jej status."
   },
   "bookingsImport": {
     "backToBookings": "Powrót do rezerwacji",
@@ -3238,7 +3310,8 @@
         "family": "Przyjaciele, rodzina i pracownicy: ich rezerwacje są specjalnymi porozumieniami.",
         "checkNames": "Imiona i nazwiska podzielone automatycznie, które mogą być błędne: bez nazwiska albo cztery i więcej słów. Popraw przez ✎."
       },
-      "checkNames": "Sprawdź nazwiska"
+      "checkNames": "Sprawdź nazwiska",
+      "tidy": "Uporządkuj listę"
     },
     "group": {
       "start": "Grupuj klientów",
@@ -3252,7 +3325,8 @@
       "unblock": "Odblokuj",
       "done": "{n, plural, one {Zaktualizowano # klienta.} few {Zaktualizowano # klientów.} many {Zaktualizowano # klientów.} other {Zaktualizowano # klienta.}}",
       "error": "Coś poszło nie tak. Nic się nie zmieniło; spróbuj ponownie."
-    }
+    },
+    "moreMenu": "Więcej działań"
   },
   "staffCustomerDetail": {
     "notFound": "Nie znaleziono klienta.",
@@ -3819,7 +3893,8 @@
       "endBeforeStart": "Ostatni dzień musi być taki sam lub późniejszy niż pierwszy dzień.",
       "minNeedsPrice": "{vehicle}, {season}: wpisz cenę, aby ustawić minimalny pobyt dla tego sezonu.",
       "kmNeedsPrice": "{vehicle}, {season}: wpisz cenę, aby ustawić km dla tego sezonu.",
-      "kmInvalid": "{vehicle}: km na dobę muszą być liczbą całkowitą od 1 do 5000 lub ∞."
+      "kmInvalid": "{vehicle}: km na dobę muszą być liczbą całkowitą od 1 do 5000 lub ∞.",
+      "currencyLocked": "Nie można zmienić waluty, dopóki są otwarte prośby o płatność lub vouchery w obecnej walucie czekają albo są aktywne."
     },
     "charges": {
       "save": "Zapisz",
@@ -4248,7 +4323,8 @@
       "dates_taken": "Te terminy są już zajęte przez inną rezerwację.",
       "invalid_price": "Podaj prawidłową cenę.",
       "generic": "Coś poszło nie tak. Spróbuj ponownie.",
-      "blocked_client": "Ten klient jest oznaczony „nie wynajmować / nie kontaktować”. Zapytanie można tylko odrzucić."
+      "blocked_client": "Ten klient jest oznaczony „nie wynajmować / nie kontaktować”. Zapytanie można tylko odrzucić.",
+      "vehicle_inactive": "Ten pojazd jest sprzedany lub zarchiwizowany, więc zapytania nie można zatwierdzić. Odrzuć je lub zaproponuj inny pojazd."
     },
     "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc widżet nie przyjmuje próśb o rezerwację. Aby go aktywować, skontaktuj się z CamperFlow.",
     "terms": {
@@ -4297,7 +4373,8 @@
         "dates_taken": "Terminy zostały w międzyczasie zajęte.",
         "not_pending": "Gdy przyszła płatność, zapytanie było już rozpatrzone lub wygasło.",
         "blocked_client": "Ten klient jest oznaczony „nie wynajmować”.",
-        "currency": "Płatność była w innej walucie niż waluta firmy."
+        "currency": "Płatność była w innej walucie niż waluta firmy.",
+        "vehicle_inactive": "Pojazd został sprzedany lub zarchiwizowany, zanim wpłynęła płatność."
       },
       "refund": "Zwróć płatność w panelu Stripe albo skontaktuj się z gościem i zarezerwuj ręcznie."
     },
@@ -4370,7 +4447,8 @@
       "saved": "Zapisano.",
       "saveFailed": "Nie udało się zapisać. Spróbuj ponownie."
     },
-    "actionsTitle": "Przyjmij lub odrzuć tę prośbę"
+    "actionsTitle": "Przyjmij lub odrzuć tę prośbę",
+    "settingsTitle": "Ustawienia zapytań"
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -6495,7 +6573,8 @@
     },
     "plannedDeposit": "Prośba o kaucję: CamperFlow wyśle ją gościowi automatycznie rano {date} w osobnym e-mailu, z terminem {due}.",
     "plannedDepositIfPaid": "Czeka, aż pierwsza płatność zostanie opłacona, i wychodzi następnego ranka.",
-    "plannedDepositManual": "Prośba o kaucję (termin {due}): w Twojej firmie nie jest automatyczna. Wyślij ją sam/a, gdy przyjdzie czas."
+    "plannedDepositManual": "Prośba o kaucję (termin {due}): w Twojej firmie nie jest automatyczna. Wyślij ją sam/a, gdy przyjdzie czas.",
+    "voucherKeptOnCancel": "Faktura za voucher została już wysłana, więc voucher nie został zwrócony. Zwolnij go tutaj, jeśli gość ma zachować wartość."
   },
   "paymentSettings": {
     "title": "Płatności gości",
@@ -7445,6 +7524,10 @@
         "arrange": {
           "tip": "Ułóż: ustaw te pola w swojej kolejności albo ukryj niektóre.",
           "more": "Zmienia się to tylko dla Ciebie, w tej przeglądarce. Inni mają swoją kolejność."
+        },
+        "today": {
+          "tip": "Dziś: wydania, zwroty, sprzątanie i wiadomości od gości według godziny.",
+          "more": "Każdy wiersz ma jeden przycisk prosto do zadania. Nowe zapytania i zadania biurowe są pod listą."
         }
       },
       "bookings": {
@@ -7525,7 +7608,7 @@
           "more": "Zaznacz klientów, napisz jeden e-mail (także ze zdjęciem), a CamperFlow wyśle go każdemu z nich."
         },
         "import": {
-          "tip": "Import klientów z arkusza.",
+          "tip": "Import klientów z arkusza (⋯).",
           "more": "Wgraj starą listę klientów raz; duplikaty są łączone po e-mailu i telefonie."
         }
       },
@@ -7853,7 +7936,8 @@
       "feeNotInPrice": "Cena tej rezerwacji jest stała ({price}), więc opłata za wynajem w jedną stronę {fee} nie dolicza się sama.",
       "addFee": "Dolicz {fee} do ceny",
       "feeAdded": "Doliczono: cena wynosi teraz {price}.",
-      "addFeeFailed": "Nie udało się zmienić ceny. Spróbuj ponownie."
+      "addFeeFailed": "Nie udało się zmienić ceny. Spróbuj ponownie.",
+      "checkPayments": "Ta rezerwacja ma otwarte prośby o płatność utworzone przed zmianą opłaty. Sprawdź je w Płatnościach."
     },
     "guest": {
       "title": "Gdzie",

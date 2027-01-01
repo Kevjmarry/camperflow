@@ -79,7 +79,7 @@ export default function TermsSettingsPage() {
   const fmt = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone })
 
   return (
-    <PageContainer maxWidth="800px">
+    <PageContainer maxWidth="1400px">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         <div><BackLink href={`/${locale}/staff/company`}>{t('back')}</BackLink></div>
         <div className="surface page-surface">

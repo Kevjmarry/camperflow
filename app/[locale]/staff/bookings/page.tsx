@@ -8,7 +8,6 @@ import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
 import LocalizedDateInput from "@/components/LocalizedDateInput";
 import { getStatusChipStyle } from "@/lib/statusChip";
-import BackLink from "@/components/staff/BackLink";
 import { screenPxPerCssPx } from "@/lib/ui/textSize";
 import { useTheme } from "@/contexts/ThemeContext";
 import OperationsBookingTimeline, { TimelineVehicleBlock, TimelineRequest } from "@/components/staff/operations/OperationsBookingTimeline";
@@ -753,9 +752,6 @@ setDateFrom('');
       `}</style>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-        <div>
-          <BackLink href={`/${locale}/staff`}>{t("backToDashboardArrow")}</BackLink>
-        </div>
         {!loading && timelineVehicles.length > 0 && (
           <OperationsBookingTimeline
             vehicles={timelineVehicles}

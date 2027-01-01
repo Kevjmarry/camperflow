@@ -71,7 +71,9 @@
       "confirmPasswordPlaceholder": "Zopakujte nové heslo",
       "updatePassword": "Aktualizovať heslo",
       "updating": "Aktualizuje sa…",
-      "success": "Heslo bolo aktualizované! Presmerujeme vás na prihlásenie…"
+      "success": "Heslo bolo aktualizované! Presmerujeme vás na prihlásenie…",
+      "linkUsed": "Tento odkaz už bol použitý alebo mu vypršala platnosť.",
+      "newLink": "Poslať nový odkaz"
     },
     "invite": {
       "title": "Nastaviť heslo",
@@ -238,7 +240,7 @@
     },
     "photoAlt": "Vozidlo",
     "compliance": {
-      "title": "Platnosti a kontroly vozidla",
+      "title": "Doklady a termíny servisu",
       "addButton": "Pridať záznam",
       "loading": "Načítavanie platností a kontrol...",
       "empty": "Žiadne záznamy o platnostiach a kontrolách.",
@@ -616,7 +618,9 @@
       "textSizeLarge": "Veľké",
       "textSizeXLarge": "Veľmi veľké",
       "guestMessages": "Správy pre hostí",
-      "checklistsShort": "Stav"
+      "checklistsShort": "Stav",
+      "groupDaily": "Každý deň",
+      "groupSetup": "Nastavenie"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",
@@ -919,7 +923,8 @@
         "showDone": "Zobraziť hotové kroky ({count})",
         "hideDone": "Skryť hotové kroky",
         "openGuide": "Otvoriť sprievodcu nastavením",
-        "moreSteps": "{count, plural, one {Ešte # krok v sprievodcovi nastavením} few {Ešte # kroky v sprievodcovi nastavením} other {Ešte # krokov v sprievodcovi nastavením}}"
+        "moreSteps": "{count, plural, one {Ešte # krok v sprievodcovi nastavením} few {Ešte # kroky v sprievodcovi nastavením} other {Ešte # krokov v sprievodcovi nastavením}}",
+        "continue": "Pokračovať"
       },
       "arrange": {
         "open": "Usporiadať dlaždice",
@@ -957,6 +962,35 @@
           "invoice": "Poslať daňovú faktúru: {number}",
           "refund": "Vrátiť kauciu: {number}"
         }
+      },
+      "today": {
+        "title": "Dnes",
+        "empty": "Na dnes nič naplánované.",
+        "startHandover": "Začať odovzdanie",
+        "continueHandover": "Pokračovať v odovzdaní",
+        "startReturn": "Začať vrátenie",
+        "startCleaning": "Začať upratovanie",
+        "continueCleaning": "Pokračovať v upratovaní",
+        "openReport": "Otvoriť",
+        "overdue": "Mešká od {day}",
+        "backSince": "Vrátené {day}",
+        "needsHelp": "Potrebuje pomoc",
+        "kind": {
+          "handover": "Odovzdanie",
+          "return": "Vrátenie",
+          "clean": "Upratovanie",
+          "report": "Správa od hosťa"
+        },
+        "report": {
+          "problem": "Problém",
+          "self_return": "Samostatné vrátenie",
+          "lost_item": "Stratená vec"
+        },
+        "requests": "{count, plural, one {# nový dopyt} few {# nové dopyty} other {# nových dopytov}}",
+        "officeJobs": "{count, plural, one {# úloha v kancelárii (platby, zmluvy)} few {# úlohy v kancelárii (platby, zmluvy)} other {# úloh v kancelárii (platby, zmluvy)}}",
+        "tomorrow": "Zajtra ({count})",
+        "onRent": "Na cestách ({count})",
+        "calendar": "Kalendár"
       }
     },
     "checklistsPage": {
@@ -1060,7 +1094,10 @@
         "latest": "Posledná kontrola",
         "by": "vykonal(a) {name}",
         "history": "História ({n} skorších rezervácií)",
-        "historyHint": "Najnovšie hore. Porovnajte fotky z odovzdania a vrátenia a zistíte, kedy vzniklo poškodenie a kto kontroloval."
+        "historyHint": "Najnovšie hore. Porovnajte fotky z odovzdania a vrátenia a zistíte, kedy vzniklo poškodenie a kto kontroloval.",
+        "todoNow": "Treba urobiť teraz",
+        "todoNowEmpty": "Teraz nič netreba. Všetky vozidlá sú v poriadku.",
+        "allVans": "Všetky vozidlá ({n}) ›"
       }
     },
     "bookings": {
@@ -1139,7 +1176,8 @@
           "none": "Nevybrané",
           "fee": "Cena za jednosmernú cestu pre túto dvojicu: {fee}. Pripočíta sa k cene rezervácie.",
           "feeWithAgreed": "Cena za jednosmernú cestu pre túto dvojicu: {fee}. Dohodnutá cena je celková suma, poplatok sa k nej nepripočíta."
-        }
+        },
+        "requestHoldWarning": "Na tieto dátumy a toto vozidlo čaká žiadosť o rezerváciu od {name}. Ak cez ňu vytvoríte rezerváciu, žiadosť už nebude možné schváliť."
       }
     },
     "vehicles": {
@@ -1527,7 +1565,10 @@
       "customerLoadFailed": "Načítanie záznamu zákazníka zlyhalo",
       "reminderMarkFailed": "Označenie pripomienky zlyhalo",
       "overlap": "Vozidlo je v tomto čase už rezervované (rezervácia {bookingNumber}). Vyberte iné dátumy alebo iné vozidlo.",
-      "deleteHasRecords": "Táto rezervácia má podpísanú zmluvu alebo dokončený checklist, ktoré sa musia uchovať ako záznam. Rezerváciu namiesto vymazania zrušte."
+      "deleteHasRecords": "Táto rezervácia má podpísanú zmluvu alebo začatý či dokončený checklist, ktoré treba uchovať ako záznam. Rezerváciu namiesto vymazania zrušte.",
+      "deleteHasMoney": "Táto rezervácia má prijaté platby alebo hlásenia hosťa, ktoré treba uchovať ako záznam. Rezerváciu namiesto vymazania zrušte.",
+      "cancelOnRent": "Táto rezervácia je v prenájme: vozidlo je vonku. Najprv vráťte odovzdanie späť, potom ju zrušte.",
+      "vehicleInactive": "Toto vozidlo je označené ako predané alebo archivované, nemôže mať aktívnu rezerváciu. Vyberte iné vozidlo."
     },
     "warning": {
       "vehicleConflict": "Upozornenie: Vozidlo je už rezervované v tomto období (Rezervácia {bookingNumber}). Vyberte prosím iné vozidlo alebo dátumy.",
@@ -1539,7 +1580,8 @@
     },
     "confirm": {
       "cancelBooking": "Zrušiť túto rezerváciu? Stav sa nastaví na zrušená.",
-      "deleteBooking": "Naozaj chcete vymazať túto rezerváciu? Túto akciu nie je možné vrátiť späť."
+      "deleteBooking": "Naozaj chcete vymazať túto rezerváciu? Túto akciu nie je možné vrátiť späť.",
+      "vanAfterHandover": "Odovzdanie už prebehlo s aktuálnym vozidlom. Jeho checklisty, kilometre a fotky zostanú pri tomto vozidle. Napriek tomu zmeniť vozidlo?"
     },
     "pickupChecklistReopenHint": "Kontrolný zoznam odovzdania bol predtým dokončený. Môžete ho upraviť a znovu dokončiť.",
     "revert": {
@@ -1579,6 +1621,18 @@
       "groupMoney": "Peniaze",
       "groupGuest": "Od hosťa",
       "stickyBackToTop": "Späť na začiatok rezervácie"
+    },
+    "afterChange": {
+      "priceCleared": "Schválená cena žiadosti ({price}) platila pre pôvodné dátumy alebo vozidlo, preto už neurčuje celkovú sumu. Ak ju chcete ponechať, zadajte dohodnutú cenu.",
+      "checkPayments": "Táto rezervácia má otvorené platobné výzvy. Ich sumy a splatnosť sa samy nezmenia: skontrolujte ich v časti Platby.",
+      "extrasFailed": "Doplnky sa nepodarilo prepočítať pre nové dátumy. Otvorte Doplnky a uložte ich znova.",
+      "agreedPrice": "Dohodnutá cena ({price}) bola pre pôvodné dátumy alebo vozidlo a sama sa nezmení. Skontrolujte ju.",
+      "signedContract": "Podpísaná zmluva uvádza pôvodné dátumy alebo vozidlo. Zrušte ju a podpíšte novú.",
+      "depositDiffers": "Záloha nového vozidla je {amount}. Skontrolujte žiadosť o zálohu v Platbách.",
+      "paymentsAfterUncancel": "Žiadosti o platbu zrušené spolu s rezerváciou zostávajú zrušené. Vyžiadajte platby znova v Platbách.",
+      "discountUsedUp": "Zľavový kód tejto rezervácie sa počas zrušenia minul, preto sa znova nepočíta. Cena zostáva rovnaká.",
+      "tooManyGuests": "Nové vozidlo má menej miest ako hostí v rezervácii, doplnky sa nedali preceniť. Skontrolujte vozidlo a hostí.",
+      "extrasUnavailable": "Na nové dátumy už nie je sklad pre: {names}. Tieto doplnky už nie sú rezervované; zmeňte ich v Doplnkoch."
     }
   },
   "staffTeamMember": {
@@ -1701,7 +1755,8 @@
       "preparing": "Pripravuje sa",
       "onRent": "V prenájme",
       "liveLabel": "Aktuálny stav vozidla",
-      "outOfService": "Mimo prevádzky"
+      "outOfService": "Mimo prevádzky",
+      "needsCleaningStart": "Treba upratať · Začať"
     },
     "buttons": {
       "edit": "Upraviť",
@@ -1728,7 +1783,8 @@
       "tabActive": "Aktívne ({count})",
       "tabRetired": "Predané a archivované ({count})",
       "noneRetired": "Žiadne predané ani archivované vozidlá."
-    }
+    },
+    "foundFold": "Pridať vozidlá z webu alebo dokumentov"
   },
   "staffVehicleEdit": {
     "title": "Upraviť vozidlo",
@@ -1957,7 +2013,8 @@
       "arrival": "Údaje o príchode",
       "insurance": "Poistenie",
       "addons": "Pridať doplnky"
-    }
+    },
+    "cancelledBack": "Späť na vašu rezerváciu"
   },
   "staffGuestContent": {
     "navigation": {
@@ -2858,12 +2915,12 @@
     "handoverModeIntro": "Toto odovzdanie prebieha v troch fázach: najprv prehliadka vozidla s hosťom, potom evidenčný audit a nakoniec kancelárske papierovanie.",
     "phase1Label": "Prehliadka vozidla",
     "phase1Desc": "Prejdite s hosťom vozidlo spoločne — ovládanie, funkcie, núdzová sada a všetko, čo potrebuje vedieť. Tu nie sú žiadne položky na zaškrtnutie; toto je váš sprevádzaný, bezpapierový prehľad.",
-    "phase2Label": "Audit",
+    "phase2Label": "Kontrola vozidla",
     "phase2Desc": "Prejdite každou položkou kontrolného zoznamu nižšie. Označte akékoľvek poškodenie, chýbajúce vybavenie alebo problémy pred odovzdaním kľúčov.",
     "auditVehicleDataTitle": "Údaje vozidla",
     "auditVehicleDataDesc": "Pred začatím obhliadky zaznamenajte aktuálny stav tachometra, hladinu paliva a hladinu AdBlue pri dverách vodiča.",
     "distanceDriven": "Prejazdené kilometre",
-    "auditEvidenceTitle": "Dôkazy",
+    "auditEvidenceTitle": "Fotky",
     "auditEvidenceDesc": "Dôkladne odfotografujte stav vozidla — predok, zadok, boky a interiér. Tieto fotografie sú povinné pri každom odovzdaní a musia byť dokončené pred uzavretím tohto kontrolného zoznamu.",
     "evidenceRequiredBadge": "Povinné",
     "evidenceRequiredHint": "Vyžaduje sa aspoň jedna fotografia. Žiadne odovzdanie nemožno dokončiť bez fotografických dôkazov.",
@@ -2885,11 +2942,11 @@
     "unsavedFieldNote": "Poznámka k „{item}“",
     "unsavedLogEntry": "Dokončené s {count, plural, one {# neuloženou zmenou} other {# neuloženými zmenami}}: {fields}",
     "evidenceNoPhotos": "Zatiaľ neboli pridané žiadne fotografie",
-    "auditChecklistTitle": "Akcie kontrolného zoznamu",
+    "auditChecklistTitle": "Kontroly",
     "auditChecklistDesc": "Starostlivo prejdite každú sekciu. Tlačidlo označenia použite iba pre novo objavené problémy alebo poškodenia. Pred odovzdaním musia byť vyplnené všetky polia a kroky na tejto stránke.",
     "phase3Label": "Kancelária",
     "phase3Desc": "Dokončite papierovanie: podpíšte nájomnú zmluvu, overte OP, vyberte bezpečnostnú zálohu a odovzdajte kľúče. Tu nie sú potrebné žiadne digitálne kroky.",
-    "officeConfirmationsTitle": "Kancelárske potvrdenia",
+    "officeConfirmationsTitle": "Doklady",
     "officeContractSigned": "Nájomná zmluva podpísaná",
     "officeIdVerified": "OP overený",
     "officeDepositCollected": "Bezpečnostná záloha vybraná",
@@ -2898,7 +2955,7 @@
     "officeIdPhotosTitle": "Zachytenie fotografie OP (voliteľné)",
     "officeIdPhotosDesc": "Priložte fotografiu OP zákazníka pre vaše záznamy. Je to voliteľné a zatiaľ nie je synchronizované.",
     "officeAddIdPhoto": "Pridať fotografiu OP",
-    "handoverCompleteButton": "Odovzdanie dokončené",
+    "handoverCompleteButton": "Dokončiť odovzdanie",
     "handoverErrorAuditIncomplete": "Pred dokončením odovzdania musia byť zaškrtnuté všetky položky auditu kontrolného zoznamu.",
     "handoverErrorMissingData": "Sú povinné údaje vozidla (km, palivo, AdBlue) a aspoň jedna fotografická dôkaz.",
     "handoverErrorOfficeIncomplete": "Musia byť dokončené všetky kancelárske potvrdenia (záloha, OP, zmluva).",
@@ -2910,11 +2967,11 @@
     "returnDocumentsReceived": "Doklady prijaté",
     "returnContractClosed": "Zmluva uzavretá",
     "returnDepositStatusTitle": "Stav zálohy",
-    "returnDepositReturned": "Vrátená zákazníkovi",
-    "returnDepositPendingAdmin": "Čaká na administratívne vrátenie",
-    "returnDepositHeldDamage": "Zadržaná z dôvodu poškodenia",
+    "returnDepositReturned": "Vrátiť teraz",
+    "returnDepositPendingAdmin": "Pošle ju kancelária",
+    "returnDepositHeldDamage": "Ponechať (poškodenie)",
     "returnErrorAuditIncomplete": "Pred dokončením vrátenia musia byť zaškrtnuté všetky položky auditu vrátenia.",
-    "returnErrorCloseIncomplete": "Musia byť dokončené všetky potvrdenia uzavretia pri vrátení (kľúče, doklady, zmluva).",
+    "returnErrorCloseIncomplete": "Potvrďte vrátenie kľúčov a dokladov a vyberte, čo bude so zálohou.",
     "returnErrorDepositRequired": "Pred dokončením vrátenia musí byť nastavený stav zálohy.",
     "returnErrorExtrasIncomplete": "Pred dokončením vrátenia musia byť všetky odovzdané doplnky označené ako vrátené.",
     "returnKmBelowHandover": "Kilometre pri vrátení nemôžu byť nižšie ako kilometre pri odovzdaní ({handoverKm} km).",
@@ -2928,7 +2985,7 @@
     "returnVehicleDataDesc": "Zaznamenajte tachometer pri vrátení a hladiny vozidla.",
     "returnEvidenceTitle": "Fotografické dôkazy",
     "returnEvidenceDesc": "Odfotografujte celkový stav vozidla a akékoľvek nové poškodenia zistené pri vrátení.",
-    "returnChecklistActionsTitle": "Akcie kontrolného zoznamu",
+    "returnChecklistActionsTitle": "Kontroly",
     "returnChecklistActionsDesc": "Pred uzavretím nájmu dokončite všetky požadované kontroly pri vrátení.",
     "returnCloseOutTitle": "Uzavretie pri vrátení",
     "returnCloseOutDesc": "Potvrďte kľúče, doklady a položky uzavretia zmluvy.",
@@ -3014,7 +3071,22 @@
         "incomplete": "Označte každé vybavenie ako OK, poškodené alebo chýbajúce."
       }
     },
-    "freeStayNoDeposit": "Bez zálohy: osobitná dohoda (priatelia, rodina a zamestnanci)."
+    "freeStayNoDeposit": "Bez zálohy: osobitná dohoda (priatelia, rodina a zamestnanci).",
+    "finishBarLeft": "Zostáva {count}",
+    "finishReturnButton": "Dokončiť vrátenie",
+    "handoverMoreOptions": "Ďalšie možnosti",
+    "problemToggle": "Problém?",
+    "sectionDone": "{count} hotovo",
+    "autoTickContract": "Označené podľa podpísanej zmluvy",
+    "autoTickDeposit": "Označené podľa platieb",
+    "returnDepositKeepNote": "Sumu, ktorú si necháte, zadajte pri platbe zálohy v rezervácii.",
+    "returnDepositKeepLink": "Otvoriť platby",
+    "returnDoneTitle": "Vrátenie dokončené",
+    "returnDoneNext": "Teraz treba vozidlo upratať.",
+    "returnDoneStartCleaning": "Začať upratovanie",
+    "bookingNotActive": "Táto rezervácia je zrušená alebo je koncept, preto tento checklist nemožno dokončiť. Najprv skontrolujte rezerváciu.",
+    "handoverStatusNotUpdated": "Odovzdanie je uložené, ale rezerváciu sa nepodarilo nastaviť na prenajatú. Otvorte rezerváciu a skontrolujte jej stav.",
+    "returnStatusNotUpdated": "Vrátenie je uložené, ale rezerváciu sa nepodarilo uzavrieť. Otvorte rezerváciu a skontrolujte jej stav."
   },
   "bookingsImport": {
     "backToBookings": "Späť na rezervácie",
@@ -3238,7 +3310,8 @@
         "family": "Priatelia, rodina a zamestnanci: ich rezervácie sú osobitné dohody.",
         "checkNames": "Mená automaticky rozdelené na meno a priezvisko, ktoré môžu byť nesprávne: bez priezviska alebo štyri a viac slov. Opravte cez ✎."
       },
-      "checkNames": "Skontrolovať mená"
+      "checkNames": "Skontrolovať mená",
+      "tidy": "Upratať zoznam"
     },
     "group": {
       "start": "Zoskupiť klientov",
@@ -3252,7 +3325,8 @@
       "unblock": "Odblokovať",
       "done": "{n, plural, one {Upravený # klient.} few {Upravení # klienti.} other {Upravených # klientov.}}",
       "error": "Niečo sa pokazilo. Nič sa nezmenilo; skúste znova."
-    }
+    },
+    "moreMenu": "Ďalšie akcie"
   },
   "staffCustomerDetail": {
     "notFound": "Zákazník nenájdený.",
@@ -3819,7 +3893,8 @@
       "endBeforeStart": "Posledný deň musí byť rovnaký alebo neskorší ako prvý deň.",
       "minNeedsPrice": "{vehicle}, {season}: zadajte cenu, aby ste mohli nastaviť minimálny pobyt pre túto sezónu.",
       "kmNeedsPrice": "{vehicle}, {season}: zadajte cenu, aby ste mohli nastaviť km pre túto sezónu.",
-      "kmInvalid": "{vehicle}: km za deň musí byť celé číslo od 1 do 5000 alebo ∞."
+      "kmInvalid": "{vehicle}: km za deň musí byť celé číslo od 1 do 5000 alebo ∞.",
+      "currencyLocked": "Menu nie je možné zmeniť, kým sú otvorené žiadosti o platbu alebo čakajú či platia poukážky v aktuálnej mene."
     },
     "charges": {
       "save": "Uložiť",
@@ -4248,7 +4323,8 @@
       "dates_taken": "Tieto dátumy sú už obsadené inou rezerváciou.",
       "invalid_price": "Zadajte platnú cenu.",
       "generic": "Niečo sa pokazilo. Skúste to znova.",
-      "blocked_client": "Tento klient je označený „neprenajímať / nekontaktovať“. Žiadosť sa dá len zamietnuť."
+      "blocked_client": "Tento klient je označený „neprenajímať / nekontaktovať“. Žiadosť sa dá len zamietnuť.",
+      "vehicle_inactive": "Toto vozidlo je predané alebo archivované, žiadosť preto nie je možné schváliť. Zamietnite ju alebo ponúknite iné vozidlo."
     },
     "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže widget neprijíma žiadosti o rezerváciu. Pre aktiváciu kontaktujte CamperFlow.",
     "terms": {
@@ -4297,7 +4373,8 @@
         "dates_taken": "Termíny medzitým obsadil niekto iný.",
         "not_pending": "Keď prišla platba, žiadosť už bola vybavená alebo vypršala.",
         "blocked_client": "Tento klient je označený „neprenajímať“.",
-        "currency": "Platba bola v inej mene, než má firma."
+        "currency": "Platba bola v inej mene, než má firma.",
+        "vehicle_inactive": "Vozidlo bolo predané alebo archivované skôr, než prišla platba."
       },
       "refund": "Vráťte platbu vo svojom Stripe dashboarde alebo kontaktujte hosťa a rezervujte ručne."
     },
@@ -4370,7 +4447,8 @@
       "saved": "Uložené.",
       "saveFailed": "Nepodarilo sa uložiť. Skúste znova."
     },
-    "actionsTitle": "Prijať alebo zamietnuť túto žiadosť"
+    "actionsTitle": "Prijať alebo zamietnuť túto žiadosť",
+    "settingsTitle": "Nastavenia dopytov"
   },
   "staffNotifications": {
     "back": "Späť",
@@ -6495,7 +6573,8 @@
     },
     "plannedDeposit": "Žiadosť o zálohu (depozit): CamperFlow ju pošle hosťovi automaticky ráno {date} v samostatnom e-maile, splatná {due}.",
     "plannedDepositIfPaid": "Počká, kým nebude zaplatená prvá platba, a potom odíde nasledujúce ráno.",
-    "plannedDepositManual": "Žiadosť o zálohu (depozit, splatná {due}): vo vašej firme nie je automatická. Keď príde čas, pošlite ju sami."
+    "plannedDepositManual": "Žiadosť o zálohu (depozit, splatná {due}): vo vašej firme nie je automatická. Keď príde čas, pošlite ju sami.",
+    "voucherKeptOnCancel": "Faktúra k poukážke už bola odoslaná, poukážka sa preto nevrátila. Uvoľnite ju tu, ak má hosť hodnotu ponechať."
   },
   "paymentSettings": {
     "title": "Platby hostí",
@@ -7445,6 +7524,10 @@
         "arrange": {
           "tip": "Usporiadať: zoraďte si tieto polia podľa seba alebo niektoré skryte.",
           "more": "Mení sa to len pre vás, v tomto prehliadači. Ostatní majú svoje poradie."
+        },
+        "today": {
+          "tip": "Dnes: odovzdania, vrátenia, upratovanie a správy od hostí v poradí podľa času.",
+          "more": "Každý riadok má jedno tlačidlo priamo na úlohu. Nové dopyty a úlohy v kancelárii sú riadky pod zoznamom."
         }
       },
       "bookings": {
@@ -7525,7 +7608,7 @@
           "more": "Označte klientov, napíšte jeden e-mail (aj s obrázkom) a CamperFlow ho pošle každému z nich."
         },
         "import": {
-          "tip": "Import klientov z tabuľky.",
+          "tip": "Import klientov z tabuľky (⋯).",
           "more": "Starý zoznam klientov nahrajte raz; duplicity sa spárujú podľa e-mailu a telefónu."
         }
       },
@@ -7853,7 +7936,8 @@
       "feeNotInPrice": "Cena tejto rezervácie je pevná ({price}), preto sa poplatok za jednosmerný prenájom {fee} nepripočíta sám.",
       "addFee": "Pripočítať {fee} k cene",
       "feeAdded": "Pripočítané: cena je teraz {price}.",
-      "addFeeFailed": "Cenu sa nepodarilo zmeniť. Skúste to znova."
+      "addFeeFailed": "Cenu sa nepodarilo zmeniť. Skúste to znova.",
+      "checkPayments": "Táto rezervácia má otvorené žiadosti o platbu vytvorené pred zmenou poplatku. Skontrolujte ich v Platbách."
     },
     "guest": {
       "title": "Kde",

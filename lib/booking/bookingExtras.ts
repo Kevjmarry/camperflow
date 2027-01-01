@@ -24,6 +24,7 @@ export interface BookingExtraLine {
   vat_rate: number | null
   calculated_amount: number
   sort_order: number
+  stay_units?: number | null // 237: nights/days the line was priced for (NULL = saved before 237)
 }
 
 export interface SavedLine extends BookingExtraLine {
@@ -83,6 +84,7 @@ export function linesFromQuote(q: Extract<Quote, { ok: true }>, pricing: Pricing
       unit_amount: l.kind === 'extension' ? (item?.extension_amount ?? null) : (charge ? Number(charge.amount) : null),
       vat_rate: charge?.vat_rate ?? null,
       calculated_amount: round2(l.amount),
+      stay_units: q.units,
       sort_order: i,
     })
   })
@@ -96,7 +98,10 @@ export const lineKey = (l: Pick<BookingExtraLine, 'kind' | 'charge_id' | 'catalo
  *  nights/days and passengers counted. */
 const sameInputs = (a: BookingExtraLine, b: BookingExtraLine) =>
   a.quantity === b.quantity && a.included_quantity === b.included_quantity &&
-  (a.extra_units ?? null) === (b.extra_units ?? null) && (a.persons ?? null) === (b.persons ?? null)
+  (a.extra_units ?? null) === (b.extra_units ?? null) && (a.persons ?? null) === (b.persons ?? null) &&
+  // 237: a longer or shorter stay re-prices per-night / per-day / %-of-rental lines (lines saved
+  // before 237 have no stay length and keep their price until then).
+  (a.stay_units == null || b.stay_units == null || a.stay_units === b.stay_units)
 
 export function diffLines(existing: SavedLine[], next: BookingExtraLine[]) {
   const byKey = new Map(existing.map((l) => [lineKey(l), l]))
@@ -112,6 +117,7 @@ export function diffLines(existing: SavedLine[], next: BookingExtraLine[]) {
       update.push({ id: old.id, patch: {
         quantity: n.quantity, included_quantity: n.included_quantity, extra_units: n.extra_units, persons: n.persons,
         calc: n.calc, unit_amount: n.unit_amount, vat_rate: n.vat_rate, calculated_amount: n.calculated_amount, sort_order: n.sort_order,
+        stay_units: n.stay_units ?? null,
       } })
     }
   }
@@ -130,7 +136,7 @@ const num = (v: unknown) => (v === null || v === undefined ? null : Number(v))
 
 export async function loadLines(supabase: SupabaseClient, companyId: string, bookingId: string): Promise<SavedLine[]> {
   const { data } = await supabase.from('booking_extras')
-    .select('id, kind, charge_id, catalog_extra_id, name_i18n, quantity, included_quantity, extra_units, persons, calc, unit_amount, vat_rate, calculated_amount, override_amount, override_reason, override_at, amount, sort_order')
+    .select('id, kind, charge_id, catalog_extra_id, name_i18n, quantity, included_quantity, extra_units, persons, calc, unit_amount, vat_rate, calculated_amount, override_amount, override_reason, override_at, amount, sort_order, stay_units')
     .eq('booking_id', bookingId).eq('company_id', companyId).order('sort_order').order('created_at')
   return ((data ?? []) as Record<string, unknown>[]).map((r) => ({
     ...(r as unknown as SavedLine),
@@ -231,4 +237,21 @@ export async function applySelection(
     if (r.error) return { ok: false, error: 'save_failed' }
   }
   return { ok: true }
+}
+
+/** 237 / 238: the booking's current selection priced and reserved again for the booking as it is
+ *  now (after a date / van change, an un-cancel or an import). Company-scoped. A booking with no
+ *  lines has nothing to re-price. */
+export async function repriceBooking(supabase: SupabaseClient, companyId: string, bookingId: string): Promise<ApplyResult> {
+  const lines = await loadLines(supabase, companyId, bookingId)
+  if (lines.length === 0) return { ok: true }
+  const { data: bk } = await supabase.from('bookings').select('adults, children, package_skip')
+    .eq('id', bookingId).eq('company_id', companyId).maybeSingle()
+  const current = selectionFromLines(lines)
+  return applySelection(supabase, companyId, bookingId, {
+    adults: (bk?.adults as number | null) ?? null, children: (bk?.children as number | null) ?? null,
+    packageId: current.packageId, extras: current.extras,
+    packageSkip: Array.isArray(bk?.package_skip) ? (bk!.package_skip as unknown[]).filter((x): x is string => typeof x === 'string') : [],
+    overrideReason: null,
+  })
 }

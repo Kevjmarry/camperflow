@@ -115,6 +115,8 @@ function ChecklistItem({
 }: ChecklistItemProps) {
   const t = useTranslations('checklistDetail');
   const [isAddingNote, setIsAddingNote] = useState(false);
+  // Usability audit PR 3 (2026-12-31): note and flag sit behind one "Problem?" button until needed.
+  const [problemOpen, setProblemOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState('');
 
   const submitSupplementaryNote = () => {
@@ -281,8 +283,22 @@ function ChecklistItem({
               )}
             </div>
 
+            {/* One "Problem?" button until a note or flag is wanted (or already there). */}
+            {!isChecklistLocked && !(problemOpen || isNotesOpen || isFlagPanelOpen || isFlagged || !!item.notes) && (
+              <button
+                type="button"
+                data-testid="item-problem-toggle"
+                onClick={() => setProblemOpen(true)}
+                style={{ minHeight: '44px', margin: '-11px 0', display: 'inline-flex', alignItems: 'center', background: 'none', border: 'none', padding: 0, cursor: 'pointer', flexShrink: 0 }}
+              >
+                <span style={{ fontSize: '12px', color: 'rgb(var(--muted))', border: '1px solid rgb(var(--border))', borderRadius: '4px', padding: '2px 8px', whiteSpace: 'nowrap', fontWeight: 500 }}>
+                  {t('problemToggle')}
+                </span>
+              </button>
+            )}
+
             {/* Action buttons: notes + flag (unlocked only) */}
-            {!isChecklistLocked && (
+            {!isChecklistLocked && (problemOpen || isNotesOpen || isFlagPanelOpen || isFlagged || !!item.notes) && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                 <button
                   type="button"

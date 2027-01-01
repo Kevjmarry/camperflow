@@ -92,7 +92,8 @@ test('a manager deletes guest feedback on the client profile', async ({ page }) 
   await expect(feedback).toContainText(message, { timeout: 60_000 });
   await page.getByTestId(`customer-feedback-delete-${feedbackId}`).click();
   await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
-  await expect(feedback).not.toContainText(message, { timeout: 30_000 });
+  // The box itself may go once it is empty (quick tidy 2026-12-31), so look for the text anywhere.
+  await expect(page.getByText(message)).toHaveCount(0, { timeout: 30_000 });
 
   const gone = await db.from('guest_feedback').select('id').eq('id', feedbackId);
   expect(gone.data).toEqual([]);

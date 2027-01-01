@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { guestTextFiller } from "@/lib/guest/guestTextFill";
 import { readGuestToken, guestBookingArgs, guestQuery } from "@/lib/guest/guestAccess";
 import { getTranslations } from "next-intl/server";
+import GuestCancelledNotice from "@/components/guest/GuestCancelledNotice";
 import Link from "next/link";
 import WhatsAppLink from "@/components/WhatsAppLink";
 
@@ -15,6 +16,7 @@ interface GuestBooking {
   return_at: string | null;
   vehicle_id: string | null;
   company_id: string | null;
+  status?: string | null;
 }
 
 interface VehicleRow {
@@ -87,6 +89,7 @@ export default async function GuestReturnPage({ params, searchParams }: PageProp
       </div>
     );
   }
+  if (booking.status === "cancelled") return <GuestCancelledNotice locale={locale} code={code} token={token} />;
 
   let vehicle: VehicleRow | null = null;
   if (booking.vehicle_id && token) {

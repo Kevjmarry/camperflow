@@ -89,7 +89,8 @@ test('Vehicle condition lists an open vehicle issue, like Operations', async ({ 
   issueId = i.data!.id as string;
   await page.goto(`/${LOCALE}/staff/checklists`);
   await expect(page.getByTestId('condition-summary')).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId(`condition-issue-${issueId}`)).toContainText(title, { timeout: 30_000 });
+  // Usability plan 2026-12-31: open problems are listed first, under "To do now".
+  await expect(page.getByTestId(`condition-now-issue-${issueId}`)).toContainText(title, { timeout: 30_000 });
   await expect(page.getByTestId('condition-summary')).not.toHaveAttribute('data-issues', '0');
 });
 

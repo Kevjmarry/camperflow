@@ -65,6 +65,7 @@ export const TOURS: Tour[] = [
   // ── H2: daily pages ──
   {
     id: 'operations', path: /^\/staff\/operations\/?$/, stops: [
+      { key: 'today', target: '#ops-today' }, // Today list (usability audit 2026-12-31)
       { key: 'nextUp', target: '#ops-section-next-up' },
       { key: 'attention', target: '#ops-section-attention' },
       { key: 'reminders', target: '#ops-section-reminders' },
@@ -108,7 +109,7 @@ export const TOURS: Tour[] = [
       { key: 'filters', target: tid('customers-filters') },
       { key: 'card', target: '[data-testid^="customer-card-"]' },
       { key: 'offer', target: tid('offer-start') },
-      { key: 'import', target: tid('customers-import') },
+      { key: 'import', target: tid('customers-more') }, // Import sits under "⋯" (quick tidy 2026-12-31)
     ],
   },
   {

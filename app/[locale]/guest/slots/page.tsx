@@ -1,8 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
-import { readGuestToken, guestQuery } from "@/lib/guest/guestAccess";
+import { readGuestToken, guestQuery, guestBookingArgs } from "@/lib/guest/guestAccess";
 import type { GuestSlotsResult } from "@/lib/guest/slots";
 import SlotPicker from "@/components/guest/SlotPicker";
 import { getTranslations } from "next-intl/server";
+import GuestCancelledNotice from "@/components/guest/GuestCancelledNotice";
 import Link from "next/link";
 
 // Guest portal PR 4 (migration 122): choose the pickup and return time from the company's slots.
@@ -30,6 +31,8 @@ export default async function GuestSlotsPage({ params, searchParams }: PageProps
   if (!code || !token) return notFound;
 
   const supabase = await createClient();
+  const { data: booking } = await supabase.rpc("get_guest_booking", guestBookingArgs(code, token)).maybeSingle<{ status: string | null }>();
+  if (booking?.status === "cancelled") return <GuestCancelledNotice locale={locale} code={code} token={token} />;
   const { data } = await supabase.rpc("get_guest_slots", { p_code: code, p_token: token });
   const slots = (data ?? null) as GuestSlotsResult;
   if (!slots || !slots.enabled) return notFound;

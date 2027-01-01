@@ -35,7 +35,7 @@ interface Status {
 
 const LOCALE_NAMES: Record<string, string> = { sk: 'Slovenčina', cs: 'Čeština', en: 'English', de: 'Deutsch', pl: 'Polski' }
 
-export default function ContractCard({ bookingId, onDriversBlocked, showLocked = false, driverPanel, closed = false }: { bookingId: string; /** The rental is finished or cancelled: nothing left to sign (demo audit 2026-12-28). */ closed?: boolean; onDriversBlocked?: (blocked: boolean) => void; /** Booking page: show what the add-on gives when it is off. */ showLocked?: boolean; /** Booking page: data the drivers' check reuses (Speed, Kevin 2026-12-25). */ driverPanel?: DriverPanelPreload }) {
+export default function ContractCard({ bookingId, onDriversBlocked, showLocked = false, driverPanel, closed = false, onStatus }: { bookingId: string; /** Handover checklist (PR 3, 2026-12-31): told the contract's status after each load, to tick "contract signed". */ onStatus?: (status: 'none' | 'draft' | 'signed') => void; /** The rental is finished or cancelled: nothing left to sign (demo audit 2026-12-28). */ closed?: boolean; onDriversBlocked?: (blocked: boolean) => void; /** Booking page: show what the add-on gives when it is off. */ showLocked?: boolean; /** Booking page: data the drivers' check reuses (Speed, Kevin 2026-12-25). */ driverPanel?: DriverPanelPreload }) {
   const t = useTranslations('contractSigning')
   const th = useTranslations('hints')
   const enabled = useCompanyAddon('digital_contracts')
@@ -53,12 +53,14 @@ export default function ContractCard({ bookingId, onDriversBlocked, showLocked =
     try {
       const res = await fetch(`/api/staff/bookings/${bookingId}/contract`, { cache: 'no-store' })
       if (!res.ok) { setFailed(true); return }
-      setS((await res.json()) as Status)
+      const next = (await res.json()) as Status
+      setS(next)
+      onStatus?.(next.status)
       setFailed(false)
     } catch {
       setFailed(true)
     }
-  }, [bookingId])
+  }, [bookingId, onStatus])
 
   useEffect(() => {
     if (enabled) Promise.resolve().then(load)

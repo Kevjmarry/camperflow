@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoStaffClient, companyYear, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 import { bookingTotal, loadEarnings } from '../../../lib/finance/bookingTotal';
 
@@ -10,7 +10,7 @@ import { bookingTotal, loadEarnings } from '../../../lib/finance/bookingTotal';
 
 const DAY = 86_400_000;
 const LOCALE = 'en';
-const NEXT_YEAR = new Date().getFullYear() + 1;
+let NEXT_YEAR = new Date().getFullYear() + 1; // set from the company's (frozen demo) year in beforeAll
 
 let db: SupabaseClient;
 let tb: TestBooking;
@@ -21,6 +21,7 @@ test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
   ({ client: db } = await demoStaffClient()); // aborts unless the user is in a demo company
+  NEXT_YEAR = (await companyYear(db)) + 1;
   const pickup = new Date(Date.UTC(NEXT_YEAR, 10, 1, 10) + (Date.now() % 25) * DAY);
   tb = await createTestBooking(db, { pickupAt: pickup, returnAt: new Date(pickup.getTime() + 3 * DAY) });
   const { data, error } = await db.from('bookings').select('vehicle_id, pickup_at').eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID).single();

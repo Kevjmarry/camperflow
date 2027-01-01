@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import PageContainer from '@/components/PageContainer'
-import BackLink from '@/components/staff/BackLink'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useConfirm } from '@/components/ui/useConfirm'
@@ -234,10 +233,9 @@ export default function NotificationSettingsPage() {
   }
 
   return (
-    <PageContainer maxWidth="800px">
+    <PageContainer maxWidth="1400px">
       {confirmDialog}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-        <div><BackLink href={`/${locale}/staff`}>{t('back')}</BackLink></div>
         <div className="surface page-surface">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--space-3)', flexWrap: 'wrap' }}>

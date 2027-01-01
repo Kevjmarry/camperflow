@@ -51,6 +51,10 @@ export default function StaffLoginPage() {
 
   const [mode, setMode] = useState<Mode>("login");
   const [resetSuccess, setResetSuccess] = useState(false);
+  // ?forgot=1 (the reset page's "Send me a new link") opens the forgot-password form.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("forgot") === "1") setMode("reset");
+  }, []);
 
   const switchMode = (next: Mode) => {
     setMode(next);

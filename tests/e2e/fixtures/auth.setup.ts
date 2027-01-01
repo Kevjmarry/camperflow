@@ -62,6 +62,8 @@ setup('authenticate as demo-company staff', async ({ page, baseURL }) => {
   await page.goto('/en/staff/checklists');
   await expect(page).not.toHaveURL(/\/staff\/login/, { timeout: 60_000 });
 
+  // The install banner sits over bottom buttons on phones: dismissed for every test, as a user would.
+  await page.evaluate(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* storage blocked */ } });
   await page.context().storageState({ path: STAFF_SESSION_FILE });
 
   // Also reset the demo company BEFORE the run: a cancelled run never reaches the teardown, and its

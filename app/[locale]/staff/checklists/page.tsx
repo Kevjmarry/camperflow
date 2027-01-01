@@ -6,7 +6,6 @@ import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import PageContainer from '@/components/PageContainer';
-import BackLink from '@/components/staff/BackLink';
 import { isHandoverStage } from '@/lib/checklists/handoverStage';
 
 // Vehicle condition (was "Checklists", Kevin 2026-12-07; redesign Kevin #6 2026-12-08): one card per
@@ -116,15 +115,16 @@ export default function VehicleConditionPage() {
       const bookingOf = new Map<string, string | null>([...ciRows.map((c) => [c.id, c.booking_id] as const), ...extra.map((c) => [c.id, c.booking_id] as const)]);
 
       const bookingIds = [...new Set([...bookingOf.values()].filter((b): b is string => !!b))];
-      const bookings = new Map<string, { booking_number: string | null; customer_name: string | null; pickup_at: string | null; return_at: string | null; vehicle_id: string | null }>();
+      const bookings = new Map<string, { booking_number: string | null; customer_name: string | null; pickup_at: string | null; return_at: string | null; vehicle_id: string | null; status: string | null }>();
       for (let i = 0; i < bookingIds.length; i += 200) {
         const { data } = await supabase.from('bookings')
-          .select('id, booking_number, customer_name, pickup_at, return_at, vehicle_id')
+          .select('id, booking_number, customer_name, pickup_at, return_at, vehicle_id, status')
           .eq('company_id', companyId).in('id', bookingIds.slice(i, i + 200));
         for (const b of data ?? []) bookings.set(b.id as string, b as never);
       }
 
-      const checkRows: Check[] = ciRows.map((c) => {
+      // 238: a cancelled booking's checklists are no work for anyone: not listed.
+      const checkRows: Check[] = ciRows.filter((c) => bookings.get(c.booking_id)?.status !== 'cancelled').map((c) => {
         const b = bookings.get(c.booking_id);
         const tpl = Array.isArray(c.template) ? c.template[0] : c.template;
         return {
@@ -255,6 +255,13 @@ export default function VehicleConditionPage() {
     return t.has(key) ? t(key) : (x.name ?? x.type);
   };
   const vehiclesWithIssues = cards.filter((c) => c.issues.length > 0).length;
+  // "To do now" (usability plan, Kevin 2026-12-31): the checklists due now and the open problems of
+  // every van in one list first; the per-van cards (season checks, latest, history) fold under "All vans".
+  const nowChecks = cards.flatMap((c) => c.todo.map((k) => ({ ...k, van: c.name })))
+    .sort((a, b) => (a.status === 'in_progress' ? 0 : 1) - (b.status === 'in_progress' ? 0 : 1) || (a.due_at ?? a.created_at).localeCompare(b.due_at ?? b.created_at));
+  const nowIssues = cards.flatMap((c) => c.issues.map((i) => ({ ...i, van: c.name })))
+    .sort((a, b) => (SEV_RANK[b.severity ?? ''] ?? 0) - (SEV_RANK[a.severity ?? ''] ?? 0) || a.created_at.localeCompare(b.created_at));
+  const nothingNow = nowChecks.length === 0 && nowIssues.length === 0;
 
   const card: React.CSSProperties = { border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' };
   const small: React.CSSProperties = { fontSize: '13px', color: 'rgb(var(--muted))' };
@@ -273,7 +280,6 @@ export default function VehicleConditionPage() {
   return (
     <PageContainer maxWidth="1400px">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-        <div><BackLink href={`/${locale}/staff`}>{t('backToDashboard')}</BackLink></div>
         <div className="surface page-surface">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
@@ -296,9 +302,37 @@ export default function VehicleConditionPage() {
               )}
             </div>
 
+            {cards.length > 0 && (
+              <section data-testid="condition-todo-now" data-checks={nowChecks.length} data-issues={nowIssues.length} style={card}>
+                <h2 style={{ fontSize: '18px', fontWeight: 600, margin: 0 }}>{t('condition.todoNow')}</h2>
+                {nothingNow && <p data-testid="condition-todo-now-empty" style={{ ...small, margin: 0, color: 'rgb(var(--success))' }}>{t('condition.todoNowEmpty')}</p>}
+                {nowChecks.map((k) => (
+                  <Link key={k.id} href={checkHref(k.id)} style={rowLink} data-testid={`condition-now-check-${k.id}`}>
+                    <span><strong>{k.van}</strong> · {typeLabel(k)}{k.booking_number ? <span style={small}> · {k.booking_number}</span> : null}</span>
+                    <span style={small}>{fmt(k.due_at)} · {statusLabel(k.status)}</span>
+                  </Link>
+                ))}
+                {nowIssues.map((i) => (
+                  <Link key={i.id} href={i.href ?? issueHref(i.checklist_instance_id)} style={rowLink} data-testid={`condition-now-issue-${i.id}`}>
+                    <span style={{ display: 'flex', gap: 6, alignItems: 'baseline', minWidth: 0 }}>
+                      {i.severity && (
+                        <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: `rgb(${SEV_COLOR[i.severity]})` }}>{t(`severity.${i.severity}`)}</span>
+                      )}
+                      <span style={{ overflowWrap: 'anywhere' }}><strong>{i.van}</strong> · {i.note}</span>
+                    </span>
+                    <span style={small}>{t('condition.openDays', { n: daysOpen(i.created_at) })}</span>
+                  </Link>
+                ))}
+              </section>
+            )}
+
             {cards.length === 0 ? (
               <p style={{ ...small, textAlign: 'center', padding: 'var(--space-8)' }}>{t('condition.noVehicles')}</p>
             ) : (
+              <details data-testid="condition-all-vans" open={nothingNow || undefined}>
+                <summary data-testid="condition-all-vans-toggle" style={{ cursor: 'pointer', fontWeight: 600, fontSize: '16px', padding: 'var(--space-2) 0', minHeight: 44, display: 'flex', alignItems: 'center' }}>
+                  {t('condition.allVans', { n: cards.length })}
+                </summary>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))', gap: 'var(--space-4)', alignItems: 'start' }}>
                 {cards.map((c) => (
                   <section key={c.id} data-testid={`condition-vehicle-${c.id}`} data-issues={c.issues.length} data-todo={c.todo.length}
@@ -401,6 +435,7 @@ export default function VehicleConditionPage() {
                   </section>
                 ))}
               </div>
+              </details>
             )}
           </div>
         </div>

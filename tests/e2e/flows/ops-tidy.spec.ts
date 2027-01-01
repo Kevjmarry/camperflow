@@ -60,7 +60,9 @@ test('"On rent now" shows 5 rows until Show all; far-away returns show the year,
   await expect(rows).toHaveCount(5);
 });
 
-test('the Card / List switch sits with the "next up" section', async ({ page }) => {
+test('the Card / List switch sits with the "next up" section (wide screens; hidden on phones)', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/operations`);
-  await expect(page.locator('#ops-section-next-up').getByTestId('next-up-view-switch')).toBeVisible({ timeout: 60_000 });
+  const sw = page.locator('#ops-section-next-up').getByTestId('next-up-view-switch');
+  if ((page.viewportSize()?.width ?? 0) < 768) { await expect(sw).toBeAttached({ timeout: 60_000 }); await expect(sw).toBeHidden(); return; } // usability audit 2026-12-31
+  await expect(sw).toBeVisible({ timeout: 60_000 });
 });

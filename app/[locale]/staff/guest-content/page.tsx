@@ -10,7 +10,6 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
-import BackLink from "@/components/staff/BackLink";
 import SelfReturnSettings from "@/components/staff/SelfReturnSettings";
 import VehiclePhotosSettings from "@/components/staff/VehiclePhotosSettings";
 import TripPhotosSettings from "@/components/staff/TripPhotosSettings";
@@ -681,7 +680,6 @@ export default function GuestContentPage() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         <div>
           {confirmDialog}
-          <BackLink href={`/${locale}/staff`}>{t("navigation.backToDashboard")}</BackLink>
         </div>
       <div className="surface page-surface">
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>

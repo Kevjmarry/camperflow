@@ -68,7 +68,7 @@ const go = (page: Page, path: string) => () => page.goto(`/${LOCALE}${path}`, { 
 
 test('staff pages: time to main content', async ({ page }) => {
   test.setTimeout(15 * 60_000);
-  await timed(page, 'Operations', go(page, '/staff/operations'), '[data-testid="timeline-row"], [data-testid="next-up-view-switch"]');
+  await timed(page, 'Operations', go(page, '/staff/operations'), '[data-testid="ops-today"], [data-testid="timeline-row"], [data-testid="next-up-view-switch"]');
   await timed(page, 'Bookings', go(page, '/staff/bookings'), '[data-testid="timeline-row"]');
   if (bookingId) await timed(page, 'Booking page', go(page, `/staff/bookings/${bookingId}`), '[data-testid="booking-actions"]');
   await timed(page, 'Checklists', go(page, '/staff/checklists'), '[data-testid="condition-summary"]');
@@ -83,7 +83,7 @@ test('staff pages: time to main content', async ({ page }) => {
 test('menu taps: time from tap to the next page', async ({ page }) => {
   test.setTimeout(10 * 60_000);
   await page.goto(`/${LOCALE}/staff/operations`);
-  await expect(page.locator('[data-testid="timeline-row"], [data-testid="next-up-view-switch"]').first()).toBeVisible({ timeout: LIMIT_MS });
+  await expect(page.locator('[data-testid="ops-today"], [data-testid="timeline-row"], [data-testid="next-up-view-switch"]').first()).toBeVisible({ timeout: LIMIT_MS });
   // The visible menu link (top menu on computers, bottom bar on phones).
   const tap = (key: string) => async () => {
     const link = page.locator(`a[href="/${LOCALE}/staff/${key}"]:visible`).first();
@@ -94,7 +94,7 @@ test('menu taps: time from tap to the next page', async ({ page }) => {
   };
   await timed(page, 'Tap: Bookings', tap('bookings'), '[data-testid="timeline-row"]');
   await timed(page, 'Tap: Customers', tap('customers'), '[data-testid="customers-filters"]');
-  await timed(page, 'Tap: Operations', tap('operations'), '[data-testid="timeline-row"], [data-testid="next-up-view-switch"]');
+  await timed(page, 'Tap: Operations', tap('operations'), '[data-testid="ops-today"], [data-testid="timeline-row"], [data-testid="next-up-view-switch"]');
 });
 
 test('booking widget: time to the calendar', async ({ page }) => {

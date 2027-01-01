@@ -2,7 +2,7 @@
 
 import ScrollToHash from '@/components/ScrollToHash'
 import React from "react";
-import { useRouter, useParams } from 'next/navigation'
+import { useRouter, useParams, usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { clearOfflinePages } from '@/lib/offline/pagesCache'
@@ -27,6 +27,10 @@ export default function PageContainer({
   const router = useRouter()
   const params = useParams()
   const t = useTranslations('pageContainer')
+  // Quick tidy (usability audit 2026-12-31): staff pages carry no Sign out row; it lives in the phone's
+  // More menu and the desktop company menu. Guest and webmaster pages keep it.
+  const isStaff = (usePathname() ?? '').includes('/staff/')
+  const signOutRow = showSignOut && !isStaff
 
   const handleSignOut = async () => {
     const supabase = createClient()
@@ -57,7 +61,7 @@ export default function PageContainer({
       >
         <ScrollToHash />
         {topBanner}
-        {(title || showSignOut || rightActions) && (
+        {(title || signOutRow || rightActions) && (
           <div
             style={{
               display: 'flex',
@@ -85,7 +89,7 @@ export default function PageContainer({
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
               {rightActions}
-              {showSignOut && (
+              {signOutRow && (
                 <button onClick={handleSignOut} className="btn btn-secondary page-signout">
                   {t('signOut')}
                 </button>

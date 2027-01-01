@@ -120,7 +120,8 @@ test('import page: preview, tick a test row back in, apply, re-import only fills
   ].join('\n');
 
   await page.goto(`/${LOCALE}/staff/customers`);
-  await page.getByTestId('customers-import').click({ timeout: 60_000 });
+  await page.getByTestId('customers-more').locator('summary').click({ timeout: 60_000 }); // Import sits under "⋯" (quick tidy 2026-12-31)
+  await page.getByTestId('customers-import').click();
   await expect(page).toHaveURL(new RegExp(`/${LOCALE}/staff/customers/import`));
   await page.getByTestId('cimp-file').setInputFiles({ name: 'contacts.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
 

@@ -86,3 +86,11 @@ async function signInDemoStaff(): Promise<DemoStaff> {
   }
   return { client, userId: data.user.id };
 }
+
+/** The company's current year: demo companies are frozen on company_settings.demo_frozen_date and the
+ *  app's year pickers follow it (tests broke on 2027-01-01 when the real year moved past it). */
+export async function companyYear(client: SupabaseClient): Promise<number> {
+  const { data } = await client.from('company_settings').select('demo_frozen_date').eq('id', DEMO_COMPANY_ID).maybeSingle();
+  const frozen = (data as { demo_frozen_date: string | null } | null)?.demo_frozen_date;
+  return frozen ? Number(frozen.slice(0, 4)) : new Date().getFullYear();
+}

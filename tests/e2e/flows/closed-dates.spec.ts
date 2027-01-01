@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoStaffClient, companyYear, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { planClosed, blockDays, rangeTimes, CLOSED_LABEL } from '../../../lib/booking/closedDays';
 
 // Closed dates per vehicle (Kevin 2026-12-08): the season calendar's "Closed dates" mode saves
@@ -9,7 +9,7 @@ import { planClosed, blockDays, rangeTimes, CLOSED_LABEL } from '../../../lib/bo
 // test's blocks are deleted afterwards.
 
 const LOCALE = 'en';
-const Y = new Date().getFullYear() + 5;
+let Y = new Date().getFullYear() + 5; // set from the company's (frozen demo) year in beforeAll
 const day = (md: string) => `${Y}-${md}`;
 
 let db: SupabaseClient;
@@ -25,6 +25,7 @@ test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
+  Y = (await companyYear(db)) + 5;
   const { data } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).order('name').limit(1);
   vehicleId = (data?.[0]?.id as string) ?? '';
 });
@@ -47,8 +48,12 @@ test('planning: closing merges touching days, opening splits, no-ops change noth
     .toEqual({ remove: ['x'], add: [r('2096-02-01', '2096-02-03'), r('2096-02-06', '2096-02-10')] });
   expect(planClosed([{ id: 'x', range: r('2096-02-01', '2096-02-10') }], '2096-03-01', '2096-03-02', false)).toEqual({ remove: [], add: [] });
   // Day ranges round-trip through block timestamps.
-  const t = rangeTimes(r('2096-02-03', '2096-02-05'));
-  expect(blockDays(t.startAt, t.endAt)).toEqual(r('2096-02-03', '2096-02-05'));
+  const t = rangeTimes(r('2096-02-03', '2096-02-05'), 'Europe/Bratislava');
+  expect(blockDays(t.startAt, t.endAt, 'Europe/Bratislava')).toEqual(r('2096-02-03', '2096-02-05'));
+  // 238: the company's midnight, not the browser's (staff working from another time zone).
+  expect(t).toEqual({ startAt: '2096-02-02T23:00:00.000Z', endAt: '2096-02-05T23:00:00.000Z' });
+  const summer = rangeTimes(r('2096-07-01', '2096-07-01'), 'Europe/Bratislava');
+  expect(summer).toEqual({ startAt: '2096-06-30T22:00:00.000Z', endAt: '2096-07-01T22:00:00.000Z' });
 });
 
 test('close days for one vehicle, then open one day again', async ({ page }) => {

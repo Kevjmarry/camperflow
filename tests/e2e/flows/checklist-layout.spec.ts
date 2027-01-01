@@ -61,6 +61,13 @@ async function expectTapTargets(page: Page) {
     const b = await boxes.nth(i).boundingBox();
     expect(b && b.width >= MIN_TAP && b.height >= MIN_TAP, `tick box ${i}: ${JSON.stringify(b)}`).toBe(true);
   }
+  // Usability plan 2026-12-31: note and flag sit behind one "Problem?" button per row.
+  const problem = page.getByTestId('item-problem-toggle').first();
+  if (await problem.count()) {
+    const b = await problem.boundingBox();
+    expect(b && b.height >= MIN_TAP, `problem button: ${JSON.stringify(b)}`).toBe(true);
+    await problem.click();
+  }
   const note = page.getByTestId('item-notes-toggle').first();
   if (await note.count()) {
     const b = await note.boundingBox();
@@ -125,7 +132,8 @@ async function expectTapAreas(page: Page): Promise<number> {
 test('Operations and booking page: small buttons take a tap just above or below them', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/operations`);
   test.skip(!(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)), 'not a touch screen');
-  await expect(page.locator('#ops-section-next-up')).toBeVisible({ timeout: 60_000 });
+  // The Today list is always there (Next up hides itself when nothing is coming up).
+  await expect(page.getByTestId('ops-today')).toBeVisible({ timeout: 60_000 });
   let checked = 0;
   for (const el of await page.locator('.tap-area').all()) {
     if (!(await el.isVisible())) continue;

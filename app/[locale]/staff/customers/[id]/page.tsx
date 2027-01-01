@@ -397,12 +397,13 @@ export default async function CustomerDetailPage({
             </div>
             <div data-testid="customer-stats" data-trips={trips.length}
               style={{ display: "flex", gap: "var(--space-5)", flexWrap: "wrap", fontSize: "14px" }}>
+              {/* Quick tidy (2026-12-31): a date with no trip behind it is left out, not shown as a dash. */}
               {([
                 [t("profile.stats.trips"), String(trips.length)],
-                [t("profile.stats.firstTrip"), formatDate(firstTrip?.pickup_at ?? null, locale)],
-                [t("profile.stats.lastTrip"), formatDate(lastTrip?.pickup_at ?? null, locale)],
-                [t("profile.stats.nextTrip"), formatDate(nextTrip?.pickup_at ?? null, locale)],
-              ] as const).map(([k, v]) => (
+                ...(firstTrip?.pickup_at ? [[t("profile.stats.firstTrip"), formatDate(firstTrip.pickup_at, locale)]] : []),
+                ...(lastTrip?.pickup_at ? [[t("profile.stats.lastTrip"), formatDate(lastTrip.pickup_at, locale)]] : []),
+                ...(nextTrip?.pickup_at ? [[t("profile.stats.nextTrip"), formatDate(nextTrip.pickup_at, locale)]] : []),
+              ] as [string, string][]).map(([k, v]) => (
                 <span key={k} style={{ color: "rgb(var(--muted))" }}>
                   {k} <strong style={{ color: "rgb(var(--text))" }}>{v}</strong>
                 </span>
@@ -483,139 +484,7 @@ export default async function CustomerDetailPage({
             </p>
           )}
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: "var(--space-4)", alignItems: "start" }}>
-            <div style={{ display: "contents" }}>
-              {/* Returning-guest discount */}
-              <section style={card} data-testid="customer-discount" data-state={discount}>
-                <h2 style={h2}>{t("profile.discount.title")}</h2>
-                <p style={{ margin: 0, fontSize: "14px", color: discount === "active" ? "rgb(var(--success))" : "rgb(var(--text))" }}>{discountText[discount]}</p>
-                {usedTimes > 0 && <p style={{ ...muted, margin: 0 }}>{t("profile.discount.usedTimes", { n: usedTimes })}</p>}
-                {discount === "off" && (
-                  <Link href={`/${locale}/staff/pricing#rebook-settings`} style={{ fontSize: "13px" }}>{t("profile.discount.turnOn")}</Link>
-                )}
-              </section>
-
-              {/* Review + feedback */}
-              <section style={card} data-testid="customer-review">
-                <h2 style={h2}>{t("profile.reviewTitle")}</h2>
-                {customer.google_review_url ? (
-                  <a href={customer.google_review_url} target="_blank" rel="noopener noreferrer nofollow" data-testid="customer-review-link" style={{ fontSize: "14px" }}>
-                    {t("profile.reviewOpen")} ↗
-                  </a>
-                ) : (
-                  <p style={{ ...muted, margin: 0 }}>{t("profile.reviewNone")}</p>
-                )}
-                <p style={{ ...muted, margin: 0 }}>{t("profile.reviewRequests", { n: reviewRequests })}</p>
-                <div data-testid="customer-feedback" data-count={feedback.length} style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-                  <strong style={{ fontSize: "14px" }}>{t("profile.feedbackTitle")}</strong>
-                  {feedback.length === 0 ? (
-                    <p style={{ ...muted, margin: 0 }}>{t("profile.feedbackNone")}</p>
-                  ) : feedback.map((f) => (
-                    <blockquote key={f.id} style={{ margin: 0, padding: "var(--space-2) var(--space-3)", borderLeft: "3px solid rgb(var(--border))", fontSize: "14px" }}>
-                      <div style={{ whiteSpace: "pre-wrap" }}>{f.message}</div>
-                      <div style={{ ...muted, marginTop: 4, display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
-                        <span>{f.booking_code} · {formatDate(f.created_at, locale)}</span>
-                        {canManage && (
-                          <form action={deleteFeedback} style={{ margin: 0 }}>
-                            <input type="hidden" name="feedback_id" value={f.id} />
-                            <ConfirmSubmitButton
-                              confirmText={t("profile.feedbackDeleteConfirm")}
-                              testId={`customer-feedback-delete-${f.id}`}
-                              style={{ background: "none", border: "none", padding: 0, color: "rgb(var(--danger))", cursor: "pointer", fontSize: "13px", textDecoration: "underline" }}
-                            >
-                              {t("profile.feedbackDelete")}
-                            </ConfirmSubmitButton>
-                          </form>
-                        )}
-                      </div>
-                    </blockquote>
-                  ))}
-                </div>
-              </section>
-            </div>
-          </div>
-
-          {/* Details from the latest renter form */}
-          <section style={card} data-testid="customer-details" data-has={renter ? "true" : "false"}>
-            <h2 style={h2}>{t("profile.details.title")}</h2>
-            {renter && renterBooking ? (
-              <>
-                <p style={{ ...muted, margin: 0 }}>
-                  {t("profile.details.from")}{" "}
-                  <Link href={`/${locale}/staff/bookings/${renterBooking.id}`}>{renterBooking.booking_number ?? renterBooking.id.slice(0, 8)}</Link>
-                </p>
-                {detailRows.length > 0 ? (
-                  <dl style={{ margin: 0, display: "grid", gridTemplateColumns: "max-content 1fr", gap: "var(--space-1) var(--space-4)", fontSize: "14px" }}>
-                    {detailRows.map(([k, l, v]) => (
-                      <div key={k} style={{ display: "contents" }}>
-                        <dt style={{ color: "rgb(var(--muted))" }}>{l}</dt>
-                        <dd style={{ margin: 0 }} data-testid={`customer-detail-${k}`}>{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : (
-                  <p style={{ ...muted, margin: 0 }}>{t("profile.details.empty")}</p>
-                )}
-              </>
-            ) : (
-              <p style={{ ...muted, margin: 0 }}>{t("profile.details.none")}</p>
-            )}
-          </section>
-
-          {/* Contact, review link, notes: folded, like the booking page's edit fields (density audit) */}
-          <details open={!!saveError} data-testid="customer-edit" style={card}>
-            <summary data-testid="customer-edit-toggle" style={{ cursor: "pointer", fontWeight: 600, fontSize: "16px" }}>
-              {t("profile.editTitle")}
-            </summary>
-            {/* Contact, review link, notes */}
-            <form action={saveContactInfo} style={{ ...card, border: 0, padding: "var(--space-3) 0 0" }} data-testid="customer-contact">
-              <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
-                <div style={{ flex: "1 1 200px" }}>
-                  <label htmlFor="customer_first_name" style={label}>{t("profile.firstName")}</label>
-                  <input id="customer_first_name" name="first_name" maxLength={200} defaultValue={customer.first_name ?? splitName(customer.full_name).first} className="input" data-testid="customer-first-name" style={{ width: "100%" }} />
-                </div>
-                <div style={{ flex: "1 1 200px" }}>
-                  <label htmlFor="customer_last_name" style={label}>{t("profile.lastName")}</label>
-                  <input id="customer_last_name" name="last_name" maxLength={200} defaultValue={customer.last_name ?? splitName(customer.full_name).last} className="input" data-testid="customer-last-name" style={{ width: "100%" }} />
-                </div>
-              </div>
-              <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
-                <div style={{ flex: "1 1 200px" }}>
-                  <label htmlFor="customer_email" style={label}>{t("email")}</label>
-                  <input id="customer_email" name="email" type="email" defaultValue={customer.email ?? ""} className="input" style={{ width: "100%" }} />
-                </div>
-                <div style={{ flex: "1 1 160px" }}>
-                  <label htmlFor="customer_phone" style={label}>{t("phone")}</label>
-                  <input id="customer_phone" name="phone" type="tel" defaultValue={customer.phone ?? ""} className="input" style={{ width: "100%" }} />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="google_review_url" style={label}>{t("profile.reviewLabel")}</label>
-                <input id="google_review_url" name="google_review_url" type="url" inputMode="url" maxLength={500}
-                  placeholder="https://" defaultValue={customer.google_review_url ?? ""} className="input"
-                  data-testid="customer-review-input" style={{ width: "100%" }} />
-                <p style={{ ...muted, margin: "4px 0 0" }}>{t("profile.reviewHelper")}</p>
-              </div>
-              <div>
-                <label htmlFor="staff_notes" style={label}>{t("profile.notesLabel")}</label>
-                <textarea id="staff_notes" name="staff_notes" rows={3} maxLength={2000} defaultValue={customer.staff_notes ?? ""}
-                  className="input" data-testid="customer-notes" placeholder={t("profile.notesPlaceholder")}
-                  style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }} />
-              </div>
-              <button type="submit" className="btn btn-primary" data-testid="customer-save" style={{ alignSelf: "flex-start" }}>{t("saveContact")}</button>
-            </form>
-
-          </details>
-
-          {/* Merge a duplicate / delete (migration 179), managers only */}
-          {canManage && (
-            <details data-testid="customer-merge-section" style={card}>
-              <summary data-testid="customer-merge-toggle" style={{ cursor: "pointer", fontWeight: 600, fontSize: "16px" }}>{t("profile.merge.title")}</summary>
-              <MergeDeleteClient locale={locale} companyId={companyId} customerId={customer.id} name={name} bookings={bookings.length} />
-            </details>
-          )}
-
-          {/* Bookings section */}
+          {/* Bookings section. Quick tidy (usability audit 2026-12-31): right under the notes, the history people come for. */}
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
             <h2 style={{ fontSize: "18px", fontWeight: 600, color: "rgb(var(--text))", margin: 0 }}>{t("bookingsTitle")}</h2>
 
@@ -682,6 +551,142 @@ export default async function CustomerDetailPage({
               </div>
             )}
           </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: "var(--space-4)", alignItems: "start" }}>
+            <div style={{ display: "contents" }}>
+              {/* Returning-guest discount */}
+              {/* Hidden while the company has the returning-guest discount switched off (quick tidy 2026-12-31). */}
+              {discount !== "off" && (
+              <section style={card} data-testid="customer-discount" data-state={discount}>
+                <h2 style={h2}>{t("profile.discount.title")}</h2>
+                <p style={{ margin: 0, fontSize: "14px", color: discount === "active" ? "rgb(var(--success))" : "rgb(var(--text))" }}>{discountText[discount]}</p>
+                {usedTimes > 0 && <p style={{ ...muted, margin: 0 }}>{t("profile.discount.usedTimes", { n: usedTimes })}</p>}
+              </section>
+              )}
+
+              {/* Review + feedback */}
+              {(customer.google_review_url || feedback.length > 0 || reviewRequests > 0) && (
+              <section style={card} data-testid="customer-review">
+                <h2 style={h2}>{t("profile.reviewTitle")}</h2>
+                {customer.google_review_url ? (
+                  <a href={customer.google_review_url} target="_blank" rel="noopener noreferrer nofollow" data-testid="customer-review-link" style={{ fontSize: "14px" }}>
+                    {t("profile.reviewOpen")} ↗
+                  </a>
+                ) : (
+                  <p style={{ ...muted, margin: 0 }}>{t("profile.reviewNone")}</p>
+                )}
+                <p style={{ ...muted, margin: 0 }}>{t("profile.reviewRequests", { n: reviewRequests })}</p>
+                <div data-testid="customer-feedback" data-count={feedback.length} style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                  <strong style={{ fontSize: "14px" }}>{t("profile.feedbackTitle")}</strong>
+                  {feedback.length === 0 ? (
+                    <p style={{ ...muted, margin: 0 }}>{t("profile.feedbackNone")}</p>
+                  ) : feedback.map((f) => (
+                    <blockquote key={f.id} style={{ margin: 0, padding: "var(--space-2) var(--space-3)", borderLeft: "3px solid rgb(var(--border))", fontSize: "14px" }}>
+                      <div style={{ whiteSpace: "pre-wrap" }}>{f.message}</div>
+                      <div style={{ ...muted, marginTop: 4, display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
+                        <span>{f.booking_code} · {formatDate(f.created_at, locale)}</span>
+                        {canManage && (
+                          <form action={deleteFeedback} style={{ margin: 0 }}>
+                            <input type="hidden" name="feedback_id" value={f.id} />
+                            <ConfirmSubmitButton
+                              confirmText={t("profile.feedbackDeleteConfirm")}
+                              testId={`customer-feedback-delete-${f.id}`}
+                              style={{ background: "none", border: "none", padding: 0, color: "rgb(var(--danger))", cursor: "pointer", fontSize: "13px", textDecoration: "underline" }}
+                            >
+                              {t("profile.feedbackDelete")}
+                            </ConfirmSubmitButton>
+                          </form>
+                        )}
+                      </div>
+                    </blockquote>
+                  ))}
+                </div>
+              </section>
+              )}
+            </div>
+          </div>
+
+          {/* Details from the latest renter form (hidden until they have filled one in: quick tidy 2026-12-31) */}
+          {renter && (
+          <section style={card} data-testid="customer-details" data-has={renter ? "true" : "false"}>
+            <h2 style={h2}>{t("profile.details.title")}</h2>
+            {renter && renterBooking ? (
+              <>
+                <p style={{ ...muted, margin: 0 }}>
+                  {t("profile.details.from")}{" "}
+                  <Link href={`/${locale}/staff/bookings/${renterBooking.id}`}>{renterBooking.booking_number ?? renterBooking.id.slice(0, 8)}</Link>
+                </p>
+                {detailRows.length > 0 ? (
+                  <dl style={{ margin: 0, display: "grid", gridTemplateColumns: "max-content 1fr", gap: "var(--space-1) var(--space-4)", fontSize: "14px" }}>
+                    {detailRows.map(([k, l, v]) => (
+                      <div key={k} style={{ display: "contents" }}>
+                        <dt style={{ color: "rgb(var(--muted))" }}>{l}</dt>
+                        <dd style={{ margin: 0 }} data-testid={`customer-detail-${k}`}>{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <p style={{ ...muted, margin: 0 }}>{t("profile.details.empty")}</p>
+                )}
+              </>
+            ) : (
+              <p style={{ ...muted, margin: 0 }}>{t("profile.details.none")}</p>
+            )}
+          </section>
+          )}
+
+          {/* Contact, review link, notes: folded, like the booking page's edit fields (density audit) */}
+          <details open={!!saveError} data-testid="customer-edit" style={card}>
+            <summary data-testid="customer-edit-toggle" style={{ cursor: "pointer", fontWeight: 600, fontSize: "16px" }}>
+              {t("profile.editTitle")}
+            </summary>
+            {/* Contact, review link, notes */}
+            <form action={saveContactInfo} style={{ ...card, border: 0, padding: "var(--space-3) 0 0" }} data-testid="customer-contact">
+              <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
+                <div style={{ flex: "1 1 200px" }}>
+                  <label htmlFor="customer_first_name" style={label}>{t("profile.firstName")}</label>
+                  <input id="customer_first_name" name="first_name" maxLength={200} defaultValue={customer.first_name ?? splitName(customer.full_name).first} className="input" data-testid="customer-first-name" style={{ width: "100%" }} />
+                </div>
+                <div style={{ flex: "1 1 200px" }}>
+                  <label htmlFor="customer_last_name" style={label}>{t("profile.lastName")}</label>
+                  <input id="customer_last_name" name="last_name" maxLength={200} defaultValue={customer.last_name ?? splitName(customer.full_name).last} className="input" data-testid="customer-last-name" style={{ width: "100%" }} />
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
+                <div style={{ flex: "1 1 200px" }}>
+                  <label htmlFor="customer_email" style={label}>{t("email")}</label>
+                  <input id="customer_email" name="email" type="email" defaultValue={customer.email ?? ""} className="input" style={{ width: "100%" }} />
+                </div>
+                <div style={{ flex: "1 1 160px" }}>
+                  <label htmlFor="customer_phone" style={label}>{t("phone")}</label>
+                  <input id="customer_phone" name="phone" type="tel" defaultValue={customer.phone ?? ""} className="input" style={{ width: "100%" }} />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="google_review_url" style={label}>{t("profile.reviewLabel")}</label>
+                <input id="google_review_url" name="google_review_url" type="url" inputMode="url" maxLength={500}
+                  placeholder="https://" defaultValue={customer.google_review_url ?? ""} className="input"
+                  data-testid="customer-review-input" style={{ width: "100%" }} />
+                <p style={{ ...muted, margin: "4px 0 0" }}>{t("profile.reviewHelper")}</p>
+              </div>
+              <div>
+                <label htmlFor="staff_notes" style={label}>{t("profile.notesLabel")}</label>
+                <textarea id="staff_notes" name="staff_notes" rows={3} maxLength={2000} defaultValue={customer.staff_notes ?? ""}
+                  className="input" data-testid="customer-notes" placeholder={t("profile.notesPlaceholder")}
+                  style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }} />
+              </div>
+              <button type="submit" className="btn btn-primary" data-testid="customer-save" style={{ alignSelf: "flex-start" }}>{t("saveContact")}</button>
+            </form>
+
+          </details>
+
+          {/* Merge a duplicate / delete (migration 179), managers only */}
+          {canManage && (
+            <details data-testid="customer-merge-section" style={card}>
+              <summary data-testid="customer-merge-toggle" style={{ cursor: "pointer", fontWeight: 600, fontSize: "16px" }}>{t("profile.merge.title")}</summary>
+              <MergeDeleteClient locale={locale} companyId={companyId} customerId={customer.id} name={name} bookings={bookings.length} />
+            </details>
+          )}
+
         </div>
       </div>
       </div>

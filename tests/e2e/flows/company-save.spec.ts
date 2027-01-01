@@ -100,7 +100,8 @@ test('leaving through a menu link with unsaved changes asks first', async ({ pag
   await expect(page.getByTestId('company-save-bar')).toHaveAttribute('data-dirty', 'true');
   let browserDialogs = 0;
   page.on('dialog', (d) => { browserDialogs++; void d.dismiss(); }); // the app asks in its own dialog now
-  await page.locator(`a[href="/${LOCALE}/staff"]`).first().click();
+  // The page lost its back link in the quick tidy: leave through the menu (bottom bar on phones).
+  await page.locator(`a[href="/${LOCALE}/staff/operations"]:visible`).first().click();
   await expect(page.getByTestId('confirm-dialog')).toContainText('unsaved');
   await page.getByTestId('confirm-cancel').click();
   await expect(page.getByTestId('confirm-dialog')).toHaveCount(0);

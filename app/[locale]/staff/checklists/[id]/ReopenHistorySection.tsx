@@ -36,6 +36,9 @@ export default function ReopenHistorySection({
     }
   };
 
+  // Usability audit PR 3 (2026-12-31): nothing to show, no empty "history" heading.
+  if (reopenHistory.length === 0) return null;
+
   return (
     <div style={{ marginTop: '32px' }}>
       <div style={{ borderTop: '1px solid rgb(var(--border))', paddingTop: '20px', marginBottom: '14px' }}>

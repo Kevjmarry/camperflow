@@ -83,7 +83,7 @@ test('Requests & sources: a confirmed campaign request and a direct one show up 
   const send = async (n: number, start: number, attribution: Record<string, string> | null) => {
     const res = await page.request.post('/api/widget/request', {
       data: {
-        companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: iso(start), returnDate: iso(start + 3 * DAY),
+        companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: iso(start), returnDate: iso(start + 7 * DAY),
         name: `${GUEST}-${n}`, email: `delivered+sources-${RUN}-${n}@resend.dev`, phone: '+421900123456', message: '', locale: LOCALE,
         extras: {}, packageId: null, adults: 2, children: 0, packageSkip: [], website: '', startedAt: Date.now() - 10_000,
         termsDocumentId, rebookCode: null, attribution,

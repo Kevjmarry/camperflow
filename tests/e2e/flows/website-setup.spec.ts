@@ -136,7 +136,11 @@ test('Vehicles: the vans list reads the documents (nothing to add from example.c
   test.skip(!canManage, 'the e2e login cannot manage the company');
   await page.goto(`/${LOCALE}/staff/vehicles`);
   const panel = page.getByTestId('found-vans');
-  await expect(panel).toBeVisible({ timeout: 60_000 });
+  // Quick tidy (2026-12-31): with vans in the fleet the box is folded into one line.
+  const fold = page.getByTestId('found-vans-fold');
+  await expect(panel.or(fold).first()).toBeVisible({ timeout: 60_000 });
+  if (await fold.count()) await fold.locator('summary').click();
+  await expect(panel).toBeVisible();
   await panel.getByTestId('found-vans-docs').click();
   await expect(panel.getByTestId('found-vans-msg').or(panel.getByTestId('found-vans-row').first())).toBeVisible({ timeout: 60_000 });
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

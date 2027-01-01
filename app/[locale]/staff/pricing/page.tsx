@@ -5,7 +5,6 @@ import { useConfirm } from "@/components/ui/useConfirm";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
-import BackLink from "@/components/staff/BackLink";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme, type ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
@@ -94,6 +93,7 @@ export default function PricingPage() {
 
   const [priceUnit, setPriceUnit] = useState<"night" | "day">("night");
   const [currency, setCurrency] = useState("EUR");
+  const [companyTz, setCompanyTz] = useState("UTC");
   const [showPrices, setShowPrices] = useState(false);
   const [companyKm, setCompanyKm] = useState<number | null>(null);
   const [generalMsg, setGeneralMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -155,7 +155,7 @@ export default function PricingPage() {
   const load = async () => {
     if (!company?.id) return;
     const [settingsRes, vehiclesRes, seasonsRes, ratesRes, rangesRes] = await Promise.all([
-      supabase.from("company_settings").select("booking_price_unit, booking_currency, extras_catalog, default_guest_language, widget_show_prices, mileage_km_per_day").eq("id", company.id).maybeSingle(),
+      supabase.from("company_settings").select("booking_price_unit, booking_currency, extras_catalog, default_guest_language, widget_show_prices, mileage_km_per_day, company_timezone").eq("id", company.id).maybeSingle(),
       supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id).eq("lifecycle_status", "active").order("name"),
       supabase.from("rate_seasons").select("id, name, start_date, end_date, min_nights").eq("company_id", company.id).order("start_date"),
       supabase.from("vehicle_rates").select("id, vehicle_id, season_id, price, min_nights, km_per_day, km_unlimited").eq("company_id", company.id),
@@ -163,9 +163,10 @@ export default function PricingPage() {
     ]);
     const settings = settingsRes.data as {
       booking_price_unit?: "night" | "day"; booking_currency?: string; widget_show_prices?: boolean; mileage_km_per_day?: number | null;
-      extras_catalog?: ExtraCatalogItem[] | null; default_guest_language?: string | null;
+      extras_catalog?: ExtraCatalogItem[] | null; default_guest_language?: string | null; company_timezone?: string | null;
     } | null;
     if (settings) {
+      setCompanyTz(settings.company_timezone || "UTC");
       setPriceUnit(settings.booking_price_unit ?? "night");
       setCurrency(settings.booking_currency ?? "EUR");
       setShowPrices(settings.widget_show_prices === true);
@@ -209,7 +210,8 @@ export default function PricingPage() {
       .from("company_settings")
       .update({ booking_currency: currency, widget_show_prices: showPrices })
       .eq("id", company.id);
-    setGeneralMsg(error ? { ok: false, text: errorText(error) } : { ok: true, text: t("saved") });
+    // 238: the currency can't change while payment requests or vouchers use the current one.
+    setGeneralMsg(error ? { ok: false, text: String(error.message ?? "").includes("currency_locked") ? t("errors.currencyLocked") : errorText(error) } : { ok: true, text: t("saved") });
     setBusy(false);
   };
 
@@ -407,7 +409,6 @@ export default function PricingPage() {
     <PageContainer maxWidth="1400px">
       {confirmDialog}
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-        <div><BackLink href={`/${locale}/staff`}>{t("back")}</BackLink></div>
         <div className="surface page-surface">
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
 
@@ -454,7 +455,7 @@ export default function PricingPage() {
                 <p style={helper}>{t("seasons.helper")}</p>
               </div>
               <div style={cardBody}>
-                <SeasonCalendar seasons={seasons} canEdit={isAdmin} onSaved={load}
+                <SeasonCalendar seasons={seasons} canEdit={isAdmin} onSaved={load} timeZone={companyTz}
                   onNewRange={isAdmin ? pickNewRange : undefined}
                   closed={isAdmin && company?.id && vehicles.length ? { companyId: company.id, vehicles: vehicles.map((v) => ({ id: v.id, name: v.name })) } : undefined}
                   pending={seasonForm.id ? [] : seasonForm.ranges.map((r) => ({ start_date: r.start, end_date: r.end }))} />

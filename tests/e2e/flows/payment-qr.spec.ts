@@ -74,7 +74,7 @@ async function checkDialog(page: import('@playwright/test').Page) {
 test('handover checklist: "Show payment QR" next to the deposit opens the full-screen QR', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto(`/${LOCALE}/staff/checklists/${tb!.handoverId}`);
-  await expect(page.getByText('Office confirmations', { exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Paperwork', { exact: true })).toBeVisible({ timeout: 60_000 });
   const button = page.getByTestId(`payment-qr-${depositNumber}`);
   await expect(button).toBeVisible({ timeout: 30_000 });
   await button.click();

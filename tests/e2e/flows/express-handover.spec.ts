@@ -26,8 +26,11 @@ test.beforeAll(async () => {
 
 async function openChecklist(page: Page) {
   await page.goto(`/${LOCALE}/staff/checklists/${tb.handoverId}`);
-  await expect(page.getByTestId('express-handover')).toBeVisible({ timeout: 60_000 });
+  // Express handover sits in the "More options" menu (usability plan 2026-12-31).
+  await expect(page.getByTestId('handover-more-toggle')).toBeVisible({ timeout: 60_000 });
   await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
+  if ((await page.getByTestId('handover-more-menu').getAttribute('open')) === null) await page.getByTestId('handover-more-toggle').click();
+  await expect(page.getByTestId('express-handover')).toBeVisible();
 }
 
 async function handoverStatus(): Promise<string> {

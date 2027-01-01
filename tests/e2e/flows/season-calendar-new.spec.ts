@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoStaffClient, companyYear, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 
 // Season calendar first (Kevin 2026-12-08): the calendar shows even with no seasons, and the
 // "+ New season" brush fills the season form from days picked on the calendar. Demo companies
@@ -9,13 +9,16 @@ import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 const LOCALE = 'en';
 const RUN = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 const NAME = `E2E-New-${RUN}`;
-const Y = new Date().getFullYear() + 5;
+// 5 years ahead of the company's "now": the demo companies are frozen on demo_frozen_date, and the
+// calendar's year list runs to that year + 5 (it failed on 2027-01-01 when the real year moved on).
+let Y = new Date().getFullYear() + 5;
 const day = (md: string) => `${Y}-${md}`;
 
 let db: SupabaseClient;
 
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
+  Y = (await companyYear(db)) + 5;
 });
 
 test.afterAll(async () => {

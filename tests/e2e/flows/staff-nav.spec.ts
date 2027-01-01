@@ -4,8 +4,8 @@ import { createClient } from '@supabase/supabase-js';
 import { ALPINE_DEMO_ID, DEMO_COMPANY_ID, requireEnv } from '../fixtures/demo-guard';
 
 // Staff top bar (desktop): everyday pages in the bar, set-up pages under "Setup", company and
-// account pages (plus Sign out) under the company name. Phones keep the bottom bar; there the
-// page's own Sign out button stays. Every page must stay reachable.
+// account pages (plus Sign out) under the company name. Phones keep the bottom bar; Sign out sits at the
+// bottom of its More sheet (quick tidy 2026-12-31: no Sign out row on the pages). Every page must stay reachable.
 
 const LOCALE = 'en';
 const BAR = ['operations', 'bookings', 'requests', 'vehicles', 'customers', 'availability'];
@@ -63,12 +63,14 @@ test('desktop: five pages in the bar, the rest in the Setup and company menus', 
   await expect(nav.getByTestId('nav-setup-menu')).toHaveCount(0);
 });
 
-test('phones: no top bar, and the page keeps its own Sign out button', async ({ page }) => {
+test('phones: no top bar, no Sign out row on the page; Sign out is in the More sheet', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 768, 'Phone layout only');
   await page.goto(`/${LOCALE}/staff/operations`);
   await expect(page.locator('h1').first()).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('nav.staff-top-nav')).toBeHidden();
-  await expect(page.locator('.page-signout').first()).toBeVisible();
+  await expect(page.locator('.page-signout')).toHaveCount(0);
+  await page.locator('nav.mobile-bottom-nav').getByTestId('nav-more').dispatchEvent('click');
+  await expect(page.getByTestId('more-signout')).toBeVisible();
 });
 
 // Manager-only pages (set-up and company pages) are left out of the menus for other staff.
@@ -154,7 +156,6 @@ test('phones: the Operations page fits the screen width (no sideways scrolling)'
   await page.addInitScript(NO_INSTALL_BANNER);
   await page.goto(`/${LOCALE}/staff/operations`);
   await expect(page.locator('h1').first()).toBeVisible({ timeout: 60_000 });
-  await expect(page.locator('.page-signout').first()).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { timeout: 15_000 })
     .toBeLessThanOrEqual(1);
 });
@@ -177,8 +178,10 @@ test('Sign out ends only this device: another session of the same login stays si
       await nav.getByTestId('nav-account').click();
       await nav.getByTestId('nav-account-menu').getByTestId('nav-signout').click();
     } else {
-      await expect(page.locator('.page-signout').first()).toBeVisible({ timeout: 60_000 });
-      await page.locator('.page-signout').first().dispatchEvent('click');
+      const nav = page.locator('nav.mobile-bottom-nav');
+      await expect(nav.getByTestId('nav-more')).toBeVisible({ timeout: 60_000 });
+      await nav.getByTestId('nav-more').dispatchEvent('click');
+      await page.getByTestId('more-signout').dispatchEvent('click');
     }
     await expect(page).not.toHaveURL(/\/staff\/operations/, { timeout: 30_000 });
     // The other session can still refresh its tokens: it was not signed out.

@@ -60,6 +60,8 @@ test('typing a note, then using other rows straight away: every row acts on the 
 
   // A long note on row A: many page updates while rows B and C stay as they were.
   const rowA = page.getByTestId(`checklist-item-${a}`);
+  // Note and flag sit behind "Problem?" (usability plan 2026-12-31).
+  if (await rowA.getByTestId('item-problem-toggle').count()) await rowA.getByTestId('item-problem-toggle').click();
   await rowA.getByTestId('item-notes-toggle').click();
   const noteA = rowA.getByTestId('item-notes-input');
   const textA = `E2E typing A ${Date.now()} ${'x'.repeat(40)}`;
@@ -73,6 +75,7 @@ test('typing a note, then using other rows straight away: every row acts on the 
 
   // Notes on row C right after: its own text, not row A's.
   const rowC = page.getByTestId(`checklist-item-${c}`);
+  if (await rowC.getByTestId('item-problem-toggle').count()) await rowC.getByTestId('item-problem-toggle').click();
   await rowC.getByTestId('item-notes-toggle').click();
   const noteC = rowC.getByTestId('item-notes-input');
   const textC = `E2E typing C ${Date.now()}`;

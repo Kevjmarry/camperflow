@@ -7,7 +7,7 @@ import WidgetClient from "@/components/widget/WidgetClient";
 import WidgetAutoHeight from "@/components/widget/WidgetAutoHeight";
 import VoucherOrderForm, { type VoucherOptions } from "@/components/widget/VoucherOrderForm";
 import { parseDatePreselect } from "@/lib/widget/events";
-import { sameDayChangeover } from "@/lib/widget/availability";
+import { sameDayChangeover, blockEndToDay } from "@/lib/widget/availability";
 import type { PricingData } from "@/lib/booking/pricing";
 import type { RequestOptions, RequestTerms } from "@/lib/booking/requestOptions";
 import { toInstantConfig } from "@/lib/booking/instant";
@@ -369,7 +369,8 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   const tlBlocks: WidgetBlockSlot[] = (blockRows ?? []).map((bl) => ({
     vehicleId: (bl as BlockRow).vehicle_id,
     startAt:   (bl as BlockRow).start_at,
-    endAt:     (bl as BlockRow).end_at,
+    // 237: a block takes every day it touches, as the request check counts it.
+    endAt:     blockEndToDay((bl as BlockRow).end_at, settings.company_timezone ?? "UTC"),
     // Closed season (Pricing → Season calendar → Closed): shown as "Closed", not "Unavailable".
     closed:    (bl as BlockRow).label === CLOSED_LABEL && ((bl as BlockRow).source_type ?? "manual") === "manual",
   }));

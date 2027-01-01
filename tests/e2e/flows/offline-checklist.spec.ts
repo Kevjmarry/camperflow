@@ -64,6 +64,8 @@ test('no connection: ticks and notes stay, are kept on the device and are sent w
 
   await context.setOffline(true);
   await tick(page, tickId);
+  // Note and flag sit behind "Problem?" (usability plan 2026-12-31).
+  if (await itemRoot(page, noteId).getByTestId('item-problem-toggle').count()) await itemRoot(page, noteId).getByTestId('item-problem-toggle').click();
   await itemRoot(page, noteId).getByTestId('item-notes-toggle').click();
   const input = itemRoot(page, noteId).getByTestId('item-notes-input');
   await input.fill(text);
@@ -143,6 +145,7 @@ test('Complete with changes still on the device waits, then finishes by itself w
     .replace('checklist-item-', '');
 
   await page.route(ITEMS_REST, (route) => (route.request().method() === 'PATCH' ? route.abort('failed') : route.continue()));
+  if (await itemRoot(page, firstItemId).getByTestId('item-problem-toggle').count()) await itemRoot(page, firstItemId).getByTestId('item-problem-toggle').click();
   await itemRoot(page, firstItemId).getByTestId('item-notes-toggle').click();
   const input = itemRoot(page, firstItemId).getByTestId('item-notes-input');
   await input.fill(`E2E offline complete ${Date.now()}`);

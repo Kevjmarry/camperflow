@@ -55,7 +55,7 @@ export default function SupportPage() {
   };
 
   return (
-    <PageContainer maxWidth="1000px">
+    <PageContainer maxWidth="1400px">
       <div className="surface page-surface" data-testid="support-page">
         <h1 style={{ fontSize: "24px", marginBottom: "var(--space-2)" }}>{t("title")}</h1>
         {loading ? (

@@ -215,8 +215,12 @@ test('Contacts list: filters find clients to fix, and name / e-mail / phone are 
 
   await page.goto(`/${LOCALE}/staff/customers`);
   await expect(page.getByTestId('customers-filters')).toBeVisible({ timeout: 60_000 });
+  // Vercel's preview feedback button sits over the row's edit button on a phone.
+  await page.addStyleTag({ content: 'vercel-live-feedback { display: none !important; }' });
   await page.locator('input[type="text"]').first().fill(RUN); // only this run's clients
 
+  // Quick tidy (2026-12-31): the clean-up filters show after "Tidy list".
+  await page.getByTestId('customers-tidy').click();
   await page.getByTestId('customers-filter-sharedPhone').click();
   await expect(page.getByTestId('customers-filter-help')).toBeVisible();
   for (const id of [noMail, twin]) await expect(page.locator(`[data-testid="customer-edit-${id}"]:visible`)).toBeVisible();

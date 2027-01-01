@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useDeferredValue } from "react";
+import { useState, useEffect, useMemo, useDeferredValue, useRef } from "react";
 import { appNowMs } from '@/lib/time/appNow'
 import { createClient } from "@/lib/supabase/client";
 import { useParams, useRouter } from "next/navigation";
@@ -9,12 +9,13 @@ import { whatsappLink } from "@/lib/customers/whatsapp";
 import OfferComposer from "@/components/staff/customers/OfferComposer";
 import PageContainer from "@/components/PageContainer";
 import { useTranslations } from "next-intl";
-import BackLink from "@/components/staff/BackLink";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import { isPlaceholderName, isPlaceholderPhone } from "@/lib/customers/placeholders";
 import { CONTACT_FILTERS, filterContacts, type ContactFilter } from "@/lib/customers/contactFilters";
 import ContactRowEditor from "@/components/staff/customers/ContactRowEditor";
 import { hint } from '@/lib/ui/hint'
+
+const TIDY_FILTERS = new Set<ContactFilter>(["noEmail", "noPhone", "sharedPhone", "checkNames"]);
 
 // Clients list (density audit, Kevin 2026-12-07): grouped by what matters today — on rent now,
 // coming up, recent guests, everyone else (folded). Phones get a card per client, wide screens a
@@ -107,6 +108,9 @@ export default function CustomersPage() {
   const [companyId, setCompanyId] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [filter, setFilter] = useState<ContactFilter>("all");
+  // Quick tidy (2026-12-31): the clean-up filters show after "Tidy list"; a filter with 0 clients is hidden.
+  const [showTidy, setShowTidy] = useState(false);
+  const moreRef = useRef<HTMLDetailsElement>(null);
   // Client groups (Kevin 2026-12-24): tick clients, then add them to Friends, family & staff or block them.
   const [grouping, setGrouping] = useState(false);
   const [blocking, setBlocking] = useState(false);
@@ -404,6 +408,13 @@ export default function CustomersPage() {
     setBlockReason("");
   }
 
+  const groupButton = (
+    <button type="button" data-testid="group-start" {...hint(tHint('groupStart'))} className="btn btn-secondary" style={grouping ? undefined : { justifyContent: "flex-start" }}
+      onClick={() => { if (moreRef.current) moreRef.current.open = false; setGrouping(!grouping); setSelecting(false); setSelected(new Set()); setBlocking(false); setGroupMsg(null); }}>
+      {grouping ? t("group.cancel") : t("group.start")}
+    </button>
+  );
+
   return (
     <PageContainer maxWidth="1400px">
       {selecting && selected.size > 0 && (
@@ -450,33 +461,41 @@ export default function CustomersPage() {
         }
       `}</style>
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-        <div>
-          <BackLink href={`/${locale}/staff`}>{t("backToDashboard")}</BackLink>
-        </div>
       <div className="surface page-surface">
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
             <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
-            <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
-            {canManage && (
-              <Link href={`/${locale}/staff/customers/import`} data-testid="customers-import" className="btn btn-secondary">
-                {t("importButton")}
-              </Link>
-            )}
+            {/* Quick tidy (usability audit 2026-12-31): Send offer stays; Import and Group clients sit under "⋯". */}
+            <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
+            {canManage && customers.length > 0 && grouping && groupButton}
             {canManage && customers.length > 0 && (
-              <button type="button" data-testid="group-start" {...hint(tHint('groupStart'))} className="btn btn-secondary"
-                onClick={() => { setGrouping(!grouping); setSelecting(false); setSelected(new Set()); setBlocking(false); setGroupMsg(null); }}>
-                {grouping ? t("group.cancel") : t("group.start")}
-              </button>
-            )}
-            {canManage && customers.length > 0 && (
-              <button type="button" data-testid="offer-start" {...hint(tHint('offerStart'))} className={selecting ? "btn btn-secondary" : "btn btn-primary"}
+              <button type="button" data-testid="offer-start" {...hint(tHint('offerStart'))} className="btn btn-secondary"
                 onClick={() => { setSelecting(!selecting); setGrouping(false); setSelected(new Set()); setGroupMsg(null); }}>
                 {selecting ? t("offer.cancel") : t("offer.start")}
               </button>
             )}
+            {canManage && (
+              <details ref={moreRef} data-testid="customers-more" style={{ position: "relative" }}>
+                <summary aria-label={t("moreMenu")} className="btn btn-secondary" style={{ listStyle: "none", cursor: "pointer", minWidth: 44, justifyContent: "center" }}>⋯</summary>
+                <div role="menu" style={{ position: "absolute", right: 0, top: "calc(100% + 6px)", zIndex: 50, minWidth: 220, display: "flex", flexDirection: "column", gap: 6, padding: "var(--space-2)", background: "rgb(var(--surface))", border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", boxShadow: "0 8px 24px rgb(0 0 0 / 0.12)" }}>
+                  <Link href={`/${locale}/staff/customers/import`} data-testid="customers-import" role="menuitem" className="btn btn-secondary" style={{ justifyContent: "flex-start" }}>
+                    {t("importButton")}
+                  </Link>
+                  {customers.length > 0 && !grouping && groupButton}
+                </div>
+              </details>
+            )}
             </div>
           </div>
+          <input
+            type="text"
+            className="input"
+            placeholder={t("searchPlaceholder")}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            data-testid="customers-search"
+            style={{ width: "100%", maxWidth: "360px", minHeight: "36px", padding: "var(--space-2) var(--space-3)" }}
+          />
           {selecting && (
             <p data-testid="offer-help" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("offer.help")}</p>
           )}
@@ -484,18 +503,9 @@ export default function CustomersPage() {
             <p data-testid="group-help" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("group.help")}</p>
           )}
 
-          <input
-            type="text"
-            className="input"
-            placeholder={t("searchPlaceholder")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{ width: "100%", maxWidth: "360px", minHeight: "36px", padding: "var(--space-2) var(--space-3)" }}
-          />
-
           {customers.length > 0 && (
             <div role="group" aria-label={t("filter.label")} data-testid="customers-filters" style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
-              {CONTACT_FILTERS.map((f) => (
+              {CONTACT_FILTERS.filter((f) => f === "all" || f === filter || (filterCount[f] > 0 && (showTidy || !TIDY_FILTERS.has(f)))).map((f) => (
                 <button key={f} type="button" data-testid={`customers-filter-${f}`} data-count={filterCount[f]} aria-pressed={filter === f}
                   onClick={() => setFilter(f)}
                   className={filter === f ? "btn btn-primary" : "btn btn-secondary"}
@@ -503,6 +513,10 @@ export default function CustomersPage() {
                   {t(`filter.${f}`)} <span style={{ opacity: 0.75 }}>({filterCount[f]})</span>
                 </button>
               ))}
+              {!showTidy && CONTACT_FILTERS.some((f) => TIDY_FILTERS.has(f) && f !== filter && filterCount[f] > 0) && (
+                <button type="button" data-testid="customers-tidy" onClick={() => setShowTidy(true)} className="btn btn-secondary"
+                  style={{ fontSize: "13px", padding: "4px 12px", minHeight: 32, borderStyle: "dashed" }}>{t("filter.tidy")} ›</button>
+              )}
             </div>
           )}
           {filter !== "all" && (
