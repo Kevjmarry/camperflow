@@ -8871,7 +8871,8 @@
       "name": "Vrátit peníze hostovi",
       "none": "Nejsou zaznamenány žádné platby, takže není co vracet.",
       "done": "Vrácení jsou zaznamenána. Nic dalšího není potřeba.",
-      "todo": "Host zaplatil peníze, které ještě nebyly vráceny. V Platbách je navržená částka k vrácení; vrácení zapište tam."
+      "todo": "Peníze jsou označeny k vrácení. Vrácení zapište v Platbách.",
+      "open": "Host zaplatil peníze. V Platbách je navržená částka k vrácení: označte tam, co se vrací, nebo si ji ponechte podle storno podmínek."
     }
   },
   "support": {

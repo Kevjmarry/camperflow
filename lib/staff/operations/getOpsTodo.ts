@@ -148,7 +148,16 @@ export async function getOpsTodo(): Promise<OpsTodoItem[]> {
     if (p.refund_status === 'to_refund') add('refund', b, { paymentNumber: p.number }, `:${p.id}`)
   }
 
-  for (const p of (heldRes.data ?? []) as unknown as { id: string; number: string; bookings: BookingRow | BookingRow[] | null }[]) {
+  // "Give back now" on the return checklist: the deposit went back by hand, nothing is held.
+  const held = (heldRes.data ?? []) as unknown as { id: string; booking_id: string; number: string; bookings: BookingRow | BookingRow[] | null }[]
+  const heldIds = [...new Set(held.map((p) => p.booking_id))]
+  const { data: gaveBack } = heldIds.length
+    ? await supabase.from('checklist_instances').select('booking_id')
+        .eq('company_id', companyId).eq('checklist_type', 'return').eq('return_deposit_status', 'returned').in('booking_id', heldIds)
+    : { data: [] as { booking_id: string }[] }
+  const gaveBackIds = new Set(((gaveBack ?? []) as { booking_id: string }[]).map((r) => r.booking_id))
+  for (const p of held) {
+    if (gaveBackIds.has(p.booking_id)) continue
     const b = one(p.bookings)
     // No pickup countdown on these lines: the stay is over.
     if (b) add('deposit_back', { ...b, pickup_at: null }, { paymentNumber: p.number }, `:${p.id}`)

@@ -8871,7 +8871,8 @@
       "name": "Gast erstatten",
       "none": "Es sind keine Zahlungen erfasst, also gibt es nichts zu erstatten.",
       "done": "Die Erstattungen sind erfasst. Nichts weiter zu tun.",
-      "todo": "Der Gast hat Geld bezahlt, das noch nicht erstattet wurde. Unter Zahlungen steht die vorgeschlagene Erstattung; tragen Sie die Erstattung dort ein."
+      "todo": "Geld ist zur Erstattung vorgemerkt. Tragen Sie die Erstattung unter Zahlungen ein.",
+      "open": "Der Gast hat Geld bezahlt. Unter Zahlungen steht die vorgeschlagene Erstattung: Merken Sie dort vor, was zurückgeht, oder behalten Sie es gemäß Ihren Stornobedingungen ein."
     }
   },
   "support": {

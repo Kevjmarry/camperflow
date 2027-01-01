@@ -97,7 +97,7 @@ test('rows are in time order, and guest messages and cleaning jobs open their pa
     await expect(r.getByTestId('ops-today-go')).toHaveAttribute('href', new RegExp(`^/${LOCALE}/staff/bookings/[0-9a-f-]{36}$`));
   }
   for (const r of await today.getByTestId('ops-today-clean').all()) {
-    await expect(r.getByTestId('ops-today-go')).toHaveAttribute('href', new RegExp(`^/${LOCALE}/staff/checklists/[0-9a-f-]{36}\\?from=booking$`));
+    await expect(r.getByTestId('ops-today-go')).toHaveAttribute('href', new RegExp(`^/${LOCALE}/staff/checklists/[0-9a-f-]{36}\\?from=today$`));
   }
   // New requests and office jobs: one line each, when there are any.
   const req = today.getByTestId('ops-today-requests');

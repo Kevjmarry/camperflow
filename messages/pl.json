@@ -8871,7 +8871,8 @@
       "name": "Zwróć pieniądze gościowi",
       "none": "Nie ma zapisanych płatności, więc nie ma czego zwracać.",
       "done": "Zwroty są zapisane. Nic więcej do zrobienia.",
-      "todo": "Gość zapłacił pieniądze, które nie zostały jeszcze zwrócone. W Płatnościach jest sugerowana kwota zwrotu; zapisz tam zwrot."
+      "todo": "Pieniądze są oznaczone do zwrotu. Zapisz zwrot w Płatnościach.",
+      "open": "Gość zapłacił pieniądze. W Płatnościach jest sugerowana kwota zwrotu: oznacz tam, co wraca, albo zatrzymaj ją zgodnie z warunkami anulowania."
     }
   },
   "support": {

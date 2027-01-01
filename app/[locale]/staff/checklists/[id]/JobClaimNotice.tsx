@@ -23,6 +23,11 @@ export default function JobClaimNotice({ instanceId, jobType, completed, locale 
   const t = useTranslations('checklistDetail.job');
   const supabase = useMemo(() => createClient(), []);
   const [state, setState] = useState<State | null>(null);
+  // The pay trigger stamps counted_at when the "completed" write lands, which can be after this
+  // card first reads (the page shows "completed" before the write is sent): read again a few times
+  // before saying the job doesn't count.
+  const [tries, setTries] = useState(0);
+  const RETRIES = 4;
 
   useEffect(() => {
     let off = false;
@@ -44,14 +49,20 @@ export default function JobClaimNotice({ instanceId, jobType, completed, locale 
       });
     })();
     return () => { off = true; };
-    // `completed` re-reads the claim: the pay trigger stamps counted_at when the checklist completes.
-  }, [supabase, instanceId, completed]);
+  }, [supabase, instanceId, completed, tries]);
+
+  const waiting = completed && !!state?.mine && !state.mine.counted_at && tries < RETRIES;
+  useEffect(() => {
+    if (!waiting) return;
+    const id = setTimeout(() => setTries((n) => n + 1), 2500);
+    return () => clearTimeout(id);
+  }, [waiting, tries]);
 
   if (!state) return null;
   const base = `/${locale}/staff`;
 
   if (completed) {
-    const pay = state.mine ? (state.mine.counted_at ? 'counts' : 'noTick') : state.manager ? null : 'notYours';
+    const pay = state.mine ? (state.mine.counted_at ? 'counts' : waiting ? null : 'noTick') : state.manager ? null : 'notYours';
     return (
       <div className="surface" data-testid="job-done" data-pay={pay ?? 'none'}
         style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'flex-start' }}>

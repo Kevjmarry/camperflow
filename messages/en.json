@@ -8871,7 +8871,8 @@
       "name": "Refund the guest",
       "none": "No payments are recorded, so there is nothing to refund.",
       "done": "The refunds are recorded. Nothing more to do.",
-      "todo": "The guest paid money that has not been refunded yet. Payments shows the suggested refund; record the refund there."
+      "todo": "Money is marked to refund. Record the refund in Payments.",
+      "open": "The guest paid money. Payments shows the suggested refund: mark what goes back there, or keep it under your cancellation terms."
     }
   },
   "support": {

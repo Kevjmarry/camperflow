@@ -631,20 +631,6 @@ export default function ChecklistDetailClient({
     }
   }, [from, instance.booking_id, instance.vehicle_id, locale, listScope, listStatus, router]);
 
-  const navigateAfterCompletion = useCallback(() => {
-    if (from === 'booking' && instance.booking_id) {
-      router.push(`/${locale}/staff/bookings/${instance.booking_id}`);
-    } else if (from === 'vehicle' && instance.vehicle_id) {
-      router.push(`/${locale}/staff/vehicles/${instance.vehicle_id}`);
-    } else if (searchParams.has('listScope') || searchParams.has('listStatus')) {
-      router.push(`/${locale}/staff/checklists`);
-    } else if (instance.booking_id) {
-      router.push(`/${locale}/staff/bookings/${instance.booking_id}`);
-    } else {
-      router.push(`/${locale}/staff/bookings`);
-    }
-  }, [from, locale, instance.booking_id, instance.vehicle_id, router, searchParams]);
-
   const handleBackClick = () => navigateBack();
 
   const handleGoToBooking = () => {
@@ -1785,11 +1771,6 @@ export default function ChecklistDetailClient({
     );
   };
 
-  // Handover/return hooks navigate away right after completing — log first.
-  const navigateAfterCompletionWithLog = async () => {
-    await logUnsavedCompletionIfNeeded();
-    navigateAfterCompletion();
-  };
 
   const handleUnsavedRetry = async () => {
     const pending = unsavedWarning;

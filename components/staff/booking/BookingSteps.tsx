@@ -73,6 +73,8 @@ export default function BookingSteps(p: BookingStepsProps) {
   const [drivers, setDrivers] = useState<Driver[]>([])
   const [signedAt, setSignedAt] = useState<string | null>(null)
   const [picked, setPicked] = useState<Step['key'] | null>(null)
+  // "Give back now" on the finished return checklist: the deposit went back by hand (no refund row).
+  const [gaveBackAtReturn, setGaveBackAtReturn] = useState(false)
 
   useEffect(() => {
     let off = false
@@ -86,13 +88,17 @@ export default function BookingSteps(p: BookingStepsProps) {
         .eq('booking_id', p.bookingId).eq('company_id', p.companyId).order('position'),
       supabase.from('contracts').select('status, signed_at')
         .eq('booking_id', p.bookingId).eq('company_id', p.companyId).eq('status', 'signed').limit(1),
-    ]).then(([s, pay, r, d, c]) => {
+      supabase.from('checklist_instances').select('id')
+        .eq('booking_id', p.bookingId).eq('company_id', p.companyId).eq('checklist_type', 'return')
+        .eq('status', 'completed').eq('return_deposit_status', 'returned').limit(1),
+    ]).then(([s, pay, r, d, c, g]) => {
       if (off) return
       setPaymentsOn((s.data as { payments_enabled?: boolean } | null)?.payments_enabled === true)
       setPays(((pay.data ?? []) as Pay[]).filter((x) => x.status !== 'cancelled'))
       setRenter((r.data ?? null) as Renter | null)
       setDrivers((d.data ?? []) as Driver[])
       setSignedAt(((c.data ?? [])[0] as { signed_at?: string | null } | undefined)?.signed_at ?? null)
+      setGaveBackAtReturn((g.data ?? []).length > 0)
       setLoaded(true)
     })
     return () => { off = true }
@@ -178,7 +184,7 @@ export default function BookingSteps(p: BookingStepsProps) {
   // held. Only for deposits taken through Payments (managers see them); none paid: no step.
   const paidDeposits = deposits.filter((r) => r.status === 'paid' || r.status === 'partly_paid')
   if (paymentsOn && paidDeposits.length) {
-    const back = paidDeposits.every((r) => r.refund_status === 'refunded')
+    const back = gaveBackAtReturn || paidDeposits.every((r) => r.refund_status === 'refunded')
     steps.push({ key: 'depositBack', state: back ? 'done' : 'todo',
       text: back ? t('depositBack.done') : returnDone ? t('depositBack.todo') : t('depositBack.later'), action: toMoney })
   }
@@ -187,11 +193,14 @@ export default function BookingSteps(p: BookingStepsProps) {
   // clear whether the guest's money still has to go back. Refunds are recorded in Payments.
   if (p.status === 'cancelled') {
     const paid = pays.filter((r) => r.kind !== 'voucher' && Number(r.paid_amount ?? 0) > 0)
-    const refunded = paid.every((r) => r.refund_status === 'refunded')
+    // Money may rightly be kept under the cancellation terms, so only money a manager marked
+    // "to refund" is an open step; paid money with no decision yet is shown, not chased.
+    const due = paid.some((r) => r.refund_status === 'to_refund')
+    const refunded = !due && paid.some((r) => r.refund_status === 'refunded')
     steps.length = 0
     steps.push({ key: 'cancelled', state: 'done', text: t('cancelled.done') })
-    steps.push({ key: 'refundGuest', state: !paid.length ? 'skip' : refunded ? 'done' : 'todo',
-      text: !paid.length ? t('refundGuest.none') : refunded ? t('refundGuest.done') : t('refundGuest.todo'),
+    steps.push({ key: 'refundGuest', state: due ? 'todo' : refunded ? 'done' : 'skip',
+      text: !paid.length ? t('refundGuest.none') : due ? t('refundGuest.todo') : refunded ? t('refundGuest.done') : t('refundGuest.open'),
       action: paid.length ? toMoney : undefined })
   }
 
