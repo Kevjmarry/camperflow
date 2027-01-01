@@ -999,7 +999,8 @@
           "handover": "Předání",
           "return": "Vrácení",
           "clean": "Úklid",
-          "report": "Zpráva od hosta"
+          "report": "Zpráva od hosta",
+          "mech": "Technická kontrola"
         },
         "report": {
           "problem": "Problém",
@@ -1012,7 +1013,13 @@
         "onRent": "Na cestě ({count})",
         "calendar": "Kalendář",
         "cleanNobody": "Zatím nikdo",
-        "cleanTrainees": "+{count, plural, one {# zaučovaný} few {# zaučovaní} other {# zaučovaných}}"
+        "cleanTrainees": "+{count, plural, one {# zaučovaný} few {# zaučovaní} other {# zaučovaných}}",
+        "startMechanical": "Začít kontrolu",
+        "continueMechanical": "Pokračovat v kontrole",
+        "plannedDay": "Naplánováno na {day}",
+        "jobsClean": "{count, plural, one {# vůz k úklidu} few {# vozy k úklidu} other {# vozů k úklidu}}",
+        "jobsMech": "{count, plural, one {# technická kontrola} few {# technické kontroly} other {# technických kontrol}}",
+        "jobsOpen": "{count} bez přiřazené osoby"
       }
     },
     "checklistsPage": {

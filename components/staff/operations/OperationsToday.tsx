@@ -7,13 +7,14 @@ import type { OpsToday } from '@/lib/staff/operations/getOpsToday'
 
 // Today list (usability audit, Kevin 2026-12-31): Operations opens on the jobs of the day in time
 // order, each with one button straight into the job: handovers and returns open their checklist,
-// cleaning opens the cleaning checklist, a guest problem opens its booking. New requests and office
-// jobs are one line each; tomorrow and on rent link down to their tiles.
+// a guest problem opens its booking. New requests and office jobs are one line each; tomorrow and on
+// rent link down to their tiles. Cleaning and mechanical jobs (Kevin 2027-01-01): the person's own
+// jobs due today are rows, and managers get one count line into the Jobs page, not a row per van.
 
 type Row = {
   key: string
   at: string | null
-  kind: 'handover' | 'return' | 'clean' | 'report'
+  kind: 'handover' | 'return' | 'clean' | 'mech' | 'report'
   title: string
   sub: string
   href: string
@@ -38,6 +39,8 @@ export default async function OperationsToday({
   const time = (iso: string) => new Intl.DateTimeFormat(locale, { timeZone: companyTimezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso))
   const day = (iso: string) => new Intl.DateTimeFormat(locale, { timeZone: companyTimezone, day: 'numeric', month: 'short' }).format(new Date(iso))
   const base = `/${locale}/staff`
+  const jobs = today.jobs
+  const jobCount = jobs.manager ? jobs.cleaning + jobs.mechanical : 0
 
   const rows: Row[] = [
     ...pickups.filter((p) => p.handoverStatus !== 'completed').map((p): Row => ({
@@ -55,17 +58,14 @@ export default async function OperationsToday({
   ].sort((a, b) => (a.at ?? '').localeCompare(b.at ?? ''))
 
   const after: Row[] = [
-    ...today.cleaning.map((c): Row => ({
-      key: `c-${c.checklistId}`, at: c.people[0]?.plannedAt ?? null, kind: 'clean',
-      title: c.vehicleName || (c.bookingNumber ?? ''),
-      // 239: who does it (or nobody yet), after when the van came back.
-      sub: [
-        c.returnAt ? t('backSince', { day: day(c.returnAt) }) : (c.bookingNumber ?? ''),
-        c.people.length ? c.people.map((p) => p.name).join(', ') : t('cleanNobody'),
-        c.trainees ? t('cleanTrainees', { count: c.trainees }) : '',
-      ].filter(Boolean).join(' Â· '),
-      href: `${base}/checklists/${c.checklistId}?from=booking`,
-      action: c.started ? t('continueCleaning') : t('startCleaning'),
+    ...jobs.mine.map((j): Row => ({
+      key: `j-${j.checklistId}`, at: j.today ? j.plannedAt : null, kind: j.type === 'mechanical' ? 'mech' : 'clean', urgent: !j.today,
+      title: j.vehicleName,
+      sub: j.today ? (j.returnAt ? t('backSince', { day: day(j.returnAt) }) : '') : t('plannedDay', { day: day(j.plannedAt) }),
+      href: `${base}/checklists/${j.checklistId}?from=booking`,
+      action: j.type === 'mechanical'
+        ? (j.started ? t('continueMechanical') : t('startMechanical'))
+        : (j.started ? t('continueCleaning') : t('startCleaning')),
     })),
     ...today.reports.map((r): Row => ({
       key: `g-${r.id}`, at: null, kind: 'report', urgent: r.needsHelp,
@@ -116,11 +116,22 @@ export default async function OperationsToday({
         </div>
       )}
 
-      {(requests > 0 || officeJobs > 0) && (
+      {(requests > 0 || officeJobs > 0 || jobCount > 0) && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-3)' }}>
           {requests > 0 && (
             <Link href={`${base}/requests`} data-testid="ops-today-requests" style={{ fontWeight: 600, color: 'rgb(var(--brand))' }}>
               {t('requests', { count: requests })} â€º
+            </Link>
+          )}
+          {jobCount > 0 && (
+            <Link href={`${base}/availability`} data-testid="ops-today-jobs" data-clean={jobs.cleaning} data-mech={jobs.mechanical}
+              data-open={jobs.unassigned} data-urgent={jobs.urgent ? 'true' : 'false'}
+              style={{ fontWeight: 600, color: jobs.urgent ? 'rgb(var(--danger))' : 'rgb(var(--brand))' }}>
+              {[
+                jobs.cleaning ? t('jobsClean', { count: jobs.cleaning }) : '',
+                jobs.mechanical ? t('jobsMech', { count: jobs.mechanical }) : '',
+                jobs.unassigned ? t('jobsOpen', { count: jobs.unassigned }) : '',
+              ].filter(Boolean).join(' · ')} ›
             </Link>
           )}
           {officeJobs > 0 && (

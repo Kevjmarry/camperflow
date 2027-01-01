@@ -999,7 +999,8 @@
           "handover": "Handover",
           "return": "Return",
           "clean": "Cleaning",
-          "report": "Guest message"
+          "report": "Guest message",
+          "mech": "Mechanical check"
         },
         "report": {
           "problem": "Problem",
@@ -1012,7 +1013,13 @@
         "onRent": "On rent ({count})",
         "calendar": "Calendar",
         "cleanNobody": "Nobody on it yet",
-        "cleanTrainees": "+{count, plural, one {# trainee} other {# trainees}}"
+        "cleanTrainees": "+{count, plural, one {# trainee} other {# trainees}}",
+        "startMechanical": "Start check",
+        "continueMechanical": "Continue check",
+        "plannedDay": "Planned for {day}",
+        "jobsClean": "{count, plural, one {# van to clean} other {# vans to clean}}",
+        "jobsMech": "{count, plural, one {# mechanical check} other {# mechanical checks}}",
+        "jobsOpen": "{count, plural, one {# with nobody on it} other {# with nobody on them}}"
       }
     },
     "checklistsPage": {
