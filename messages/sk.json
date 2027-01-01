@@ -172,7 +172,8 @@
     "changeLoginEmail": "Zmeniť môj prihlasovací e-mail",
     "availabilityHint": "Práce a problémy celého tímu:",
     "availabilityLink": "Práce tímu",
-    "supportBadge": "Podpora CamperFlow"
+    "supportBadge": "Podpora CamperFlow",
+    "handoverNotice": "„Môže robiť odovzdania a vrátenia“: mená hostí, telefónne čísla a údaje z vodičského preukazu vidia a odovzdania a vrátenia dokončia len ľudia s týmto zaškrtnutím. Pre všetkých, ktorí nie sú manažéri, je na začiatku vypnuté. Otvorte člena tímu a zaškrtnite ho tým, ktorí robia odovzdania."
   },
   "vehicleDetail": {
     "notFound": {

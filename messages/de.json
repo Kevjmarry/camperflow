@@ -172,7 +172,8 @@
     "changeLoginEmail": "Meine Anmelde-E-Mail ändern",
     "availabilityHint": "Aufgaben und Probleme des ganzen Teams:",
     "availabilityLink": "Team-Aufgaben",
-    "supportBadge": "CamperFlow-Support"
+    "supportBadge": "CamperFlow-Support",
+    "handoverNotice": "„Darf Übergaben und Rücknahmen machen“: Nur Personen mit diesem Häkchen sehen Gästenamen, Telefonnummern und Führerscheindaten und können Übergaben und Rücknahmen abschließen. Für alle, die keine Manager sind, ist es anfangs aus. Öffnen Sie ein Teammitglied und setzen Sie das Häkchen bei den Personen, die Übergaben machen."
   },
   "vehicleDetail": {
     "notFound": {

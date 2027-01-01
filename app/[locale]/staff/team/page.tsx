@@ -197,6 +197,10 @@ export default function StaffTeamPage() {
               <div data-testid="team-settings" style={{ marginTop: "var(--space-3)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
                 <TimeOffApprovalSwitch companyId={companyId} />
                 <JobModeSetting companyId={companyId} />
+                {/* 248 (Kevin 2027-01-01): "Can do handovers" is opt-in; say what it does and where to tick it. */}
+                <p data-testid="team-handover-notice" style={{ margin: 0, padding: "var(--space-3)", fontSize: "14px", lineHeight: 1.5, borderRadius: "var(--radius)", background: "rgb(var(--accent) / 0.08)", border: "1px solid rgb(var(--accent) / 0.25)" }}>
+                  {t("handoverNotice")}
+                </p>
               </div>
             )}
           </div>

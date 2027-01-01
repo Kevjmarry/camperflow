@@ -309,7 +309,7 @@ AS $function$
     AND  jsonb_typeof(p_patch) = 'object'
     AND  (public.current_staff_can_manage()
           OR (public.current_staff_sees_guests()
-              AND NOT EXISTS (SELECT 1 FROM jsonb_object_keys(p_patch) k
+              AND NOT EXISTS (SELECT 1 FROM jsonb_object_keys(CASE WHEN jsonb_typeof(p_patch) = 'object' THEN p_patch ELSE '{}'::jsonb END) k
                                WHERE k <> ALL (ARRAY['handover_vehicle_data', 'return_vehicle_data', 'handover_evidence_photos', 'return_evidence_photos',
                           'handed_over_extras', 'extras_returned', 'handover_express', 'handover_catch_up']))
               AND EXISTS (SELECT 1 FROM public.checklist_instances ci

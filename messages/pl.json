@@ -172,7 +172,8 @@
     "changeLoginEmail": "Zmień mój e-mail logowania",
     "availabilityHint": "Prace i problemy całego zespołu:",
     "availabilityLink": "Prace zespołu",
-    "supportBadge": "Wsparcie CamperFlow"
+    "supportBadge": "Wsparcie CamperFlow",
+    "handoverNotice": "„Może robić wydania i zwroty”: tylko osoby z tym zaznaczeniem widzą imiona gości, numery telefonów i dane prawa jazdy oraz mogą zakończyć wydania i zwroty. Na początku jest wyłączone dla wszystkich, którzy nie są menedżerami. Otwórz członka zespołu i zaznacz je osobom, które robią wydania."
   },
   "vehicleDetail": {
     "notFound": {

@@ -172,7 +172,8 @@
     "changeLoginEmail": "Change my login email",
     "availabilityHint": "Everyone's jobs and problems:",
     "availabilityLink": "Team jobs",
-    "supportBadge": "CamperFlow support"
+    "supportBadge": "CamperFlow support",
+    "handoverNotice": "“Can do handovers and returns”: only people with this tick see guest names, phone numbers and licence details, and can finish handovers and returns. It starts off for everyone who is not a manager. Open a team member and tick it for the people who do handovers."
   },
   "vehicleDetail": {
     "notFound": {

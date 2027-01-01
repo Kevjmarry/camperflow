@@ -10,7 +10,7 @@ import { createTestBooking, type TestBooking } from '../fixtures/checklist-data'
 // - staff without "Can do handovers" (now opt-in) get no guest name, phone, e-mail, prices or guest
 //   links, and no renters / drivers (licence) rows;
 // - handover staff put a booking on rent and close it with staff_booking_advance(), and save km /
-//   extras with patch_booking_staff_meta_keys(): before, only managers could write bookings.
+//   extras with patch_booking_staff_meta() (checklist keys only): before, only managers could write bookings.
 // Demo companies only; the throwaway booking is deleted and the tick put back.
 
 test.describe.configure({ mode: 'serial' });
@@ -52,6 +52,16 @@ test('managers read bookings as before, and through the staff functions with eve
   const opsFn = await db.rpc('staff_ops_bookings', {}, { count: 'exact', head: true }).select('id');
   expect(opsFn.error, JSON.stringify(opsFn.error)).toBeNull();
   expect(opsFn.count).toBe(ops.count);
+});
+
+test('Team page: managers see what "Can do handovers" does and where to tick it', async ({ page }) => {
+  test.skip(!manager, 'managers only');
+  await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* private mode */ } });
+  await page.goto('/en/staff/team');
+  const notice = page.getByTestId('team-settings').getByTestId('team-handover-notice');
+  await expect(notice).toBeVisible({ timeout: 60_000 });
+  await expect(notice).toContainText('Can do handovers and returns');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 });
 
 test('staff without "Can do handovers": no bookings table, no guest details, prices or licences', async () => {
