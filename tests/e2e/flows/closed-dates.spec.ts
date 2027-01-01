@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoStaffClient, companyYear, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { planClosed, blockDays, rangeTimes, CLOSED_LABEL } from '../../../lib/booking/closedDays';
 
 // Closed dates per vehicle (Kevin 2026-12-08): the season calendar's "Closed dates" mode saves
@@ -9,7 +9,7 @@ import { planClosed, blockDays, rangeTimes, CLOSED_LABEL } from '../../../lib/bo
 // test's blocks are deleted afterwards.
 
 const LOCALE = 'en';
-const Y = new Date().getFullYear() + 5;
+let Y = new Date().getFullYear() + 5; // set from the company's (frozen demo) year in beforeAll
 const day = (md: string) => `${Y}-${md}`;
 
 let db: SupabaseClient;
@@ -25,6 +25,7 @@ test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
+  Y = (await companyYear(db)) + 5;
   const { data } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).order('name').limit(1);
   vehicleId = (data?.[0]?.id as string) ?? '';
 });

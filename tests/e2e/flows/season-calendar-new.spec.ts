@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoStaffClient, companyYear, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 
 // Season calendar first (Kevin 2026-12-08): the calendar shows even with no seasons, and the
 // "+ New season" brush fills the season form from days picked on the calendar. Demo companies
@@ -18,9 +18,7 @@ let db: SupabaseClient;
 
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
-  const { data: cs } = await db.from('company_settings').select('demo_frozen_date').eq('id', DEMO_COMPANY_ID).maybeSingle();
-  const frozen = (cs as { demo_frozen_date: string | null } | null)?.demo_frozen_date;
-  if (frozen) Y = Number(frozen.slice(0, 4)) + 5;
+  Y = (await companyYear(db)) + 5;
 });
 
 test.afterAll(async () => {
