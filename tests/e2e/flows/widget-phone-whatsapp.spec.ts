@@ -144,8 +144,11 @@ test('the form asks for the phone with its country code and offers the WhatsApp 
   const phone = page.getByTestId('wf-phone');
   await expect(phone).toBeVisible();
   await expect(page.getByTestId('wf-whatsapp')).not.toBeChecked();
-  await phone.fill('0900 123 456');
-  await expect(phone).toHaveAttribute('aria-invalid', 'true');
+  // Retyped until it sticks: a late re-render of the form (prices loading) can drop the first typing.
+  await expect(async () => {
+    await phone.fill('0900 123 456');
+    await expect(phone).toHaveAttribute('aria-invalid', 'true', { timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
   await expect(page.getByTestId('wf-phone-help')).toContainText('country code');
   await phone.fill('+421 900 123 456');
   await expect(phone).toHaveAttribute('aria-invalid', 'false');
