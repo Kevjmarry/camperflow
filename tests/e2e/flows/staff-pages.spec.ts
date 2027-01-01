@@ -33,7 +33,7 @@ const noSideways = async (page: import('@playwright/test').Page) =>
 test('Problems, Time off and My pay each have their own page', async ({ page }) => {
   // Speed (2027-01-01): the rows reuse the page's one load; none asks for its own problem again.
   const perRow: string[] = [];
-  page.on('request', (r) => { const u = r.url(); if (u.includes('/rest/v1/vehicle_issues') && u.includes('id=eq.')) perRow.push(u); });
+  page.on('request', (r) => { const u = r.url(); if (u.includes('/rest/v1/vehicle_issues') && /[?&]id=eq\./.test(u)) perRow.push(u); });
   await page.goto(`/${LOCALE}/staff/problems`);
   await expect(page.getByTestId('problems-page')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Problems');
