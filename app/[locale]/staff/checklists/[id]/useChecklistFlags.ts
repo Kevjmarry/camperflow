@@ -7,6 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ChecklistItemType, IssueSeverity, SyncError, FlagDraft, StoredEvidencePhoto, NewEvidencePhoto, EvidencePhoto } from './types';
 import { uiToDbSeverity, parseSyncError } from './helpers';
 import { runWrite, getUserIdOffline, isKnownOffline, localPhotoUrl, WRITE_TIMEOUT_MS } from '@/lib/offline/outbox';
+import { staffBookings } from '@/lib/supabase/staffBookings';
 
 const PREP_CHECKLIST_TYPES = new Set(['cleaning', 'mechanical', 'vehicle_readiness', 'pre_season', 'post_season']);
 
@@ -126,15 +127,13 @@ export function useChecklistFlags({
       let sourceBookingId: string | null = null;
       // Skipped with no connection (the issue is still saved, just without the earlier booking).
       if (bookingId && PREP_CHECKLIST_TYPES.has(checklistType) && !isKnownOffline()) {
-        const { data: currentBooking } = await supabase
-          .from('bookings')
+        const { data: currentBooking } = await staffBookings(supabase)
           .select('pickup_at')
           .eq('id', bookingId)
           .abortSignal(AbortSignal.timeout(WRITE_TIMEOUT_MS))
           .single();
         if (currentBooking?.pickup_at) {
-          const { data: priorBooking } = await supabase
-            .from('bookings')
+          const { data: priorBooking } = await staffBookings(supabase)
             .select('id')
             .eq('vehicle_id', vehicleId)
             .lt('return_at', currentBooking.pickup_at)

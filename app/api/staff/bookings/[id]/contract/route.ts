@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
+import { staffBookings, staffBookingRequests } from '@/lib/supabase/staffBookings'
 import { buildContractValues, type ContractLine, type ContractSource, type ContractValues } from '@/lib/contracts/fields'
 import { templateQuestions } from '@/lib/contracts/template'
 import { isUuid } from '@/lib/contracts/signing'
@@ -60,7 +61,7 @@ async function context(id: string): Promise<Ctx | NextResponse> {
   const companyId = profile.company_id as string
 
   const [{ data: booking }, { data: renter }, { data: settings }] = await Promise.all([
-    supabase.from('bookings')
+    staffBookings(supabase)
       .select('id, booking_number, status, pickup_at, return_at, vehicle_id, customer_name, customer_email, customer_phone, staff_metadata, agreed_price, discount_type, discount_value, discount_note, one_way_fee, source_type, import_total:source_metadata->raw->>total, pickup_site:company_locations!pickup_location_id(name, address), return_site:company_locations!return_location_id(name, address)')
       .eq('id', id).eq('company_id', companyId).maybeSingle(),
     supabase.from('booking_renters').select('*').eq('booking_id', id).eq('company_id', companyId).maybeSingle(),
@@ -252,7 +253,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
   const savedLinesTotal = saved.length ? saved.reduce((a, l) => a + l.amount, 0) : null
   // Guests, package choices (migration 112) and the request's saved discount live on the request itself.
   const { data: guests } = typeof req?.request_id === 'string'
-    ? await supabase.from('booking_requests').select(REQUEST_QUOTE_COLUMNS)
+    ? await staffBookingRequests(supabase).select(REQUEST_QUOTE_COLUMNS)
         .eq('id', req.request_id).eq('company_id', companyId).maybeSingle()
     : { data: null }
   const guestRow = guests as RequestQuoteRow

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { staffBookings } from '@/lib/supabase/staffBookings'
 import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
 import { DRIVER_DETAILS_SAVED_EVENT } from '@/components/staff/DriverEligibilityPanel'
 import { LICENCE_CATEGORIES, requiredLicence, type RequiredLicence } from '@/lib/booking/driverEligibility'
@@ -70,7 +71,7 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
       supabase.from('booking_drivers').select('position, full_name, licence_number, date_of_birth, licence_issued_on, licence_categories').eq('booking_id', bookingId).eq('company_id', companyId).order('position'),
       preload
         ? Promise.resolve({ data: null })
-        : supabase.from('bookings').select('vehicle_id').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
+        : staffBookings(supabase).select('vehicle_id').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
       supabase.from('extras').select('id, name, name_i18n').eq('company_id', companyId),
       supabase.from('booking_extras').select('catalog_extra_id, quantity').eq('booking_id', bookingId).eq('company_id', companyId).eq('kind', 'extra'),
     ])

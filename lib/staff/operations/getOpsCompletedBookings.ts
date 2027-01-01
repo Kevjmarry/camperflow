@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { staffOpsBookings } from '@/lib/supabase/staffBookings'
 import { getDemoToday } from '@/lib/helpers/demoDate'
 import { opsProfile, opsTimezoneRow } from './opsLookups'
 
@@ -26,8 +27,7 @@ export async function getOpsCompletedBookings(): Promise<OpsCompletedBooking[]> 
 
   if (!isUUID(companyId)) return []
 
-  const { data, error } = await supabase
-    .from('ops_bookings')
+  const { data, error } = await staffOpsBookings(supabase)
     .select('id, booking_number, customer_name, vehicle_name, vehicle_id, vehicle_blocked, return_at, pickup_at')
     .eq('company_id', companyId)
     .eq('operational_status', 'completed')

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { staffBookings } from '@/lib/supabase/staffBookings';
 import { notFound, redirect } from 'next/navigation';
 import ChecklistWithOfflineChanges from './ChecklistWithOfflineChanges';
 import { isHandoverOrReturn, isHandoverStage } from '@/lib/checklists/handoverStage';
@@ -47,23 +48,6 @@ export default async function ChecklistDetailPage({
       return_documents_received,
       return_contract_closed,
       return_deposit_status,
-      booking:bookings (
-        id,
-        booking_number,
-        customer_name,
-        status,
-        company_id,
-        pickup_at,
-        staff_metadata,
-        vehicle_id,
-        free_stay,
-        free_stay_deposit,
-        vehicle:vehicles (
-          id,
-          name,
-          vehicle_category
-        )
-      ),
       vehicle:vehicles (
         id,
         name,
@@ -109,8 +93,14 @@ export default async function ChecklistDetailPage({
     .eq('instance_id', id)
     .order('created_at', { ascending: true });
 
-  // Normalize booking (array -> single object)
-  const bk = Array.isArray(instance.booking) ? instance.booking[0] : instance.booking;
+  // The booking (248): through staff_bookings, so staff without handovers get no guest name.
+  const { data: bookingRows } = instance.booking_id
+    ? await staffBookings(supabase)
+        .select('id, booking_number, customer_name, status, company_id, pickup_at, staff_metadata, vehicle_id, free_stay, free_stay_deposit, vehicle:vehicles (id, name, vehicle_category)')
+        .eq('id', instance.booking_id)
+        .limit(1)
+    : { data: [] };
+  const bk = (bookingRows ?? [])[0] ?? null;
 
   // Fetch company_settings for return checklists (needed for extras_catalog)
   let extrasCatalog: { id: string; name: string }[] | null = null;

@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
+import { staffBookings } from "@/lib/supabase/staffBookings";
 import { getStatusChipStyle } from "@/lib/statusChip";
 import FoundVans from "@/components/staff/vehicles/FoundVans";
 
@@ -154,8 +155,7 @@ export default function VehiclesPage() {
           .lte('expiry_date', today),
         // 3. Next confirmed booking per vehicle (soonest pickup_at).
         // Used to scope the stale-state checklist guard to match the DB function.
-        supabase
-          .from('bookings')
+        staffBookings(supabase)
           .select('id, vehicle_id')
           .in('vehicle_id', enrichIds)
           .eq('status', 'confirmed')
@@ -187,23 +187,31 @@ export default function VehiclesPage() {
       // shows "Needs cleaning · Start" linking straight to it. Booking checklists carry no vehicle_id,
       // so the van comes from the booking; both sides are scoped to the company.
       const cid = companyIdRef.current;
+      // 248: the bookings come from staff_bookings (the bookings table is managers only).
       const { data: cleaningData } = cid
         ? await supabase
             .from('checklist_instances')
-            .select('id, created_at, bookings!inner(vehicle_id, status, company_id)')
+            .select('id, created_at, booking_id')
             .eq('company_id', cid)
             .eq('checklist_type', 'cleaning')
             .neq('status', 'completed')
-            .eq('bookings.company_id', cid)
-            .eq('bookings.status', 'completed')
-            .in('bookings.vehicle_id', enrichIds)
+            .not('booking_id', 'is', null)
             .order('created_at', { ascending: true })
-        : { data: [] as { id: string }[] };
+        : { data: [] as { id: string; booking_id: string }[] };
+      const cleaningRows = (cleaningData || []) as { id: string; booking_id: string }[];
+      const cleaningBookingIds = [...new Set(cleaningRows.map((r) => r.booking_id))];
+      const { data: returnedData } = cleaningBookingIds.length
+        ? await staffBookings(supabase)
+            .select('id, vehicle_id')
+            .in('id', cleaningBookingIds)
+            .eq('status', 'completed')
+            .in('vehicle_id', enrichIds)
+        : { data: [] as { id: string; vehicle_id: string | null }[] };
+      const vanOfBooking = new Map(((returnedData || []) as { id: string; vehicle_id: string | null }[]).map((b) => [b.id, b.vehicle_id]));
       const cleaningByVehicle = new Map<string, string>();
-      type CleaningRow = { id: string; bookings?: { vehicle_id: string | null } | { vehicle_id: string | null }[] | null };
-      for (const r of (cleaningData || []) as CleaningRow[]) {
-        const b = Array.isArray(r.bookings) ? r.bookings[0] : r.bookings;
-        if (b?.vehicle_id && !cleaningByVehicle.has(b.vehicle_id)) cleaningByVehicle.set(b.vehicle_id, r.id);
+      for (const r of cleaningRows) {
+        const van = vanOfBooking.get(r.booking_id);
+        if (van && !cleaningByVehicle.has(van)) cleaningByVehicle.set(van, r.id);
       }
 
       const compliance = r2.data || [];

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { staffBookings, staffOpsBookings } from '@/lib/supabase/staffBookings'
 import { getDemoToday } from '@/lib/helpers/demoDate'
 import { opsProfile, opsTimezoneRow } from './opsLookups'
 
@@ -107,8 +108,7 @@ export async function getOpsUpcomingReturns(): Promise<OpsUpcomingReturnsResult>
   startOfToday.setUTCHours(0, 0, 0, 0)
   startOfToday.setUTCDate(startOfToday.getUTCDate() - 1)
 
-  const { data: fetched, error } = await supabase
-    .from('ops_bookings')
+  const { data: fetched, error } = await staffOpsBookings(supabase)
     .select('id, booking_number, customer_name, pickup_at, return_at, vehicle_name, vehicle_id, vehicle_blocked')
     .eq('company_id', companyId)
     .eq('operational_status', 'on_rent')
@@ -133,7 +133,7 @@ export async function getOpsUpcomingReturns(): Promise<OpsUpcomingReturnsResult>
   const bookingsWithCompletedReturn = new Set((completedReturnChecklists ?? []).map((c) => c.booking_id))
 
   const { data: bookingsData } = bookingIds.length
-    ? await supabase.from('bookings').select('id, source_metadata, staff_metadata, site:company_locations!return_location_id(name)').in('id', bookingIds)
+    ? await staffBookings(supabase).select('id, source_metadata, staff_metadata, site:company_locations!return_location_id(name)').in('id', bookingIds)
     : { data: [] }
 
   const metaByBooking = new Map(

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { staffBookings } from '@/lib/supabase/staffBookings';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -117,7 +118,7 @@ export default function VehicleConditionPage() {
       const bookingIds = [...new Set([...bookingOf.values()].filter((b): b is string => !!b))];
       const bookings = new Map<string, { booking_number: string | null; customer_name: string | null; pickup_at: string | null; return_at: string | null; vehicle_id: string | null; status: string | null }>();
       for (let i = 0; i < bookingIds.length; i += 200) {
-        const { data } = await supabase.from('bookings')
+        const { data } = await staffBookings(supabase)
           .select('id, booking_number, customer_name, pickup_at, return_at, vehicle_id, status')
           .eq('company_id', companyId).in('id', bookingIds.slice(i, i + 200));
         for (const b of data ?? []) bookings.set(b.id as string, b as never);

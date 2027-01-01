@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
+import { staffBookings } from '@/lib/supabase/staffBookings';
 import type { PostgrestError } from '@supabase/supabase-js';
 import PageContainer from '@/components/PageContainer';
 import BackLink from '@/components/staff/BackLink';
@@ -1248,7 +1249,7 @@ export default function ChecklistDetailClient({
     const companyId = (instance.bookings as { company_id?: string } | null)?.company_id ?? null;
     let vehicleId: string | null = localInstanceRef.current.vehicle_id ?? instance.vehicle_id ?? instance.bookings?.vehicle_id ?? null;
     if (instance.booking_id) {
-      let bq = supabase.from('bookings').select('vehicle_id').eq('id', instance.booking_id);
+      let bq = staffBookings(supabase).select('vehicle_id').eq('id', instance.booking_id);
       if (companyId) bq = bq.eq('company_id', companyId);
       const { data: b } = await bq.maybeSingle();
       vehicleId = (b as { vehicle_id?: string | null } | null)?.vehicle_id ?? vehicleId;

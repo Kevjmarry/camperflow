@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { staffBookings, staffOpsBookings } from '@/lib/supabase/staffBookings'
 import { getDemoToday } from '@/lib/helpers/demoDate'
 import { opsProfile, opsTimezoneRow } from './opsLookups'
 import { isHandoverStage } from '@/lib/checklists/handoverStage'
@@ -110,8 +111,7 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
   const companyTimezone: string = (companySettings as any)?.company_timezone ?? 'UTC'
   const dateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: companyTimezone, year: 'numeric', month: '2-digit', day: '2-digit' })
 
-  const { data, error } = await supabase
-    .from('ops_bookings')
+  const { data, error } = await staffOpsBookings(supabase)
     .select('id, booking_number, customer_name, pickup_at, return_at, vehicle_name, vehicle_id, next_action, hours_to_pickup, ops_flag, ops_priority, vehicle_blocked, operational_status')
     .eq('company_id', companyId)
     .is('ops_flag', null)
@@ -124,7 +124,7 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
   const bookingIds = (data ?? []).map((b) => b.id)
 
   const { data: bookingsData, error: bookingsError } = bookingIds.length
-    ? await supabase.from('bookings').select('id, source_metadata, staff_metadata, site:company_locations!pickup_location_id(name), booking_renters(submitted_at, verified_at)').in('id', bookingIds)
+    ? await staffBookings(supabase).select('id, source_metadata, staff_metadata, site:company_locations!pickup_location_id(name), booking_renters(submitted_at, verified_at)').in('id', bookingIds)
     : { data: [], error: null }
 
   if (bookingsError) throw bookingsError

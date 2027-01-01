@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
+import { staffBookings, staffOpsBookings } from '@/lib/supabase/staffBookings'
 import { opsProfile, opsTimezoneRow } from '@/lib/staff/operations/opsLookups'
 import { getDemoToday } from '@/lib/helpers/demoDate'
 
@@ -114,7 +115,7 @@ export async function getOpsToday(): Promise<OpsToday> {
   const jobsSince = new Date(nowMs - JOB_DAYS * DAY).toISOString()
 
   const [returnsRes, boardRes, reportsRes, tzRow] = await Promise.all([
-    supabase.from('ops_bookings')
+    staffOpsBookings(supabase)
       .select('id, booking_number, customer_name, vehicle_name, return_at, ops_flag')
       .eq('company_id', companyId)
       .eq('operational_status', 'on_rent')
@@ -125,7 +126,7 @@ export async function getOpsToday(): Promise<OpsToday> {
     // 14 days (older, never-ticked jobs are no job for today) up to the ones due back tomorrow.
     supabase.rpc('list_job_board', { p_from: jobsSince, p_to: new Date(nowMs + DAY).toISOString() }),
     supabase.from('guest_reports')
-      .select('id, kind, details, booking_id, created_at, bookings(booking_number, customer_name, customer_phone, vehicles(name))')
+      .select('id, kind, details, booking_id, created_at')
       .eq('company_id', companyId)
       .eq('status', 'open')
       .order('created_at', { ascending: false })
@@ -159,10 +160,17 @@ export async function getOpsToday(): Promise<OpsToday> {
 
   const jobs = await todayJobs(supabase, companyId, boardRes, nowMs, nowIso, jobsSince, tzRow.data?.company_timezone || 'UTC')
 
-  type ReportRow = { id: string; kind: OpsTodayReport['kind']; details: { urgency?: string } | null; booking_id: string; created_at: string; bookings: unknown }
-  const reports: OpsTodayReport[] = ((reportsRes.data ?? []) as ReportRow[])
+  type ReportRow = { id: string; kind: OpsTodayReport['kind']; details: { urgency?: string } | null; booking_id: string; created_at: string }
+  // 248: the booking comes from staff_bookings (no guest name or phone for staff without handovers).
+  const reportRows = (reportsRes.data ?? []) as ReportRow[]
+  const reportBookingIds = [...new Set(reportRows.map((r) => r.booking_id).filter(Boolean))]
+  const { data: reportBookings } = reportBookingIds.length
+    ? await staffBookings(supabase).select('id, booking_number, customer_name, customer_phone, vehicles(name)').in('id', reportBookingIds)
+    : { data: [] }
+  const reportBooking = new Map<string, unknown>(((reportBookings ?? []) as { id: string }[]).map((b) => [b.id, b]))
+  const reports: OpsTodayReport[] = reportRows
     .map((r) => {
-      const b = one(r.bookings as { booking_number: string | null; customer_name: string | null; customer_phone: string | null; vehicles: { name: string } | { name: string }[] | null } | null)
+      const b = one(reportBooking.get(r.booking_id) as { booking_number: string | null; customer_name: string | null; customer_phone: string | null; vehicles: { name: string } | { name: string }[] | null } | null)
       return {
         id: r.id,
         kind: r.kind,
@@ -266,7 +274,7 @@ async function todayJobs(
 
   // The bookings behind the jobs (same company): is the rental over, and on which van.
   const bookingIds = [...new Set(all.map((j) => j.booking_id))]
-  const { data: bks, error: bkError } = await supabase.from('bookings')
+  const { data: bks, error: bkError } = await staffBookings(supabase)
     .select('id, vehicle_id, status').eq('company_id', companyId).in('id', bookingIds)
   if (bkError) { console.error('getOpsToday job bookings', bkError.message); return { ...NO_JOBS, manager } }
   const bookingOf = new Map(((bks ?? []) as { id: string; vehicle_id: string | null; status: string }[]).map((b) => [b.id, b]))
@@ -275,7 +283,7 @@ async function todayJobs(
   const vans = [...new Set([...bookingOf.values()].map((b) => b.vehicle_id).filter((v): v is string => !!v))]
   let later: { id: string; vehicle_id: string; pickup_at: string }[] = []
   if (vans.length) {
-    const { data, error } = await supabase.from('bookings')
+    const { data, error } = await staffBookings(supabase)
       .select('id, vehicle_id, pickup_at')
       .eq('company_id', companyId)
       .in('vehicle_id', vans)
@@ -334,7 +342,7 @@ async function olderOwnJobs(
   if (!rows.length) return
   const [{ data: lists }, { data: bks }] = await Promise.all([
     supabase.from('checklist_instances').select('id, status').eq('company_id', companyId).in('id', rows.map((r) => r.checklist_instance_id)),
-    supabase.from('bookings').select('id, booking_number, return_at, vehicles(name)').eq('company_id', companyId).in('id', rows.map((r) => r.booking_id)),
+    staffBookings(supabase).select('id, booking_number, return_at, vehicles(name)').eq('company_id', companyId).in('id', rows.map((r) => r.booking_id)),
   ])
   const statusOf = new Map(((lists ?? []) as { id: string; status: string }[]).map((l) => [l.id, l.status]))
   const bookingOf = new Map(((bks ?? []) as unknown as { id: string; booking_number: string | null; return_at: string | null; vehicles: { name: string } | { name: string }[] | null }[]).map((b) => [b.id, b]))

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { staffBookings } from '@/lib/supabase/staffBookings'
 import { getStaffProfileShared, getUserShared } from '@/lib/supabase/staffMe'
 import {
   DRIVER_RULE_COLUMNS, blocksHandover, checkDriver, effectiveRules, hasRules, pickupDate,
@@ -53,7 +54,7 @@ export default function DriverEligibilityPanel({ bookingId, onBlockedChange, pre
         : supabase.from('company_settings').select(`company_timezone, ${DRIVER_RULE_COLUMNS.join(', ')}`).eq('id', companyId).maybeSingle(),
       preload
         ? Promise.resolve({ data: { pickup_at: preload.pickupAt, vehicle_id: null } })
-        : supabase.from('bookings').select('pickup_at, vehicle_id').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
+        : staffBookings(supabase).select('pickup_at, vehicle_id').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
       supabase.from('booking_drivers').select('id, position, full_name, date_of_birth, licence_issued_on, licence_categories, override_reason, override_at')
         .eq('booking_id', bookingId).eq('company_id', companyId).order('position'),
     ])

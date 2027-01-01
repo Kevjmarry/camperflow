@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { staffOpsBookings } from '@/lib/supabase/staffBookings'
 import { loadTimelineRequests } from '@/lib/staff/timelineRequests'
 import type { TimelineRequest } from '@/components/staff/operations/OperationsBookingTimeline'
 import { getDemoToday } from '@/lib/helpers/demoDate'
@@ -75,8 +76,7 @@ export async function getOpsBookingTimeline(): Promise<OpsTimelineData> {
   if (!vehicleIds.length) return { vehicles: [], bookings: [], vehicleBlocks: [], companyTimezone, today: now.toISOString(), companyId }
 
   // Bookings overlapping the window: return_at >= windowStart AND pickup_at <= windowEnd
-  const { data: bookings, error: bError } = await supabase
-    .from('ops_bookings')
+  const { data: bookings, error: bError } = await staffOpsBookings(supabase)
     .select('id, booking_number, customer_name, vehicle_id, pickup_at, return_at, booking_status, operational_status')
     .eq('company_id', companyId)
     .in('vehicle_id', vehicleIds)

@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { emailClient } from '@/lib/email/send'
 import { signedContractEmail } from './audit'
 import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
+import { staffBookings } from '@/lib/supabase/staffBookings'
 
 // Digital contracts, PR C3 (migration 118): e-mails a signed contract (tablet or paper) to the
 // renter: the signed PDF, plus the photographed signed pages for a paper contract. Used by
@@ -19,7 +20,7 @@ export async function sendSignedContract(supabase: SupabaseClient, contractId: s
 
   const [{ data: renter }, { data: booking }, { data: company }, { data: settings }, { data: guest }, { data: scans }] = await Promise.all([
     supabase.from('booking_renters').select('email').eq('booking_id', c.booking_id).eq('company_id', c.company_id).maybeSingle(),
-    supabase.from('bookings').select('booking_number, customer_email').eq('id', c.booking_id).eq('company_id', c.company_id).maybeSingle(),
+    staffBookings(supabase).select('booking_number, customer_email').eq('id', c.booking_id).eq('company_id', c.company_id).maybeSingle(),
     supabase.from('companies').select('name, email').eq('id', c.company_id).maybeSingle(),
     supabase.from('company_settings').select('name, widget_request_email').eq('id', c.company_id).maybeSingle(),
     supabase.from('contract_signatures').select('signer_name').eq('contract_id', c.id).eq('company_id', c.company_id).eq('signer_role', 'guest').maybeSingle(),

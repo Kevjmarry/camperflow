@@ -2,6 +2,7 @@ import { createHash } from 'crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { ContractValues } from './fields'
 import { renderContractPdf } from './renderPdf'
+import { staffBookings } from '@/lib/supabase/staffBookings'
 
 // Digital contracts (migration 109): shared steps of tablet signing. Server only.
 // Everything runs with the staff member's own session, so RLS limits it to their own company.
@@ -49,7 +50,7 @@ export async function loadContract(supabase: SupabaseClient, id: string): Promis
   if (!c) return null
   const [{ data: doc }, { data: booking }] = await Promise.all([
     supabase.from('legal_documents').select('title, version, template_body').eq('id', c.legal_document_id).eq('company_id', c.company_id).maybeSingle(),
-    supabase.from('bookings').select('booking_number').eq('id', c.booking_id).eq('company_id', c.company_id).maybeSingle(),
+    staffBookings(supabase).select('booking_number').eq('id', c.booking_id).eq('company_id', c.company_id).maybeSingle(),
   ])
   if (!doc?.template_body || !booking) return null
   return {
