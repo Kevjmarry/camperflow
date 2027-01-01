@@ -9,13 +9,18 @@ import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 const LOCALE = 'en';
 const RUN = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 const NAME = `E2E-New-${RUN}`;
-const Y = new Date().getFullYear() + 5;
+// 5 years ahead of the company's "now": the demo companies are frozen on demo_frozen_date, and the
+// calendar's year list runs to that year + 5 (it failed on 2027-01-01 when the real year moved on).
+let Y = new Date().getFullYear() + 5;
 const day = (md: string) => `${Y}-${md}`;
 
 let db: SupabaseClient;
 
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
+  const { data: cs } = await db.from('company_settings').select('demo_frozen_date').eq('id', DEMO_COMPANY_ID).maybeSingle();
+  const frozen = (cs as { demo_frozen_date: string | null } | null)?.demo_frozen_date;
+  if (frozen) Y = Number(frozen.slice(0, 4)) + 5;
 });
 
 test.afterAll(async () => {

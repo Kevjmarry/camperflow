@@ -138,8 +138,12 @@ test('Pricing → Vouchers: switch on, create a voucher, mark it paid, open the 
   const paid = await db.from('vouchers').select('status, paid_method, expires_at, invoice_status, emailed_at').eq('id', v!.id).single();
   expect(paid.data).toMatchObject({ status: 'active', paid_method: 'cash', invoice_status: 'none' });
   expect(paid.data!.emailed_at).not.toBeNull(); // e-mail delivery: the PDF went out at once
-  const months = (new Date(`${paid.data!.expires_at}T00:00:00Z`).getUTCFullYear() - new Date().getUTCFullYear()) * 12
-    + new Date(`${paid.data!.expires_at}T00:00:00Z`).getUTCMonth() - new Date().getUTCMonth();
+  // Counted from the company's local date, like the DB (it failed just after midnight on 1 Jan).
+  const { data: tzRow } = await db.from('company_settings').select('company_timezone').eq('id', DEMO_COMPANY_ID).maybeSingle();
+  const localToday = new Intl.DateTimeFormat('en-CA', { timeZone: (tzRow as { company_timezone: string | null } | null)?.company_timezone || 'UTC' }).format(new Date());
+  const exp = paid.data!.expires_at as string;
+  const months = (Number(exp.slice(0, 4)) - Number(localToday.slice(0, 4))) * 12
+    + Number(exp.slice(5, 7)) - Number(localToday.slice(5, 7));
   expect(months).toBe(18);
 
   const pdf = await page.request.get(`/api/staff/vouchers/${v!.id}/pdf`);
