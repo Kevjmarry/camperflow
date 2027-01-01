@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { demoTermsId } from '../fixtures/terms';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { openBookingActions } from '../fixtures/booking-page';
 import { bookingTotal } from '../../../lib/finance/bookingTotal';
 
 // Migration 238 + app (Kevin 2026-12-31): booking edge cases from the Fable audit (groups A-E).
@@ -217,9 +218,9 @@ test('D: a booking with a started checklist cannot be deleted', async ({ page })
   expect(ci?.length, 'the test booking has checklists').toBe(1);
   expect((await db.from('checklist_instances').update({ status: 'in_progress' }).eq('id', ci![0].id).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
-  await page.getByTestId('booking-action-edit').click();
+  await openBookingActions(page); // Usability PR 4: Delete is at the bottom of the More menu
   await page.getByTestId('booking-delete').click();
-  await expect(page.getByText('started or completed checklist')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('booking-detail-error')).toContainText('started or completed checklist', { timeout: 30_000 });
   expect((await db.from('bookings').select('id').eq('id', tb.bookingId)).data?.length).toBe(1);
 });
 

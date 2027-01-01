@@ -56,9 +56,13 @@ async function openCheck(page: Page, from: string, to: string) {
   const box = page.getByTestId('check-dates');
   await expect(box).toBeVisible({ timeout: 60_000 });
   await box.getByTestId('check-dates-summary').click();
-  await box.getByTestId('check-dates-from').fill(from);
-  await box.getByTestId('check-dates-to').fill(to);
-  await expect(box.getByTestId('check-dates-count')).toBeVisible({ timeout: 30_000 });
+  // Typed again until it sticks: dates typed before the page is ready are lost.
+  await expect(async () => {
+    await box.getByTestId('check-dates-from').fill(from);
+    await box.getByTestId('check-dates-to').fill(to);
+    await expect(box.getByTestId('check-dates-from')).toHaveValue(from);
+    await expect(box.getByTestId('check-dates-count')).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 60_000 });
   return box;
 }
 

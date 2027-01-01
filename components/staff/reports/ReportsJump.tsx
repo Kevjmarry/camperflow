@@ -21,12 +21,18 @@ export default function ReportsJump() {
   const canManage = useCanManage()
   const [present, setPresent] = useState<Set<string>>(new Set(TABS.map((x) => x.target)))
 
-  // A report that is not shown (e.g. vouchers switched off) loses its tab once the page settles.
+  // A report that is not shown (e.g. vouchers switched off) loses its tab once the page settles. Checked
+  // every second for 20 s from 2.5 s on, so a report that loads late (slow phone) gets its tab back.
   useEffect(() => {
     if (canManage !== true) return
     const check = () => setPresent(new Set(TABS.filter((x) => document.querySelector(`[data-testid="${x.target}"]`)).map((x) => x.target)))
-    const id = window.setTimeout(check, 2500)
-    return () => window.clearTimeout(id)
+    let n = 0
+    let iv: number | undefined
+    const first = window.setTimeout(() => {
+      check()
+      iv = window.setInterval(() => { check(); if (++n >= 20) window.clearInterval(iv) }, 1000)
+    }, 2500)
+    return () => { window.clearTimeout(first); if (iv !== undefined) window.clearInterval(iv) }
   }, [canManage])
 
   if (canManage !== true) return null

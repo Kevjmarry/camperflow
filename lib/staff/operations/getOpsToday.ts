@@ -130,7 +130,8 @@ export async function getOpsToday(): Promise<OpsToday> {
       .eq('company_id', companyId).eq('status', 'active')
       .in('checklist_instance_id', cleaning.map((c) => c.checklistId))
       .order('planned_at')
-    if (claimsError) throw claimsError
+    // Who is on a cleaning is extra: a failed lookup leaves the names out, never the whole page.
+    if (claimsError) console.error('getOpsToday job_claims', claimsError.message)
     const byId = new Map(cleaning.map((c) => [c.checklistId, c]))
     for (const cl of (claims ?? []) as unknown as { checklist_instance_id: string; planned_at: string; is_trainee: boolean; staff: { name: string | null; email: string | null } | null }[]) {
       const c = byId.get(cl.checklist_instance_id)

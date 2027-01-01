@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { openPaymentMore } from '../fixtures/booking-page';
 
 // "Show payment QR" (Kevin 2026-12-23, no cash at pickup): an open bank-transfer deposit shows a
 // "Show payment QR" button on the handover checklist (next to "Deposit collected") and on the
@@ -89,6 +90,7 @@ test('booking page: the open transfer request has the button; once paid it is go
   await page.goto(`/${LOCALE}/staff/bookings/${tb!.bookingId}`);
   const row = page.locator(`[data-testid="payment-row"][data-number="${depositNumber}"]`);
   await expect(row).toBeVisible({ timeout: 60_000 });
+  await openPaymentMore(row); // Usability PR 4: the QR button is in the row's More
   await row.getByTestId(`payment-qr-${depositNumber}`).click();
   await page.getByTestId('payment-qr-close').click();
   await expect(page.getByTestId('payment-qr-dialog')).toHaveCount(0);
