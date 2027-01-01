@@ -999,7 +999,8 @@
           "handover": "Wydanie",
           "return": "Zwrot",
           "clean": "Sprzątanie",
-          "report": "Wiadomość od gościa"
+          "report": "Wiadomość od gościa",
+          "mech": "Przegląd techniczny"
         },
         "report": {
           "problem": "Problem",
@@ -1012,7 +1013,13 @@
         "onRent": "W trasie ({count})",
         "calendar": "Kalendarz",
         "cleanNobody": "Jeszcze nikt",
-        "cleanTrainees": "+{count, plural, one {# praktykant} few {# praktykantów} many {# praktykantów} other {# praktykanta}}"
+        "cleanTrainees": "+{count, plural, one {# praktykant} few {# praktykantów} many {# praktykantów} other {# praktykanta}}",
+        "startMechanical": "Rozpocznij przegląd",
+        "continueMechanical": "Kontynuuj przegląd",
+        "plannedDay": "Zaplanowano na {day}",
+        "jobsClean": "{count, plural, one {# pojazd do sprzątania} few {# pojazdy do sprzątania} other {# pojazdów do sprzątania}}",
+        "jobsMech": "{count, plural, one {# przegląd techniczny} few {# przeglądy techniczne} other {# przeglądów technicznych}}",
+        "jobsOpen": "{count} bez przypisanej osoby"
       }
     },
     "checklistsPage": {

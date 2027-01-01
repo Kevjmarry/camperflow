@@ -999,7 +999,8 @@
           "handover": "Übergabe",
           "return": "Rückgabe",
           "clean": "Reinigung",
-          "report": "Gastmeldung"
+          "report": "Gastmeldung",
+          "mech": "Technik-Check"
         },
         "report": {
           "problem": "Problem",
@@ -1012,7 +1013,13 @@
         "onRent": "Unterwegs ({count})",
         "calendar": "Kalender",
         "cleanNobody": "Noch niemand",
-        "cleanTrainees": "+{count, plural, one {# Azubi} other {# Azubis}}"
+        "cleanTrainees": "+{count, plural, one {# Azubi} other {# Azubis}}",
+        "startMechanical": "Check starten",
+        "continueMechanical": "Check fortsetzen",
+        "plannedDay": "Geplant für {day}",
+        "jobsClean": "{count, plural, one {# Fahrzeug zu reinigen} other {# Fahrzeuge zu reinigen}}",
+        "jobsMech": "{count, plural, one {# Technik-Check} other {# Technik-Checks}}",
+        "jobsOpen": "{count} ohne zugeteilte Person"
       }
     },
     "checklistsPage": {
