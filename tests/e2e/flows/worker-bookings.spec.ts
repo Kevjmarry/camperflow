@@ -115,9 +115,14 @@ test('handover staff see the guest, and put a booking on rent and close it', asy
     const renters = await staff.from('booking_renters').select('booking_id').eq('company_id', DEMO_COMPANY_ID).limit(1);
     expect(renters.error).toBeNull();
 
-    const meta = await staff.rpc('patch_booking_staff_meta_keys', { p_booking_id: tb.bookingId, p_patch: { e2e_248: true } });
+    // Checklist keys only: km saves, a price key is refused (no row changed, nothing returned).
+    const meta = await staff.rpc('patch_booking_staff_meta', { p_booking_id: tb.bookingId, p_key: 'handover_vehicle_data', p_value: { km: 12345 } });
     expect(meta.error, JSON.stringify(meta.error)).toBeNull();
-    expect((meta.data as Record<string, unknown> | null)?.e2e_248).toBe(true);
+    expect(((meta.data as Record<string, unknown> | null)?.handover_vehicle_data as { km?: number } | undefined)?.km).toBe(12345);
+    const price = await staff.rpc('patch_booking_staff_meta_keys', { p_booking_id: tb.bookingId, p_patch: { booking_request: { final_price: 1 } } });
+    expect(price.data ?? null).toBeNull();
+    const { data: after } = await db.from('bookings').select('staff_metadata').eq('id', tb.bookingId).single();
+    expect((after!.staff_metadata as Record<string, unknown> | null)?.booking_request).toBeUndefined();
 
     const onRent = await staff.rpc('staff_booking_advance', { p_booking_id: tb.bookingId, p_to: 'on_rent' });
     expect(onRent.error, JSON.stringify(onRent.error)).toBeNull();
