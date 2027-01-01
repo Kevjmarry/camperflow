@@ -34,7 +34,7 @@ export default function ProblemsPage() {
     let off = false
     const run = async () => {
       const [who, { data }] = await Promise.all([
-        loadIssueOwnerShared(supabase, companyId),
+        loadIssueOwnerShared(supabase, companyId).catch(() => null),
         supabase.from('vehicle_issues').select('id, title, blocking, vehicle_id, assigned_profile_id, planned_at, vehicles(name, registration_plate)')
           .eq('company_id', companyId).eq('resolved', false).order('blocking', { ascending: false }).order('created_at', { ascending: false }).limit(200),
       ])
@@ -70,7 +70,7 @@ export default function ProblemsPage() {
                     <Link href={`/${locale}/staff/vehicles/${p.vehicle_id}#issues`} data-testid="problems-van" style={{ color: 'rgb(var(--brand))', textDecoration: 'none' }}>{van(p)}</Link>
                     {p.blocking && <span style={{ fontSize: 12, fontWeight: 600, color: 'rgb(var(--error))' }}>{t('problem.blocking')}</span>}
                   </span>
-                  <IssueOwner issueId={p.id} locale={locale} onChange={reload}
+                  <IssueOwner key={`${p.id}:${p.assigned_profile_id ?? ''}:${p.planned_at ?? ''}`} issueId={p.id} locale={locale} onChange={reload}
                     shared={shared} initial={{ assigned_profile_id: p.assigned_profile_id, planned_at: p.planned_at }} />
                 </div>
               ))}
