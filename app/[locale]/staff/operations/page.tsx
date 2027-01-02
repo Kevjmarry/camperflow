@@ -59,8 +59,11 @@ function StatusChip({ label, severity, href }: { label: string; severity: 'criti
         fontWeight: 500,
         borderRadius: '4px',
         padding: '3px 8px',
-        whiteSpace: 'nowrap',
-        flexShrink: 0,
+        // Wraps instead of pushing the page wider: "Problem from a checklist · …" at the largest text size.
+        whiteSpace: 'normal',
+        overflowWrap: 'anywhere',
+        maxWidth: '100%',
+        minWidth: 0,
         ...style,
       }}
     >

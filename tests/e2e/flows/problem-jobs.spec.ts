@@ -185,7 +185,7 @@ test('Operations: my problem is a row on Today; a van-stopping problem with nobo
   const prow = page.locator(`[data-testid="problems-row"][data-issue-id="${issueId}"]`);
   await expect(prow).toBeVisible({ timeout: 60_000 });
   await expect(prow).toHaveAttribute('data-blocking', 'true');
-  await expect(page.getByTestId('problems-group-nobody').locator(`[data-issue-id="${issueId}"]`)).toHaveCount(1);
+  await expect(page.getByTestId('problems-group-nobody').locator(`[data-testid="problems-row"][data-issue-id="${issueId}"]`)).toHaveCount(1);
   await expect(prow.getByTestId('problems-van')).toHaveAttribute('href', `/${LOCALE}/staff/vehicles/${vehicleId}#issues`);
   const overflowP = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflowP).toBeLessThanOrEqual(1);
