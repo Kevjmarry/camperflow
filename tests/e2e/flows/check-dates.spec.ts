@@ -81,6 +81,22 @@ test('Operations: Check dates lists free vans with a price; a booked van is not 
   test.skip(!(await firstFree.count()), 'every demo van is booked on these dates');
   await expect(firstFree.getByTestId('check-dates-price')).not.toBeEmpty();
   const vanId = (await firstFree.getAttribute('data-testid'))!.replace('check-dates-free-', '');
+
+  // Kevin 2027-01-02: the list says what the totals hold (VAT, the fees on every booking), and each
+  // priced van unfolds its costs: the lines add up to the listed price, with km, packages and extras.
+  const priced = box.locator('[data-testid^="check-dates-free-"]').filter({ has: page.getByTestId('check-dates-more') }).first();
+  if (await priced.count()) {
+    await expect(box.getByTestId('check-dates-vat')).toContainText('VAT');
+    await expect(priced.getByTestId('check-dates-lines')).toBeHidden();
+    await priced.getByTestId('check-dates-more-summary').click();
+    await expect(priced.getByTestId('check-dates-lines')).toContainText('Rental');
+    const listed = (await priced.getByTestId('check-dates-price').innerText()).trim();
+    await expect(priced.getByTestId('check-dates-total')).toContainText(listed);
+    const fees = await priced.getByTestId('check-dates-lines').locator('li').count();
+    if (fees > 1) await expect(box.getByTestId('check-dates-vat')).toContainText('fees added to every booking');
+    // Nothing spills sideways on a phone with the costs open.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  }
   const book = firstFree.getByTestId('check-dates-book');
   await expect(book).toHaveAttribute('href', `/${LOCALE}/staff/bookings/new?vehicleId=${vanId}&date=${from}&to=${to}`);
   await book.click();
