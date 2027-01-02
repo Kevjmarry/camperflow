@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { crawlSite } from '@/lib/onboarding/crawlSite';
 import { DOCS_BUCKET, WEBSITE_SUFFIX, docPath, guessKind, isDocLocale } from '@/lib/onboarding/documents';
+import { profileCanSetup } from '@/lib/staff/setupPaths';
 
 // "Set up from your website" (Your documents): reads the company's own public website once and
 // keeps it as stored documents, so everything that reads documents works on it (the settings
@@ -28,10 +29,10 @@ export async function POST(request: NextRequest) {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('company_id, profile_id, role, can_manage, active')
+    .select('company_id, profile_id, role, can_manage, can_setup, active')
     .eq('auth_user_id', user.id)
     .maybeSingle();
-  if (!profile || profile.active === false || (profile.role !== 'admin' && !profile.can_manage)) {
+  if (!profile || profile.active === false || !profileCanSetup(profile) /* 254: set-up rights */) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
   const companyId = profile.company_id as string;

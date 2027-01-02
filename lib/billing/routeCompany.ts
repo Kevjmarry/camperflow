@@ -2,6 +2,7 @@ import Stripe from 'stripe'
 import { createClient } from '@/lib/supabase/server'
 import type { BillingStatus } from './catalog'
 import { isSupportSession } from '@/lib/staff/supportGuard'
+import { profileCanSetup } from '@/lib/staff/setupPaths'
 
 // Shared by the in-app billing routes (checkout, change): the signed-in admin / manager's own
 // company, read under RLS with the user's session (no service key), plus a Stripe client.
@@ -19,9 +20,9 @@ export async function billingCompany(): Promise<{ ok: true; company: BillingComp
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { ok: false, status: 401, error: 'unauthorized' }
   const { data: profile } = await supabase.from('staff_profiles')
-    .select('company_id, role, can_manage').eq('auth_user_id', user.id).maybeSingle()
+    .select('company_id, role, can_manage, can_setup').eq('auth_user_id', user.id).maybeSingle()
   if (!profile?.company_id) return { ok: false, status: 403, error: 'no_profile' }
-  if (profile.role !== 'admin' && !profile.can_manage) return { ok: false, status: 403, error: 'managers_only' }
+  if (!profileCanSetup(profile) /* 254: set-up rights */) return { ok: false, status: 403, error: 'managers_only' }
   if (await isSupportSession(supabase, user.id)) return { ok: false, status: 403, error: 'support_not_allowed' }
 
   const [{ data: status, error: statusError }, { data: company }] = await Promise.all([

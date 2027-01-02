@@ -134,6 +134,24 @@ test('a manager without the tick keeps the daily pages, loses the set-up pages, 
       expect(['42501', 'no rows']).toContain(mail.error?.code ?? ((mail.data ?? []).length ? 'changed' : 'no rows'));
     }
 
+    // Migration 254: the set-up functions refuse too. Each call is made so that it changes nothing
+    // even where 254 is not applied yet (then a manager gets "not found" / "invalid input" instead).
+    const retire = await own.rpc('retire_legal_version', { p_id: '00000000-0000-4000-8000-000000000254' });
+    if (retire.error?.code === 'P0002') {
+      testInfo.annotations.push({ type: 'note', description: 'migration 254 is not applied: function refusals not checked' });
+    } else {
+      expect(retire.error?.code ?? 'no error', 'stopping a legal version').toBe('42501');
+      const template = await own.rpc('publish_contract_template', { p_variant: 'e2e-invalid', p_locale: 'en', p_title: 'x', p_body: 'x' });
+      expect(template.error?.code ?? 'no error', 'publishing a contract template').toBe('42501');
+      const connect = await own.rpc('set_company_connect', { p_account_id: null, p_status: 'e2e-invalid' });
+      expect(connect.error?.code ?? 'no error', 'the card-payment account').toBe('42501');
+      const links = await own.rpc('list_webmaster_links');
+      expect(links.error).toBeNull();
+      expect(links.data ?? [], 'website-setup links are not listed').toHaveLength(0);
+      const addons = await own.rpc('demo_set_addons', { p_online_booking: null, p_digital_contracts: null });
+      expect(addons.error?.code ?? 'no error', 'the demo plan switch').toBe('42501');
+    }
+
     // The Team form has three roles, and only someone with set-up rights can pick Admin.
     await page.goto(`/${LOCALE}/staff/team/new`);
     await expect(page.getByTestId('new-staff-role')).toBeVisible({ timeout: 60_000 });
