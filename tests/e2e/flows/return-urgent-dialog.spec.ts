@@ -40,10 +40,15 @@ test('return with an urgent problem: one honest button that finishes the return'
   await page.goto(`/${LOCALE}/staff/checklists/${tb.returnId}`);
   const finish = page.getByTestId('return-complete-button');
   await expect(finish).toBeVisible({ timeout: 60_000 });
-  await finish.click();
+  // Nothing is missing, and the page has finished loading (a click while the equipment list loads does nothing).
+  await expect(page.getByTestId('checklist-finish-bar')).toHaveAttribute('data-left', '0', { timeout: 30_000 });
+  await page.waitForLoadState('networkidle').catch(() => {});
 
   const dialog = page.getByTestId('return-urgent-dialog');
-  await expect(dialog).toBeVisible({ timeout: 30_000 });
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await finish.click();
+    await expect(dialog).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
   await expect(dialog).toContainText(TITLE);
   await expect(dialog).toContainText('Managers are notified when a problem is flagged');
   await expect(dialog).not.toContainText('Notify now');
