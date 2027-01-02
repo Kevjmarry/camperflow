@@ -321,8 +321,9 @@ export default function StaffMemberPage() {
   const handleRoleChange = (newRole: string) => {
     setFormData({
       ...formData,
-      role: newRole,
-      can_manage: newRole === "admin",
+      // Three roles on the form (253): Staff, Manager (staff + can_manage, set-up tick optional), Admin.
+      role: newRole === "admin" ? "admin" : "staff",
+      can_manage: newRole !== "staff",
     });
   };
 
@@ -346,7 +347,7 @@ export default function StaffMemberPage() {
 
       if (!member) { setIsSaving(false); return; }
 
-      const canManageValue = formData.role === "admin";
+      const canManageValue = formData.role === "admin" || formData.can_manage === true;
       const fullName = `${firstName} ${lastName}`.trim();
 
       if (member.auth_user_id && formData.email !== (member.email ?? "")) {

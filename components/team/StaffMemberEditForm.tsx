@@ -115,7 +115,8 @@ export default function StaffMemberEditForm({
           {t("fields.role")}
         </label>
         <select
-          value={formData.role}
+          data-testid="staff-role"
+          value={formData.role === "admin" ? "admin" : formData.can_manage ? "manager" : "staff"}
           onChange={(e) => onRoleChange(e.target.value)}
           style={{
             width: "100%",
@@ -126,7 +127,9 @@ export default function StaffMemberEditForm({
           }}
         >
           <option value="staff">{t("roles.staff")}</option>
-          <option value="admin">{t("roles.management")}</option>
+          <option value="manager">{t("roles.manager")}</option>
+          {/* 253: only someone with set-up rights can make an admin (the database refuses it too). */}
+          <option value="admin" disabled={!canEditSetup && formData.role !== "admin"}>{t("roles.admin")}</option>
         </select>
       </div>
 

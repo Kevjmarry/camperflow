@@ -1743,7 +1743,9 @@
     },
     "roles": {
       "staff": "Personál",
-      "management": "Vedenie"
+      "management": "Vedenie",
+      "manager": "Manažér",
+      "admin": "Správca"
     },
     "fields": {
       "firstName": "Meno *",
@@ -1981,7 +1983,8 @@
       "enableLogin": "Povoliť prihlásenie (odoslať pozvánku)",
       "enableLoginDescription": "Odoslať e-mailovú pozvánku umožňujúcu tejto osobe prihlásiť sa a nastaviť heslo",
       "removePhoto": "Odstrániť fotografiu",
-      "chooseFile": "Vybrať súbor"
+      "chooseFile": "Vybrať súbor",
+      "roleManager": "Manažér"
     }
   },
   "guestPickup": {

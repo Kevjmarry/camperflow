@@ -59,6 +59,12 @@ test('someone with set-up rights opens the set-up pages, and the Team page offer
   const tick = page.getByTestId('staff-can-setup');
   await expect(tick).toBeVisible({ timeout: 60_000 });
   if (me.role === 'admin') { await expect(tick).toBeChecked(); await expect(tick).toBeDisabled(); }
+  // Three roles (253): Manager is the one the tick is for; an admin always has it.
+  const role = page.getByTestId('staff-role');
+  await expect(role.locator('option')).toHaveText(['Staff', 'Manager', 'Admin']);
+  if (me.role === 'admin') await expect(role).toHaveValue('admin');
+  await page.goto(`/${LOCALE}/staff/team/new`);
+  await expect(page.getByTestId('new-staff-role').locator('option')).toHaveText(['Staff', 'Manager', 'Admin'], { timeout: 60_000 });
 });
 
 test('a manager without the tick keeps the daily pages, loses the set-up pages, and cannot give themselves the tick', async ({ browser, baseURL }, testInfo) => {
@@ -91,6 +97,46 @@ test('a manager without the tick keeps the daily pages, loses the set-up pages, 
     expect((await own.rpc('current_staff_can_setup')).data).toBe(false);
     expect((await own.rpc('current_staff_can_manage')).data).toBe(true);
     expect((await db.rpc('current_staff_can_setup')).data).toBe(true);
+
+    // Migration 253: the database refuses the set-up writes too. Until 253 is applied a manager
+    // without the tick can still update the company row, so that is the probe.
+    const company = await db.from('companies').select('name').eq('id', DEMO_COMPANY_ID).single();
+    const companyWrite = await own.from('companies').update({ name: company.data!.name }).eq('id', DEMO_COMPANY_ID).select('id');
+    expect(companyWrite.error).toBeNull();
+    if ((companyWrite.data ?? []).length > 0) {
+      testInfo.annotations.push({ type: 'note', description: 'migration 253 is not applied: database refusals not checked' });
+    } else {
+      const before = await db.from('company_settings').select('staff_time_off_approval, driver_min_age').eq('id', DEMO_COMPANY_ID).single();
+      expect(before.error).toBeNull();
+      try {
+        // A daily switch (Team page) still saves.
+        const daily = await own.from('company_settings').update({ staff_time_off_approval: !before.data!.staff_time_off_approval }).eq('id', DEMO_COMPANY_ID).select('id');
+        expect(daily.error, 'a daily switch').toBeNull();
+        expect(daily.data ?? []).toHaveLength(1);
+        // A set-up value does not.
+        const setup = await own.from('company_settings').update({ driver_min_age: before.data!.driver_min_age === 25 ? 26 : 25 }).eq('id', DEMO_COMPANY_ID).select('id');
+        expect(setup.error?.code ?? 'no error', 'a set-up value in company settings').toBe('42501');
+      } finally {
+        await db.from('company_settings').update({ staff_time_off_approval: before.data!.staff_time_off_approval, driver_min_age: before.data!.driver_min_age }).eq('id', DEMO_COMPANY_ID);
+      }
+      // Prices and extras: refused.
+      const extra = await own.from('extras').insert({ company_id: DEMO_COMPANY_ID, name: 'e2e 253 must be refused' }).select('id');
+      expect(extra.error?.code ?? 'no error', 'adding an extra').toBe('42501');
+      if (extra.data?.[0]) await db.from('extras').delete().eq('id', extra.data[0].id).eq('company_id', DEMO_COMPANY_ID);
+      // Team: no new admin, and no touching the e-mail of someone with set-up rights.
+      const admin = await own.from('staff_profiles').insert({ company_id: DEMO_COMPANY_ID, name: 'E2E 253', first_name: 'E2E', last_name: '253', role: 'admin', can_manage: true, active: false }).select('profile_id');
+      expect(admin.error?.code ?? 'no error', 'adding an admin').toBe('42501');
+      if (admin.data?.[0]) await db.from('staff_profiles').delete().eq('profile_id', admin.data[0].profile_id).eq('company_id', DEMO_COMPANY_ID);
+      const mine = await db.from('staff_profiles').select('email').eq('profile_id', me.profile_id).single();
+      const mail = await own.from('staff_profiles').update({ email: 'e2e-253-refused@example.invalid' }).eq('profile_id', me.profile_id).select('profile_id');
+      if (!mail.error) await db.from('staff_profiles').update({ email: mine.data!.email }).eq('profile_id', me.profile_id).eq('company_id', DEMO_COMPANY_ID);
+      expect(mail.error?.code ?? 'no error', 'changing the e-mail of someone with set-up rights').toBe('42501');
+    }
+
+    // The Team form has three roles, and only someone with set-up rights can pick Admin.
+    await page.goto(`/${LOCALE}/staff/team/new`);
+    await expect(page.getByTestId('new-staff-role')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('new-staff-role').locator('option')).toHaveText(['Staff', 'Manager']);
 
     // A set-up page shows the note instead of the page.
     await page.goto(`/${LOCALE}/staff/pricing`);

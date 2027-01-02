@@ -1743,7 +1743,9 @@
     },
     "roles": {
       "staff": "Staff",
-      "management": "Management"
+      "management": "Management",
+      "manager": "Manager",
+      "admin": "Admin"
     },
     "fields": {
       "firstName": "First name *",
@@ -1981,7 +1983,8 @@
       "enableLogin": "Enable login (send invite)",
       "enableLoginDescription": "Send an email invitation allowing this person to log in and set their password",
       "removePhoto": "Remove photo",
-      "chooseFile": "Choose file"
+      "chooseFile": "Choose file",
+      "roleManager": "Manager"
     }
   },
   "guestPickup": {

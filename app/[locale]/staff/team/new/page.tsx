@@ -8,17 +8,19 @@ import { hint } from '@/lib/ui/hint'
 import BackLink from "@/components/staff/BackLink";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
+import { profileCanSetup } from "@/lib/staff/setupPaths";
 
 interface StaffProfile {
   company_id: string;
   role: string;
   can_manage: boolean;
+  can_setup?: boolean | null;
 }
 
 interface FormData {
   first_name: string;
   last_name: string;
-  role: "staff" | "admin";
+  role: "staff" | "manager" | "admin"; // the form's three roles (253); saved as role + can_manage
   can_clean: boolean;
   can_mechanical: boolean;
   phone: string;
@@ -84,7 +86,7 @@ export default function NewTeamMemberPage() {
 
         const { data: profile } = await supabase
           .from("staff_profiles")
-          .select("company_id, role, can_manage")
+          .select("company_id, role, can_manage, can_setup")
           .eq("auth_user_id", user.id)
           .maybeSingle();
 
@@ -225,7 +227,7 @@ export default function NewTeamMemberPage() {
       }
 
       const name = `${formData.first_name.trim()} ${formData.last_name.trim()}`;
-      const can_manage = formData.role === "admin";
+      const can_manage = formData.role !== "staff";
 
       const createRes = await fetch('/api/staff/team', {
         method: 'POST',
@@ -233,7 +235,7 @@ export default function NewTeamMemberPage() {
         body: JSON.stringify({
           first_name: formData.first_name.trim(),
           last_name: formData.last_name.trim(),
-          role: formData.role,
+          role: formData.role === "admin" ? "admin" : "staff",
           can_manage,
           can_clean: formData.can_clean,
           can_mechanical: formData.can_mechanical,
@@ -564,11 +566,12 @@ export default function NewTeamMemberPage() {
                 </label>
                 <select
                   id="role"
+                  data-testid="new-staff-role"
                   value={formData.role}
                   onChange={(e) =>
                     setFormData({
                       ...formData,
-                      role: e.target.value as "staff" | "admin",
+                      role: e.target.value as "staff" | "manager" | "admin",
                     })
                   }
                   className="input"
@@ -576,7 +579,9 @@ export default function NewTeamMemberPage() {
                   style={{ cursor: submitting ? "not-allowed" : "pointer" }}
                 >
                   <option value="staff">{t("form.roleStaff")}</option>
-                  <option value="admin">{t("form.roleAdmin")}</option>
+                  <option value="manager">{t("form.roleManager")}</option>
+                  {/* 253: only someone with set-up rights can add an admin (the database refuses it too). */}
+                  {profileCanSetup(staffProfile) && <option value="admin">{t("form.roleAdmin")}</option>}
                 </select>
               </div>
 

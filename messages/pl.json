@@ -1743,7 +1743,9 @@
     },
     "roles": {
       "staff": "Pracownik",
-      "management": "Zarządzanie"
+      "management": "Zarządzanie",
+      "manager": "Menedżer",
+      "admin": "Administrator"
     },
     "fields": {
       "firstName": "Imię *",
@@ -1981,7 +1983,8 @@
       "enableLogin": "Włącz logowanie (wyślij zaproszenie)",
       "enableLoginDescription": "Wyślij zaproszenie e-mail umożliwiające tej osobie zalogowanie się i ustawienie hasła",
       "removePhoto": "Usuń zdjęcie",
-      "chooseFile": "Wybierz plik"
+      "chooseFile": "Wybierz plik",
+      "roleManager": "Menedżer"
     }
   },
   "guestPickup": {
