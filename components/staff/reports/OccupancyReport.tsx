@@ -109,11 +109,11 @@ export default function OccupancyReport({ today: companyToday }: { today?: strin
       <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
           {t('from')}
-          <input className="input" type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} data-testid="occ-from" />
+          <input className="input" type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} data-testid="occ-from" data-date-range="occupancy" />
         </label>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
           {t('to')}
-          <input className="input" type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} data-testid="occ-to" />
+          <input className="input" type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} data-testid="occ-to" data-date-range="occupancy" />
         </label>
       </div>
 

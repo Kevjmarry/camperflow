@@ -7,6 +7,7 @@ import { hint } from "@/lib/ui/hint";
 import { createClient } from "@/lib/supabase/client";
 import { loadPricingData } from "@/lib/booking/loadPricing";
 import { quote, formatMoney, localName, chargeBookable, type PricingData } from "@/lib/booking/pricing";
+import { registerDateMarks, type DayMark } from "@/lib/ui/dateMarks";
 
 // Usability audit PR 5 (Kevin 2026-12-31): "is a van free on these dates, and what does it cost?"
 // answered in one place. Free vans come from the company's own bookings and closed dates (RLS +
@@ -21,6 +22,8 @@ interface Detail { lines: Cost[]; total: string; fees: string[]; km: string | nu
 interface Row { van: Van; state: "free" | "booked" | "closed"; price: string | null; note: string | null; detail: Detail | null }
 
 const ACTIVE = ["draft", "confirmed", "blocked", "on_rent"];
+/** The calendar marks key (lib/ui/dateMarks.ts): date fields with data-date-marks of this name show free vans per day. */
+export const VANS_FREE_MARKS = "vans-free";
 
 function addDays(d: string, n: number): string {
   const [y, m, day] = d.split("-").map(Number);
@@ -41,6 +44,7 @@ export default function CheckDates({ companyId, locale, onPick, open: startOpen 
 }) {
   const t = useTranslations("staffCheckDates");
   const th = useTranslations("hints");
+  const tp = useTranslations("datePop");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [result, setResult] = useState<{ key: string; rows: Row[] } | null>(null);
@@ -64,6 +68,41 @@ export default function CheckDates({ companyId, locale, onPick, open: startOpen 
     });
     return () => { alive = false; };
   }, [companyId]);
+
+  // Calendar marks (Kevin 2027-01-02): how many vans are free on each day, before dates are picked.
+  // Night rule: a van is taken from its pickup day up to (not including) its return day, by the
+  // company's own clock. Own company only (company_id on top of RLS).
+  const tz = pricing?.rules?.timezone || undefined;
+  useEffect(() => {
+    if (!companyId) return;
+    const localDay = (isoStr: string) => new Date(isoStr).toLocaleDateString("en-CA", tz ? { timeZone: tz } : undefined);
+    return registerDateMarks(VANS_FREE_MARKS, async (fromDay, toDay) => {
+      const supabase = createClient();
+      const startIso = new Date(`${addDays(fromDay, -1)}T00:00:00Z`).toISOString();
+      const endIso = new Date(`${addDays(toDay, 2)}T00:00:00Z`).toISOString();
+      const [{ data: vans }, { data: busy }, { data: closed }] = await Promise.all([
+        supabase.from("vehicles").select("id").eq("company_id", companyId).eq("lifecycle_status", "active"),
+        supabase.from("bookings").select("vehicle_id, pickup_at, return_at").eq("company_id", companyId).in("status", ACTIVE)
+          .not("vehicle_id", "is", null).lt("pickup_at", endIso).gt("return_at", startIso),
+        supabase.from("vehicle_blocks").select("vehicle_id, start_at, end_at").eq("company_id", companyId)
+          .lt("start_at", endIso).gt("end_at", startIso),
+      ]);
+      const ids = new Set(((vans ?? []) as { id: string }[]).map((v) => v.id));
+      const spans = [
+        ...((busy ?? []) as { vehicle_id: string; pickup_at: string; return_at: string }[]).map((b) => ({ id: b.vehicle_id, a: localDay(b.pickup_at), b: localDay(b.return_at) })),
+        ...((closed ?? []) as { vehicle_id: string; start_at: string; end_at: string }[]).map((b) => ({ id: b.vehicle_id, a: localDay(b.start_at), b: localDay(b.end_at) })),
+      ].filter((s) => ids.has(s.id));
+      const out: Record<string, DayMark> = {};
+      const today = localToday();
+      for (let d = fromDay; d <= toDay; d = addDays(d, 1)) {
+        if (d < today) continue;
+        const taken = new Set(spans.filter((s) => s.a <= d && (d < s.b || s.a === s.b)).map((s) => s.id));
+        const n = ids.size - taken.size;
+        out[d] = { tone: n <= 0 ? "none" : n === 1 && ids.size > 1 ? "low" : "free", label: n <= 0 ? tp("noneFree") : tp("vansFree", { n }) };
+      }
+      return out;
+    });
+  }, [companyId, tz, tp]);
 
   useEffect(() => {
     if (!companyId || !from || !to || to <= from || pricing === undefined) return;
@@ -168,12 +207,12 @@ export default function CheckDates({ companyId, locale, onPick, open: startOpen 
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)", alignItems: "flex-end" }}>
           <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>
             {t("from")}
-            <input type="date" className="input" value={from} min={localToday()} data-testid="check-dates-from"
+            <input type="date" className="input" value={from} min={localToday()} data-testid="check-dates-from" data-date-range="check-dates" data-date-marks={VANS_FREE_MARKS}
               onChange={(e) => { const v = e.target.value; setFrom(v); if (v && (!to || to <= v)) setTo(addDays(v, 3)); }} />
           </label>
           <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>
             {t("to")}
-            <input type="date" className="input" value={to} min={from ? addDays(from, 1) : undefined} data-testid="check-dates-to"
+            <input type="date" className="input" value={to} min={from ? addDays(from, 1) : undefined} data-testid="check-dates-to" data-date-range="check-dates" data-date-marks={VANS_FREE_MARKS}
               onChange={(e) => setTo(e.target.value)} />
           </label>
         </div>

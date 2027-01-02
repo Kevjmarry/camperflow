@@ -192,12 +192,12 @@ export default function EarningsReport({ today }: { today?: string } = {}) {
             <>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
                 {t('from')}
-                <input type="date" className="input" data-testid="reports-from" value={customFrom}
+                <input type="date" className="input" data-testid="reports-from" data-date-range="reports" value={customFrom}
                   onChange={(e) => { setCustomFrom(e.target.value); if (e.target.value && e.target.value <= customTo) setPeriod({ kind: 'custom', from: e.target.value, to: customTo }) }} />
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
                 {t('to')}
-                <input type="date" className="input" data-testid="reports-to" value={customTo} min={customFrom}
+                <input type="date" className="input" data-testid="reports-to" data-date-range="reports" value={customTo} min={customFrom}
                   onChange={(e) => { setCustomTo(e.target.value); if (e.target.value && e.target.value >= customFrom) setPeriod({ kind: 'custom', from: customFrom, to: e.target.value }) }} />
               </label>
             </>

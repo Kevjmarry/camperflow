@@ -9765,5 +9765,23 @@
     "title": "Ta strona jest dla osób, które mogą edytować ustawienia",
     "body": "Twoje konto nie ma zaznaczonego „Może edytować ustawienia i ceny”. Administrator może to włączyć na stronie Zespół.",
     "back": "Wróć do Operacji"
+  },
+  "datePop": {
+    "year": "Rok",
+    "title": "Wybierz datę",
+    "titleRange": "Wybierz daty",
+    "prev": "Poprzedni miesiąc",
+    "next": "Następny miesiąc",
+    "today": "Dziś",
+    "clear": "Wyczyść",
+    "close": "Zamknij",
+    "pickStart": "Wybierz pierwszy dzień",
+    "pickEnd": "Teraz wybierz ostatni dzień",
+    "nights": "{n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}",
+    "legendFree": "wolne pojazdy",
+    "legendLow": "ostatni wolny pojazd",
+    "legendNone": "nic wolnego",
+    "vansFree": "{n, plural, one {# wolny pojazd} few {# wolne pojazdy} many {# wolnych pojazdów} other {# wolnego pojazdu}}",
+    "noneFree": "nic wolnego"
   }
 }

@@ -9765,5 +9765,23 @@
     "title": "Diese Seite ist für Personen, die die Einrichtung bearbeiten dürfen",
     "body": "Ihr Login hat das Häkchen „Darf Einrichtung und Preise bearbeiten“ nicht. Ein Admin kann es auf der Team-Seite für Sie einschalten.",
     "back": "Zurück zum Betrieb"
+  },
+  "datePop": {
+    "year": "Jahr",
+    "title": "Datum wählen",
+    "titleRange": "Zeitraum wählen",
+    "prev": "Vorheriger Monat",
+    "next": "Nächster Monat",
+    "today": "Heute",
+    "clear": "Löschen",
+    "close": "Schließen",
+    "pickStart": "Ersten Tag wählen",
+    "pickEnd": "Jetzt den letzten Tag wählen",
+    "nights": "{n, plural, one {# Nacht} other {# Nächte}}",
+    "legendFree": "Fahrzeuge frei",
+    "legendLow": "ein Fahrzeug übrig",
+    "legendNone": "nichts frei",
+    "vansFree": "{n, plural, one {# Fahrzeug frei} other {# Fahrzeuge frei}}",
+    "noneFree": "nichts frei"
   }
 }

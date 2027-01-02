@@ -9765,5 +9765,23 @@
     "title": "Tato stránka je pro lidi, kteří mohou upravovat nastavení",
     "body": "Vaše přihlášení nemá zaškrtnuto „Může upravovat nastavení a ceny“. Administrátor vám to může zapnout na stránce Tým.",
     "back": "Zpět na Provoz"
+  },
+  "datePop": {
+    "year": "Rok",
+    "title": "Vyberte datum",
+    "titleRange": "Vyberte data",
+    "prev": "Předchozí měsíc",
+    "next": "Další měsíc",
+    "today": "Dnes",
+    "clear": "Vymazat",
+    "close": "Zavřít",
+    "pickStart": "Vyberte první den",
+    "pickEnd": "Teď vyberte poslední den",
+    "nights": "{n, plural, one {# noc} few {# noci} other {# nocí}}",
+    "legendFree": "volné vozy",
+    "legendLow": "poslední volný vůz",
+    "legendNone": "nic volného",
+    "vansFree": "{n, plural, one {# volný vůz} few {# volné vozy} other {# volných vozů}}",
+    "noneFree": "nic volného"
   }
 }

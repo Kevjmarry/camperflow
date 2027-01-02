@@ -643,7 +643,7 @@ export default function NewBookingPage() {
                     name="pickup_at"
                     type="datetime-local"
                     className="input"
-                    value={formData.pickup_at}
+                    value={formData.pickup_at} data-date-range="booking-new" data-date-marks="vans-free"
                     onChange={handleChange}
                     required
                     style={{ width: "100%" }}
@@ -659,7 +659,7 @@ export default function NewBookingPage() {
                     name="return_at"
                     type="datetime-local"
                     className="input"
-                    value={formData.return_at}
+                    value={formData.return_at} data-date-range="booking-new" data-date-marks="vans-free"
                     onChange={handleChange}
                     required
                     style={{ width: "100%" }}

@@ -153,11 +153,11 @@ export default function StayLinks({ companyId, isAdmin, vehicles, pricing, local
                   </select>
                 </label>
                 <label style={label}>{t("pickup")}
-                  <input className="input" type="date" data-testid="stay-pickup" min={todayIso()} value={pickup}
+                  <input className="input" type="date" data-testid="stay-pickup" data-date-range="stay-link" min={todayIso()} value={pickup}
                     onChange={(e) => { setPickup(e.target.value); if (ret && e.target.value >= ret) setRet(""); }} />
                 </label>
                 <label style={label}>{t("return")}
-                  <input className="input" type="date" data-testid="stay-return" min={pickup || todayIso()} value={ret} onChange={(e) => setRet(e.target.value)} />
+                  <input className="input" type="date" data-testid="stay-return" data-date-range="stay-link" min={pickup || todayIso()} value={ret} onChange={(e) => setRet(e.target.value)} />
                 </label>
                 <label style={label}>{t(perDay ? "priceDay" : "priceNight")}
                   <input className="input" inputMode="decimal" data-testid="stay-price" value={price}

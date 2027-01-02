@@ -9765,5 +9765,23 @@
     "title": "This page is for people who can edit set-up",
     "body": "Your login does not have the “Can edit set-up and prices” tick. An admin can switch it on for you on the Team page.",
     "back": "Back to Operations"
+  },
+  "datePop": {
+    "year": "Year",
+    "title": "Choose a date",
+    "titleRange": "Choose the dates",
+    "prev": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "clear": "Clear",
+    "close": "Close",
+    "pickStart": "Pick the first day",
+    "pickEnd": "Now pick the last day",
+    "nights": "{n, plural, one {# night} other {# nights}}",
+    "legendFree": "vans free",
+    "legendLow": "one van left",
+    "legendNone": "nothing free",
+    "vansFree": "{n, plural, one {# van free} other {# vans free}}",
+    "noneFree": "nothing free"
   }
 }

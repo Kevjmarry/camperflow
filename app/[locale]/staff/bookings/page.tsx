@@ -1539,7 +1539,7 @@ setDateFrom('');
                   <input
                     type="datetime-local"
                     className="input"
-                    value={blockModal.startAt}
+                    value={blockModal.startAt} data-date-range="block-dates"
                     onChange={e => setBlockModal(m => m && ({ ...m, startAt: e.target.value }))}
                     style={{ width: '100%' }}
                   />
@@ -1549,7 +1549,7 @@ setDateFrom('');
                   <input
                     type="datetime-local"
                     className="input"
-                    value={blockModal.endAt}
+                    value={blockModal.endAt} data-date-range="block-dates"
                     onChange={e => setBlockModal(m => m && ({ ...m, endAt: e.target.value }))}
                     style={{ width: '100%' }}
                   />

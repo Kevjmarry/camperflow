@@ -112,11 +112,11 @@ export default function VehicleAttention({ vehicleId, companyId, canManage, prob
           onSubmit={(e) => { e.preventDefault(); void saveClosed(); }}>
           <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>
             {t("closeFrom")}
-            <input type="date" className="input" value={from} onChange={(e) => { setFrom(e.target.value); if (!to || to < e.target.value) setTo(e.target.value); }} required data-testid="vehicle-close-from" />
+            <input type="date" className="input" value={from} onChange={(e) => { setFrom(e.target.value); if (!to || to < e.target.value) setTo(e.target.value); }} required data-testid="vehicle-close-from" data-date-range="vehicle-close" />
           </label>
           <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>
             {t("closeTo")}
-            <input type="date" className="input" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} required data-testid="vehicle-close-to" />
+            <input type="date" className="input" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} required data-testid="vehicle-close-to" data-date-range="vehicle-close" />
           </label>
           <button type="submit" className="btn btn-primary" disabled={busy || !from || !to || to < from} data-testid="vehicle-close-save">{t("save")}</button>
         </form>

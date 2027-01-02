@@ -30,12 +30,12 @@ export default function PayPeriodPicker({ value, onChange, today, testid }: {
         )}
         <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 14 }}>
           {t('from')}
-          <input className="input" type="date" value={value.from} data-testid={`${testid}-from`}
+          <input className="input" type="date" value={value.from} data-date-range="pay-period" data-testid={`${testid}-from`}
             onChange={(e) => e.target.value && onChange({ kind: 'custom', from: e.target.value, to: value.to < e.target.value ? e.target.value : value.to })} />
         </label>
         <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 14 }}>
           {t('to')}
-          <input className="input" type="date" value={value.to} data-testid={`${testid}-to`}
+          <input className="input" type="date" value={value.to} data-date-range="pay-period" data-testid={`${testid}-to`}
             onChange={(e) => e.target.value && onChange({ kind: 'custom', from: value.from > e.target.value ? e.target.value : value.from, to: e.target.value })} />
         </label>
         {value.kind !== 'custom' && (

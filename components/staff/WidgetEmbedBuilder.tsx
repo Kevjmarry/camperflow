@@ -187,11 +187,11 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
         <div style={{ ...row, marginBottom: 'var(--space-2)' }}>
           <label style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 2 }}>
             {t('datesFrom')}
-            <input type="date" className="input" value={from} disabled={!enabled} data-testid="embed-from" onChange={(e) => setFrom(e.target.value)} />
+            <input type="date" className="input" value={from} disabled={!enabled} data-testid="embed-from" data-date-range="embed" onChange={(e) => setFrom(e.target.value)} />
           </label>
           <label style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 2 }}>
             {t('datesTo')}
-            <input type="date" className="input" value={to} min={from || undefined} disabled={!enabled} data-testid="embed-to" onChange={(e) => setTo(e.target.value)} />
+            <input type="date" className="input" value={to} min={from || undefined} disabled={!enabled} data-testid="embed-to" data-date-range="embed" onChange={(e) => setTo(e.target.value)} />
           </label>
           <span className="helper-text" style={{ flex: '1 1 200px' }}>{t('datesHelp')}</span>
         </div>

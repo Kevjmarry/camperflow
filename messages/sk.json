@@ -9765,5 +9765,23 @@
     "title": "Táto stránka je pre ľudí, ktorí môžu upravovať nastavenia",
     "body": "Vaše prihlásenie nemá zaškrtnuté „Môže upravovať nastavenia a ceny“. Administrátor vám to môže zapnúť na stránke Tím.",
     "back": "Späť na Prevádzku"
+  },
+  "datePop": {
+    "year": "Rok",
+    "title": "Vyberte dátum",
+    "titleRange": "Vyberte dátumy",
+    "prev": "Predchádzajúci mesiac",
+    "next": "Nasledujúci mesiac",
+    "today": "Dnes",
+    "clear": "Vymazať",
+    "close": "Zavrieť",
+    "pickStart": "Vyberte prvý deň",
+    "pickEnd": "Teraz vyberte posledný deň",
+    "nights": "{n, plural, one {# noc} few {# noci} other {# nocí}}",
+    "legendFree": "voľné vozidlá",
+    "legendLow": "posledné voľné vozidlo",
+    "legendNone": "nič voľné",
+    "vansFree": "{n, plural, one {# voľné vozidlo} few {# voľné vozidlá} other {# voľných vozidiel}}",
+    "noneFree": "nič voľné"
   }
 }
