@@ -70,9 +70,12 @@ test('start page: booking code + email opens the booking', async ({ page }) => {
 
 test('start page: wrong email shows an error and stays on the page', async ({ page }) => {
   await page.goto(`/${LOCALE}`);
-  await page.locator('#bookingCode').fill(tb.bookingNumber);
-  await page.locator('#guestEmail').fill('someone.else@example.com');
-  await page.locator('form button[type="submit"]').click();
-  await expect(page.getByRole('alert').filter({ hasText: NOT_FOUND_TEXT })).toBeVisible({ timeout: 60_000 });
+  // Same as above: a tap before the form hydrates reloads the page, so fill + tap again until it answers.
+  await expect(async () => {
+    await page.locator('#bookingCode').fill(tb.bookingNumber);
+    await page.locator('#guestEmail').fill('someone.else@example.com');
+    await page.locator('form button[type="submit"]').click();
+    await expect(page.getByRole('alert').filter({ hasText: NOT_FOUND_TEXT })).toBeVisible({ timeout: 15_000 });
+  }).toPass({ timeout: 75_000 });
   await expect(page).not.toHaveURL(/\/guest/);
 });

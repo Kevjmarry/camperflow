@@ -54,8 +54,10 @@ test('off: a manager sees only the switch; switching it on shows the list', asyn
   const box = page.getByTestId('workshop-jobs');
   await expect(box).toHaveAttribute('data-on', 'false', { timeout: 60_000 });
   await expect(box.getByTestId('workshop-add')).toHaveCount(0);
-  await box.getByTestId('workshop-switch').check();
-  await expect(box).toHaveAttribute('data-on', 'true');
+  // click, not check(): the tick shows only after the database has saved it.
+  await box.getByTestId('workshop-switch').click();
+  await expect(box).toHaveAttribute('data-on', 'true', { timeout: 30_000 });
+  await expect(box.getByTestId('workshop-switch')).toBeChecked();
   await expect(box.getByTestId('workshop-add')).toBeVisible({ timeout: 30_000 });
   await expect.poll(async () => (await db.from('company_settings').select('workshop_jobs_enabled').eq('id', DEMO_COMPANY_ID).single()).data?.workshop_jobs_enabled).toBe(true);
 });

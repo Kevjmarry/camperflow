@@ -79,6 +79,9 @@ test('Check dates: one calendar for pickup and return, with free vans on each da
   // Opened from the return field: the stay is shown, and the next click sets the end.
   const again = await openCalendar(page, box.getByTestId('check-dates-to'));
   await expect(again).toHaveAttribute('data-phase', 'end');
+  // On a phone screen the calendar opens in the middle, maybe right under the mouse: a day under the
+  // mouse is shown as the possible end. Move it away to see the chosen stay.
+  await page.mouse.move(0, 0);
   await expect(again.getByTestId(`date-pop-day-${from}`)).toHaveAttribute('data-selected', 'true');
   await expect(again.getByTestId(`date-pop-day-${to}`)).toHaveAttribute('data-selected', 'true');
   await expect(again.locator('[data-in-range="true"]')).toHaveCount(2);
@@ -104,9 +107,14 @@ test('New booking: the calendar sets the day and keeps the time', async ({ page 
   await page.goto(`/${LOCALE}/staff/bookings/new`);
   const pickup = page.locator('input[name="pickup_at"]');
   const ret = page.locator('input[name="return_at"]');
-  await expect(pickup).toHaveValue(/T\d{2}:\d{2}/, { timeout: 60_000 });
-  const pickupTime = (await pickup.inputValue()).slice(11, 16);
-  const returnTime = (await ret.inputValue()).slice(11, 16);
+  // The company's usual times fill both fields; a company without them (Alpine Demo B) starts with
+  // empty fields, and the calendar then uses 12:00.
+  const { data: usual, error } = await db.from('company_settings').select('pickup_time, dropoff_time').eq('id', DEMO_COMPANY_ID).single();
+  expect(error).toBeNull();
+  const pickupTime = usual!.pickup_time?.slice(0, 5) ?? '12:00';
+  const returnTime = usual!.dropoff_time?.slice(0, 5) ?? '12:00';
+  await expect(pickup).toHaveValue(usual!.pickup_time ? new RegExp(`T${pickupTime}$`) : '', { timeout: 60_000 });
+  await expect(ret).toHaveValue(usual!.dropoff_time ? new RegExp(`T${returnTime}$`) : '', { timeout: 60_000 });
 
   const pop = await openCalendar(page, pickup);
   await showMonth(pop, from);
