@@ -84,10 +84,13 @@ export default function WorkshopJobs({ companyId, locale, shared }: { companyId:
   if (!on && !me!.manager) return null
 
   const flip = async (next: boolean) => {
+    // Saved first, shown after: the list is read only once the database has the switch on, and a
+    // save the database did not take (no row changed) is not shown as done.
     setError('')
+    const { data, error: e } = await supabase.from('company_settings').update({ workshop_jobs_enabled: next }).eq('id', companyId).select('id')
+    if (e || !data?.length) { setError(t('saveFailed')); return }
     setOn(next)
-    const { error: e } = await supabase.from('company_settings').update({ workshop_jobs_enabled: next }).eq('id', companyId)
-    if (e) { setOn(!next); setError(t('saveFailed')) }
+    reload()
   }
 
   const change = async (id: string, patch: Record<string, unknown>) => {
@@ -253,7 +256,7 @@ export default function WorkshopJobs({ companyId, locale, shared }: { companyId:
                 <button type="button" className="btn btn-primary" data-testid="workshop-take" disabled={busy === j.id} {...hint(th('wsTake'))}
                   onClick={() => change(j.id, { assigned_profile_id: me!.profile_id, planned_at: fromLocalInput(whenValue) })}>{t('take')}</button>
               )}
-              {mine && whenValue !== toLocalInput(j.planned_at) && (
+              {(mine || (me!.manager && !!j.assigned_profile_id)) && whenValue !== toLocalInput(j.planned_at) && (
                 <button type="button" className="btn btn-primary" data-testid="workshop-save-when" disabled={busy === j.id}
                   onClick={() => change(j.id, { planned_at: fromLocalInput(whenValue) })}>{t('saveWhen')}</button>
               )}

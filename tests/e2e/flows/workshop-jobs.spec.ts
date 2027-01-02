@@ -137,6 +137,17 @@ test('the database: a job needs a vehicle, and goes only to a mechanic or manage
   expect(noVehicle.error?.code ?? 'no error').toBe('23514');
   const stranger = await db.from('workshop_jobs').insert({ company_id: DEMO_COMPANY_ID, title: `${TITLE} stranger`, customer_vehicle: 'Test van', assigned_profile_id: '00000000-0000-4000-8000-0000000000aa' }).select('id');
   expect(stranger.error, 'a person outside the company').not.toBeNull();
+  // The vehicle cannot be taken off a job afterwards.
+  const { data: van } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).eq('lifecycle_status', 'active').limit(1);
+  if (van?.length) {
+    const own = await db.from('workshop_jobs').insert({ company_id: DEMO_COMPANY_ID, title: `${TITLE} own van`, vehicle_id: van[0].id }).select('id').single();
+    expect(own.error).toBeNull();
+    const strip = await db.from('workshop_jobs').update({ vehicle_id: null }).eq('id', own.data!.id).eq('company_id', DEMO_COMPANY_ID).select('id');
+    expect(strip.error?.code ?? 'no error', 'taking the vehicle off a job').toBe('23514');
+    const finish = await db.from('workshop_jobs').update({ done: true }).eq('id', own.data!.id).eq('company_id', DEMO_COMPANY_ID).select('done_at');
+    expect(finish.error).toBeNull();
+    expect(finish.data?.[0]?.done_at).toBeTruthy();
+  }
   const { data: cleaner } = await db.from('staff_profiles').select('profile_id').eq('company_id', DEMO_COMPANY_ID).eq('active', true)
     .eq('role', 'staff').eq('can_manage', false).eq('can_mechanical', false).limit(1);
   if (cleaner?.length) {
@@ -154,12 +165,11 @@ test('staff who are not mechanics see no workshop jobs', async ({ browser, baseU
   try {
     await page.goto(`/${LOCALE}/staff/problems`);
     await expect(page.getByTestId('problems-page')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
-    const mechanic = await page.evaluate(() => !!document.querySelector('[data-testid="workshop-jobs"]'));
     // The borrowed login may or may not have the Mechanical tick: the list follows it exactly.
     const { data: nm } = await db.from('staff_profiles').select('can_mechanical, email').eq('company_id', DEMO_COMPANY_ID).eq('email', process.env.E2E_NONMANAGER_EMAIL!).maybeSingle();
     if (nm) {
       if (nm.can_mechanical) await expect(page.getByTestId('workshop-jobs')).toBeVisible({ timeout: 30_000 });
-      else { await page.waitForTimeout(3_000); expect(mechanic).toBe(false); await expect(page.getByTestId('workshop-jobs')).toHaveCount(0); }
+      else { await page.waitForTimeout(3_000); await expect(page.getByTestId('workshop-jobs')).toHaveCount(0); }
     }
   } finally { await ctx.close(); }
 });

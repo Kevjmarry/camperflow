@@ -82,8 +82,14 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM public.vehicles v WHERE v.id = NEW.vehicle_id AND v.company_id = NEW.company_id) THEN
       RAISE EXCEPTION 'The van is not in this company' USING ERRCODE = '23514';
     END IF;
-  ELSIF NEW.customer_vehicle IS NULL AND (TG_OP = 'INSERT' OR OLD.vehicle_id IS NULL) THEN
-    -- (an own van deleted later leaves vehicle_id empty: that row may still be edited)
+  ELSIF NEW.customer_vehicle IS NULL AND (
+          TG_OP = 'INSERT'
+          OR OLD.customer_vehicle IS NOT NULL
+          OR (OLD.vehicle_id IS NOT NULL AND EXISTS (SELECT 1 FROM public.vehicles v WHERE v.id = OLD.vehicle_id))
+        ) THEN
+    -- Refused: a new job without a vehicle, or taking the vehicle off a job. Allowed: an own van
+    -- deleted later (ON DELETE SET NULL: the van row is already gone) leaves the job without one,
+    -- and that job can still be edited, finished or removed.
     RAISE EXCEPTION 'A workshop job needs a vehicle' USING ERRCODE = '23514';
   END IF;
 
