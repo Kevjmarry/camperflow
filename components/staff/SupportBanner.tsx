@@ -57,7 +57,7 @@ export default function SupportBanner() {
           {t('banner.leave')}
         </button>
       ) : (
-        <Link href={`/${locale}/staff/support`} className="btn btn-primary" data-testid="support-page-link" style={{ fontSize: 13, padding: '6px 12px', textDecoration: 'none' }}>
+        <Link href={`/${locale}/staff/support`} className="btn btn-primary" data-testid="support-page-link" {...hint(tHint('stSupportPage'))} style={{ fontSize: 13, padding: '6px 12px', textDecoration: 'none' }}>
           {t('banner.open')}
         </Link>
       )}

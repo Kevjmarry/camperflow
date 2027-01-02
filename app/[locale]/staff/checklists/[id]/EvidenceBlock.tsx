@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect, type CSSProperties, type ChangeEvent } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 import type { EvidencePhoto } from './types';
 
 type EvidencePhotos = { general: EvidencePhoto[]; damage: EvidencePhoto[]; id: EvidencePhoto[] };
@@ -81,6 +82,7 @@ function PhotoLightbox({
   onRotate?: (index: number, rotation: number) => void;
 }) {
   const t = useTranslations('checklistDetail');
+  const th = useTranslations('hints');
   const locale = useLocale();
   const [index, setIndex] = useState(initialIndex);
   const total = photos.length;
@@ -214,6 +216,7 @@ function PhotoLightbox({
               onRotate?.(index, next);
             }}
             aria-label={t('lightboxRotateLeft')}
+            {...hint(th('clRotate'))}
             style={navBtn(false)}
           >
             ↺
@@ -226,6 +229,7 @@ function PhotoLightbox({
               onRotate?.(index, next);
             }}
             aria-label={t('lightboxRotateRight')}
+            {...hint(th('clRotate'))}
             style={navBtn(false)}
           >
             ↻
@@ -311,6 +315,7 @@ function PhotoLightbox({
 
 export default function EvidenceBlock({ evidencePhotos, onAdd, onRemove, onRotate, onRetry, canAdd, canRemove, highlight, title, variant }: EvidenceBlockProps) {
   const t = useTranslations('checklistDetail');
+  const th = useTranslations('hints');
   const totalPhotos = evidencePhotos.general.length + evidencePhotos.damage.length + evidencePhotos.id.length;
   const [openChooser, setOpenChooser] = useState<Group | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState>(null);
@@ -520,6 +525,7 @@ export default function EvidenceBlock({ evidencePhotos, onAdd, onRemove, onRotat
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); onRetry?.(group, idx); }}
+                            {...hint(th('clEvidenceRetry'))}
                             style={{
                               fontSize: '8px',
                               color: '#fff',
@@ -539,6 +545,7 @@ export default function EvidenceBlock({ evidencePhotos, onAdd, onRemove, onRotat
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); onRemove(group, idx); }}
+                          {...hint(th('clEvidenceRemove'))}
                           style={{
                             // 28 px tap area (transparent) around the same 16 px badge, same place
                             position: 'absolute',

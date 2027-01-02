@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 import {
   DndContext,
   closestCenter,
@@ -122,6 +123,7 @@ function SortableItem({
   onSaveItem,
   onUpdateField,
 }: SortableItemProps) {
+  const th = useTranslations('hints');
   const {
     attributes,
     listeners,
@@ -221,6 +223,7 @@ function SortableItem({
                   onClick={() => onUpdateField('options', editState.options.filter((_, i) => i !== idx))}
                   disabled={editState.saving}
                   aria-label={t('removeOptionAria')}
+                  {...hint(th('clOptionRemove'))}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgb(var(--error))', padding: '0 6px', fontSize: '16px', lineHeight: 1 }}
                 >
                   ×
@@ -358,6 +361,7 @@ function SortableItem({
       </div>
       <button
         onClick={onStartEdit}
+        {...hint(th('clItemEdit'))}
         disabled={disabled}
         aria-label={t('btnEdit')}
         style={{
@@ -440,6 +444,7 @@ export default function ChecklistItemsEditor({
   onReorderSections,
 }: ChecklistItemsEditorProps) {
   const t = useTranslations('staffChecklistTemplateDetail');
+  const th = useTranslations('hints');
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -684,6 +689,7 @@ export default function ChecklistItemsEditor({
                         >
                           <button
                             onClick={() => onAddItemToSection(sectionDbValue)}
+                            {...hint(th('clItemAdd'))}
                             disabled={addingItem || isBusy}
                             style={{
                               background: 'none',

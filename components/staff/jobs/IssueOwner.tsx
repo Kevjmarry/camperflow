@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import { createClient } from '@/lib/supabase/client'
 import { appNowMs } from '@/lib/time/appNow'
 import { zonedInput, zonedInputToIso } from '@/lib/time/zonedInput'
@@ -45,6 +46,7 @@ export default function IssueOwner({ issueId, locale, onChange, shared, initial 
   shared?: IssueOwnerShared | null; initial?: IssueOwnerState
 }) {
   const t = useTranslations('staffJobs.problem')
+  const th = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
   const company = useTheme().company
   const companyId = company?.id
@@ -135,10 +137,10 @@ export default function IssueOwner({ issueId, locale, onChange, shared, initial 
           <input type="datetime-local" className="input" aria-label={t('whenLabel')} data-testid="issue-when" value={whenValue}
             onChange={(e) => setWhen(e.target.value)} style={{ maxWidth: 220 }} />
           {canTake && (
-            <button type="button" className="btn btn-primary" disabled={busy} data-testid="issue-take" onClick={() => save(me.profile_id)}>{t('take')}</button>
+            <button type="button" className="btn btn-primary" disabled={busy} data-testid="issue-take" {...hint(th('tmIssueTake'))} onClick={() => save(me.profile_id)}>{t('take')}</button>
           )}
           {mine && (
-            <button type="button" className="btn" disabled={busy} data-testid="issue-move" onClick={() => save(me.profile_id)}>{t('move')}</button>
+            <button type="button" className="btn" disabled={busy} data-testid="issue-move" {...hint(th('tmIssueMove'))} onClick={() => save(me.profile_id)}>{t('move')}</button>
           )}
           {me.manager && (
             <>
@@ -147,14 +149,14 @@ export default function IssueOwner({ issueId, locale, onChange, shared, initial 
                 <option value="">{t('givePerson')}</option>
                 {people.filter((x) => x.profile_id !== owner).map((x) => <option key={x.profile_id} value={x.profile_id}>{x.name || x.email || '?'}</option>)}
               </select>
-              <button type="button" className="btn" disabled={busy || !who} data-testid="issue-give" onClick={() => save(who)}>{t('give')}</button>
+              <button type="button" className="btn" disabled={busy || !who} data-testid="issue-give" {...hint(th('tmIssueGive'))} onClick={() => save(who)}>{t('give')}</button>
             </>
           )}
         </div>
       )}
       {canDrop && (
         <div>
-          <button type="button" className="btn btn-secondary" disabled={busy} data-testid="issue-drop" onClick={() => save(null)}>{mine ? t('cantDo') : t('unassign')}</button>
+          <button type="button" className="btn btn-secondary" disabled={busy} data-testid="issue-drop" {...hint(th('tmIssueDrop'))} onClick={() => save(null)}>{mine ? t('cantDo') : t('unassign')}</button>
         </div>
       )}
       {msg && <span data-testid="issue-owner-msg" role="status" data-ok={msg.ok ? 'true' : 'false'} style={{ fontSize: 13, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--error))' }}>{msg.text}</span>}

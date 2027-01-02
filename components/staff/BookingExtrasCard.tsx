@@ -357,7 +357,7 @@ export default function BookingExtrasCard({ bookingId, defaultOpen = true }: { b
             </ul>
           )}
           <div>
-            <button type="button" className="btn btn-primary" data-testid="bx-save" disabled={busy} onClick={() => save()}>{t('save')}</button>
+            <button type="button" className="btn btn-primary" data-testid="bx-save" {...hint(th('bkExtrasSave'))} disabled={busy} onClick={() => save()}>{t('save')}</button>
           </div>
         </div>
       </details>

@@ -373,7 +373,7 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
                 </span>
                 {canManage && (
                   <span style={row}>
-                    <button type="button" className="btn btn-secondary" data-testid={`contract-open-${d.variant}-${d.locale}-${d.version}`}
+                    <button type="button" className="btn btn-secondary" data-testid={`contract-open-${d.variant}-${d.locale}-${d.version}`} {...hint(tHint('bkTemplateOpen'))}
                       onClick={() => openVersion(d)}>{t('open')}</button>
                     <LegalVersionActions id={d.id} current={!d.retired_at} onDone={load} />
                   </span>

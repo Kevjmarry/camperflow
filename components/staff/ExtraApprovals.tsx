@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { localName, type I18n } from '@/lib/booking/pricing'
+import { hint } from '@/lib/ui/hint'
 
 // Extras phase 6 (migration 119): extras on a request or booking that need approval (e.g. early
 // collection / late return). Managers approve or decline (a reason is required to decline); the
@@ -17,6 +18,7 @@ interface Item {
 
 export default function ExtraApprovals({ bookingId, requestId }: { bookingId?: string; requestId?: string }) {
   const t = useTranslations('bookingExtras.approvals')
+  const th = useTranslations('hints')
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [items, setItems] = useState<Item[]>([])
@@ -66,10 +68,10 @@ export default function ExtraApprovals({ bookingId, requestId }: { bookingId?: s
           {canDecide && declining !== i.extra_id && (
             <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
               {i.status !== 'approved' && (
-                <button type="button" className="btn btn-secondary" data-testid="extra-approve" disabled={busy} onClick={() => decide(i.extra_id, 'approved')}>{t('approve')}</button>
+                <button type="button" className="btn btn-secondary" data-testid="extra-approve" {...hint(th('bkExtraAllow'))} disabled={busy} onClick={() => decide(i.extra_id, 'approved')}>{t('approve')}</button>
               )}
               {i.status !== 'declined' && (
-                <button type="button" className="btn btn-secondary" data-testid="extra-decline" disabled={busy} onClick={() => { setDeclining(i.extra_id); setNote('') }}>{t('decline')}</button>
+                <button type="button" className="btn btn-secondary" data-testid="extra-decline" {...hint(th('bkExtraDeny'))} disabled={busy} onClick={() => { setDeclining(i.extra_id); setNote('') }}>{t('decline')}</button>
               )}
             </div>
           )}
@@ -77,7 +79,7 @@ export default function ExtraApprovals({ bookingId, requestId }: { bookingId?: s
             <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
               <input className="input" data-testid="extra-decline-note" value={note} maxLength={500} placeholder={t('reason')}
                 onChange={(e) => setNote(e.target.value)} style={{ flex: '1 1 200px' }} />
-              <button type="button" className="btn btn-primary" data-testid="extra-decline-confirm" disabled={busy || note.trim().length < 3}
+              <button type="button" className="btn btn-primary" data-testid="extra-decline-confirm" {...hint(th('bkExtraDeny'))} disabled={busy || note.trim().length < 3}
                 onClick={() => decide(i.extra_id, 'declined')}>{t('declineConfirm')}</button>
               <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => setDeclining(null)}>{t('cancel')}</button>
             </div>

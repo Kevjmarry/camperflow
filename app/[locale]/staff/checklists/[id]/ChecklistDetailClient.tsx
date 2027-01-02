@@ -7,6 +7,7 @@ import type { ComponentProps } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 import { createClient } from '@/lib/supabase/client';
 import { staffBookings } from '@/lib/supabase/staffBookings';
 import type { PostgrestError } from '@supabase/supabase-js';
@@ -124,6 +125,7 @@ export default function ChecklistDetailClient({
   lateHandover?: boolean;
 }) {
   const t = useTranslations('checklistDetail');
+  const th = useTranslations('hints');
   const [confirmDialog, askConfirm] = useConfirm();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -2067,7 +2069,7 @@ export default function ChecklistDetailClient({
           {(!isReadOnly || expressMode) && (
           <details data-testid="handover-more-menu" open={expressMode || expressReasonMissing || undefined}
             style={{ border: '1px solid rgb(var(--border))', borderRadius: '8px', padding: '0 12px' }}>
-            <summary data-testid="handover-more-toggle" style={{ cursor: 'pointer', minHeight: '44px', display: 'flex', alignItems: 'center', fontSize: '14px', fontWeight: 600, color: 'rgb(var(--muted))', listStyle: 'none' }}>
+            <summary data-testid="handover-more-toggle" {...hint(th('clMoreOptions'))} style={{ cursor: 'pointer', minHeight: '44px', display: 'flex', alignItems: 'center', fontSize: '14px', fontWeight: 600, color: 'rgb(var(--muted))', listStyle: 'none' }}>
               ⋯ {t('handoverMoreOptions')}
             </summary>
             <div style={{ paddingBottom: '12px' }}>
@@ -2327,7 +2329,7 @@ export default function ChecklistDetailClient({
           )}
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {returnDone.cleaningHref && (
-              <Link href={returnDone.cleaningHref} className="btn btn-primary" data-testid="return-done-cleaning" style={{ textDecoration: 'none' }}>
+              <Link href={returnDone.cleaningHref} className="btn btn-primary" data-testid="return-done-cleaning" {...hint(th('clStartCleaning'))} style={{ textDecoration: 'none' }}>
                 {t('returnDoneStartCleaning')}
               </Link>
             )}

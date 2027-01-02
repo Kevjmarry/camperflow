@@ -333,7 +333,7 @@ export default function EarningsReport({ today }: { today?: string } = {}) {
               </div>
               {/* Usability PR 5: the Google Ads file moved to the widget settings (set up once). */}
               <p style={muted} data-testid="reports-google-moved">
-                {t('export.googleMoved')} <a href={`/${lang}/staff/addons#google-ads-export`} style={{ color: 'rgb(var(--brand))' }}>{t('export.googleMovedLink')}</a>
+                {t('export.googleMoved')} <a href={`/${lang}/staff/addons#google-ads-export`} {...hint(tHint('stGoogleAdsFile'))} style={{ color: 'rgb(var(--brand))' }}>{t('export.googleMovedLink')}</a>
               </p>
               {exportMsg && <p role="status" style={muted} data-testid="reports-export-msg">{exportMsg}</p>}
             </section>

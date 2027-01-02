@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 import type { ActivityLogEntry } from './types';
 
 type PostCompletionActivityLogProps = {
@@ -55,6 +56,7 @@ function groupEntries(entries: ActivityLogEntry[]): GroupedEntry[] {
 
 export default function PostCompletionActivityLog({ entries, initialsByUserId, canAddNote, onAddNote }: PostCompletionActivityLogProps) {
   const t = useTranslations('checklistDetail');
+  const th = useTranslations('hints');
   const locale = useLocale();
   const [isAddingNote, setIsAddingNote] = useState(false);
   const [noteDraft, setNoteDraft] = useState('');
@@ -97,6 +99,7 @@ export default function PostCompletionActivityLog({ entries, initialsByUserId, c
           <button
             type="button"
             onClick={() => setIsAddingNote(true)}
+            {...hint(th('clNoteAfter'))}
             style={{
               fontSize: '12px',
               color: 'rgb(var(--brand))',

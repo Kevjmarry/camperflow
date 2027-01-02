@@ -549,7 +549,7 @@ export default function CompanySettingsPage() {
               {isAdmin ? t("description.admin") : t("description.viewer")}
             </p>
             {/* Guest messages page (2026-12-21): everything the guest gets, previewed in one place. */}
-            <a href={`/${locale}/staff/settings/messages`} data-testid="company-guest-messages-link"
+            <a href={`/${locale}/staff/settings/messages`} data-testid="company-guest-messages-link" {...hint(tHint('stGuestMessagesLink'))}
               style={{ display: "inline-block", marginTop: "var(--space-2)", color: "rgb(var(--brand))", fontWeight: 600, fontSize: "14px" }}>
               {t("guestMessagesLink")} →
             </a>
@@ -833,7 +833,7 @@ export default function CompanySettingsPage() {
               </h2>
               <p className="helper-text" style={{ marginBottom: "var(--space-4)" }}>
                 {t("reminders.subtitle")}{" "}
-                <a href={`/${locale}/staff/settings/messages`} data-testid="reminders-guest-messages-link" style={{ color: "rgb(var(--brand))" }}>
+                <a href={`/${locale}/staff/settings/messages`} data-testid="reminders-guest-messages-link" {...hint(tHint('stGuestMessagesLink'))} style={{ color: "rgb(var(--brand))" }}>
                   {t("reminders.allMessages")}
                 </a>
               </p>
@@ -1057,7 +1057,7 @@ export default function CompanySettingsPage() {
                     <button
                       type="button"
                       className="btn btn-secondary"
-                      style={{ fontSize: "13px", whiteSpace: "nowrap" }}
+                      {...hint(tHint('stBacklogAllComplete'))} style={{ fontSize: "13px", whiteSpace: "nowrap" }}
                       onClick={() => {
                         setBacklogDecisions((prev) => {
                           const next = { ...prev };
@@ -1119,7 +1119,7 @@ export default function CompanySettingsPage() {
                             <button
                               key={action}
                               type="button"
-                              onClick={() => setBacklogDecisions((prev) => ({ ...prev, [b.id]: action }))}
+                              {...hint(tHint('stBacklogChoice'))} onClick={() => setBacklogDecisions((prev) => ({ ...prev, [b.id]: action }))}
                               style={{
                                 padding: "var(--space-1) var(--space-3)",
                                 fontSize: "12px",

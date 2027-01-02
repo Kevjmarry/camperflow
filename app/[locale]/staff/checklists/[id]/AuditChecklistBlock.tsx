@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 import ChecklistItem from './ChecklistItem';
 import type { ChecklistItemType } from './types';
 
@@ -33,6 +34,7 @@ export default function AuditChecklistBlock({
   skippedNote,
 }: AuditChecklistBlockProps) {
   const t = useTranslations('checklistDetail');
+  const th = useTranslations('hints');
 
   return (
     <div style={{
@@ -153,6 +155,7 @@ export default function AuditChecklistBlock({
                     type="button"
                     data-testid="section-complete"
                     onClick={() => onCompleteSection(name, sectionItems)}
+                    {...hint(th('clCompleteSection'))}
                     style={{
                       fontSize: '12px',
                       fontWeight: 500,

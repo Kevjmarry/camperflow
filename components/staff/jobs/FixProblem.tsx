@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import { createClient } from '@/lib/supabase/client'
 
 // Staff step plans B (249, Kevin 2027-01-01): "Fixed" on a van problem. Only the person on the
@@ -20,6 +21,7 @@ export default function FixProblem({ issueId, onDone, testId = 'fix-problem', sm
   issueId: string; onDone: () => void; testId?: string; small?: boolean
 }) {
   const t = useTranslations('staffJobs.fix')
+  const th = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
@@ -42,7 +44,7 @@ export default function FixProblem({ issueId, onDone, testId = 'fix-problem', sm
 
   if (!open) {
     return (
-      <button type="button" className={small ? 'btn btn-secondary' : 'btn btn-primary'} data-testid={testId} data-issue-id={issueId}
+      <button type="button" className={small ? 'btn btn-secondary' : 'btn btn-primary'} data-testid={testId} data-issue-id={issueId} {...hint(th('tmFixOpen'))}
         style={small ? { fontSize: 13, padding: '4px 12px', flexShrink: 0 } : undefined} onClick={() => setOpen(true)}>
         {t('button')}
       </button>
@@ -56,7 +58,7 @@ export default function FixProblem({ issueId, onDone, testId = 'fix-problem', sm
           onChange={(e) => setNote(e.target.value)} style={{ width: '100%', resize: 'vertical' }} />
       </label>
       <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button type="button" className="btn btn-primary" disabled={busy} data-testid="fix-problem-confirm" onClick={save}>{t('confirm')}</button>
+        <button type="button" className="btn btn-primary" disabled={busy} data-testid="fix-problem-confirm" {...hint(th('tmFixConfirm'))} onClick={save}>{t('confirm')}</button>
         <button type="button" className="btn" disabled={busy} data-testid="fix-problem-cancel" onClick={() => { setOpen(false); setError(null) }}>{t('cancel')}</button>
       </span>
       {error && <span data-testid="fix-problem-error" role="alert" style={{ fontSize: 13, color: 'rgb(var(--error))' }}>{error}</span>}

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import PageContainer from '@/components/PageContainer';
 import BackLink from '@/components/staff/BackLink';
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -341,6 +342,7 @@ export default function NewChecklistTemplatePage() {
   const locale = params.locale as string;
 
   const t = useTranslations('newChecklistTemplate');
+  const th = useTranslations('hints');
   const typeT = useTranslations('checklistTypeLabels');
   const expT = useTranslations('checklistTypeExplanations');
 
@@ -658,6 +660,7 @@ export default function NewChecklistTemplatePage() {
                 <button
                   className="btn btn-primary"
                   onClick={handleCreate}
+                  {...hint(th('clTemplateCreate'))}
                   disabled={saving}
                   style={isMobile ? { width: '100%', boxSizing: 'border-box' } : undefined}
                 >

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import PageContainer from '@/components/PageContainer'
 import BackLink from '@/components/staff/BackLink'
 import { createClient } from '@/lib/supabase/client'
@@ -28,6 +29,7 @@ const row: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: '
 
 export default function TermsSettingsPage() {
   const t = useTranslations('staffTerms')
+  const th = useTranslations('hints')
   const params = useParams()
   const locale = (params.locale as string) || 'en'
   const router = useRouter()
@@ -119,7 +121,7 @@ export default function TermsSettingsPage() {
                         </span>
                       </span>
                       <span style={row}>
-                        <a href={termsPublicUrl(d.storage_path)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+                        <a href={termsPublicUrl(d.storage_path)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary" {...hint(th('stTermsView'))}>
                           {t('versions.view')}
                         </a>
                         {canManage && <LegalVersionActions id={d.id} current={!d.retired_at} onDone={load} />}
@@ -143,7 +145,7 @@ export default function TermsSettingsPage() {
                             </span>
                           </span>
                           <span style={row}>
-                            <a href={termsPublicUrl(d.storage_path)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+                            <a href={termsPublicUrl(d.storage_path)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary" {...hint(th('stTermsView'))}>
                               {t('versions.view')}
                             </a>
                             {canManage && <LegalVersionActions id={d.id} current={!d.retired_at} onDone={load} />}

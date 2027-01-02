@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 import { noDepositNeeded } from '@/lib/checklists/freeStayDeposit';
 import type { ChecklistInstanceType } from './types';
 
@@ -36,6 +37,7 @@ export default function ReturnOfficeSectionCard({
   highlight,
 }: ReturnOfficeSectionCardProps) {
   const t = useTranslations('checklistDetail');
+  const th = useTranslations('hints');
   const { locale } = useParams<{ locale: string }>();
 
   return (
@@ -191,7 +193,7 @@ export default function ReturnOfficeSectionCard({
           {localInstance.return_deposit_status === 'held_damage' && localInstance.booking_id && (
             <p data-testid="return-deposit-keep-note" style={{ margin: 0, fontSize: '13px', color: 'rgb(var(--text))' }}>
               {t('returnDepositKeepNote')}{' '}
-              <Link href={`/${locale}/staff/bookings/${localInstance.booking_id}#booking-payments`} data-testid="return-deposit-keep-link" style={{ color: 'rgb(var(--brand))', fontWeight: 600 }}>
+              <Link href={`/${locale}/staff/bookings/${localInstance.booking_id}#booking-payments`} data-testid="return-deposit-keep-link" {...hint(th('clDepositKeepLink'))} style={{ color: 'rgb(var(--brand))', fontWeight: 600 }}>
                 {t('returnDepositKeepLink')}
               </Link>
             </p>

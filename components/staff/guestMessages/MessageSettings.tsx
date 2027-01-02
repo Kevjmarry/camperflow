@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import { createClient } from '@/lib/supabase/client'
 import ReminderMessageEditor from '@/components/staff/company/ReminderMessageEditor'
 import { GUEST_NOTIFICATION_TYPES, type GuestNotificationType } from '@/lib/notifications/types'
@@ -129,6 +130,7 @@ export function ReviewMessageSettings({ companyId, canEdit, settings, onSaved }:
   companyId: string; canEdit: boolean; settings: MsgSettings; onSaved: () => void
 }) {
   const t = useTranslations('staffCompany.reminders.reviewRequest')
+  const th = useTranslations('hints')
   const tc = useTranslations('guestMessages.cards')
   const { locale } = useParams<{ locale: string }>()
   const supabase = useMemo(() => createClient(), [])
@@ -154,7 +156,7 @@ export function ReviewMessageSettings({ companyId, canEdit, settings, onSaved }:
     <div style={{ ...box, opacity: addon ? 1 : 0.6 }} data-testid="wa-review-settings" data-addon={addon ? 'on' : 'off'}>
       {!addon && (
         <p style={{ ...helper, fontStyle: 'italic' }} data-testid="wa-review-addon-off">
-          {tc('addonOff')} <a href={`/${locale}/staff/settings/billing#your-plan-addons`} style={{ color: 'rgb(var(--brand))' }}>{tc('addonLink')}</a>
+          {tc('addonOff')} <a href={`/${locale}/staff/settings/billing#your-plan-addons`} {...hint(th('stPlanAddonsLink'))} style={{ color: 'rgb(var(--brand))' }}>{tc('addonLink')}</a>
         </p>
       )}
       <label style={checkRow}>
@@ -180,7 +182,7 @@ export function ReviewMessageSettings({ companyId, canEdit, settings, onSaved }:
         )}
       </div>
       {addon && (
-        <a href={`/${locale}/guest/feedback?preview=1`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary"
+        <a href={`/${locale}/guest/feedback?preview=1`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary" {...hint(th('stReviewPreview'))}
           style={{ alignSelf: 'flex-start', fontSize: 13 }}>{t('previewFeedbackPage')}</a>
       )}
       {canEdit && <SaveRow id="wa-review" busy={busy} msg={msg} onSave={save} disabled={!addon} />}

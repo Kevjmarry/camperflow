@@ -2,6 +2,7 @@
 
 import type { CSSProperties, Dispatch, SetStateAction } from 'react';
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 import ChecklistItemsEditor from '@/components/checklists/ChecklistItemsEditor';
 import type { ChecklistTemplateItem, ItemEditState } from '@/app/[locale]/staff/checklists/templates/[id]/_pageHelpers';
 
@@ -126,6 +127,7 @@ export default function ChecklistTemplateItemsPanel({
   handleSaveItem,
   t,
 }: ChecklistTemplateItemsPanelProps) {
+  const th = useTranslations('hints');
   return (
     <div style={{ border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', background: 'rgb(var(--background))', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
 
@@ -178,6 +180,7 @@ export default function ChecklistTemplateItemsPanel({
                 <button
                   className="btn btn-primary"
                   onClick={handleAddItem}
+                  {...hint(th('clSectionAdd'))}
                   disabled={addingItem || !newItemNewSectionName.trim()}
                   style={{ fontSize: '13px', padding: '5px 14px', height: '32px', flexShrink: 0, whiteSpace: 'nowrap' }}
                 >

@@ -83,7 +83,7 @@ export default function WebmasterLinkButton() {
           <input className="input" readOnly value={shareUrl} data-testid="webmaster-link-url" onFocus={(e) => e.currentTarget.select()} style={{ fontFamily: 'monospace', fontSize: 12 }} />
           <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
             <button type="button" className="btn btn-secondary" data-testid="webmaster-link-copy" {...hint(tHint('webmasterCopy'))} onClick={() => void copy()} style={small}>{t('copy')}</button>
-            <a className="btn btn-secondary" data-testid="webmaster-link-email" style={{ ...small, textDecoration: 'none' }}
+            <a className="btn btn-secondary" data-testid="webmaster-link-email" {...hint(tHint('stWebmasterEmail'))} style={{ ...small, textDecoration: 'none' }}
               href={`mailto:?subject=${encodeURIComponent(t('subject'))}&body=${encodeURIComponent(message)}`}>{t('email')}</a>
             <WhatsAppLink href={`https://wa.me/?text=${encodeURIComponent(message)}`} testId="webmaster-link-whatsapp">{t('whatsapp')}</WhatsAppLink>
           </div>

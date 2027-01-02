@@ -1720,7 +1720,7 @@ export default function BookingDetailPage() {
               if ((e.target as HTMLElement).closest('a, button, input, select, textarea')) return;
               if (!editOpen) { setEditOpen(true); jumpTo('booking-edit'); }
             }}>
-            <button type="button" className="btn btn-secondary" data-testid="booking-action-edit"
+            <button type="button" className="btn btn-secondary" data-testid="booking-action-edit" {...hint(th('bkEdit'))}
               aria-expanded={editOpen} aria-pressed={editOpen}
               onClick={() => { const open = !editOpen; setEditOpen(open); if (open) jumpTo('booking-edit'); }}
               style={{ position: 'absolute', top: 'var(--space-2)', right: 'var(--space-2)', zIndex: 1, fontSize: '14px', minHeight: 36, padding: '4px 12px' }}>
@@ -1753,12 +1753,12 @@ export default function BookingDetailPage() {
           {/* Usability PR 4: ONE big next-step button, WhatsApp and Call beside it, everything else under More. */}
           <div data-testid="booking-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center', marginTop: 'calc(-1 * var(--space-3))' }}>
             {nextStep && (nextStep.href ? (
-              <Link href={nextStep.href} className="btn btn-primary" data-testid="booking-next-action" data-kind={nextStep.kind}
+              <Link href={nextStep.href} className="btn btn-primary" data-testid="booking-next-action" data-kind={nextStep.kind} {...hint(th('bkNextStep'))}
                 style={{ flex: '1 1 220px', minHeight: 48, fontSize: '16px', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                 {nextStep.label} →
               </Link>
             ) : (
-              <button type="button" className="btn btn-primary" data-testid="booking-next-action" data-kind={nextStep.kind}
+              <button type="button" className="btn btn-primary" data-testid="booking-next-action" data-kind={nextStep.kind} {...hint(th('bkNextStep'))}
                 onClick={() => { if (nextStep.target === 'booking-edit') setEditOpen(true); if (nextStep.target) jumpTo(nextStep.target); }}
                 style={{ flex: '1 1 220px', minHeight: 48, fontSize: '16px', fontWeight: 600 }}>
                 {nextStep.label} ↓
@@ -1784,14 +1784,14 @@ export default function BookingDetailPage() {
             <BookingMoreMenu
               label={t("layout.moreActions")}
               items={[
-                { key: 'checklists', testId: 'booking-action-checklists', label: `${t("layout.checklists")} ↓`, onClick: () => jumpTo('booking-checklists') },
-                { key: 'contract', testId: 'booking-action-contract', label: `${t("layout.contract")} ↓`, onClick: () => jumpTo('booking-contract') },
-                { key: 'share', testId: 'booking-action-share', label: `${t("layout.share")} ${shareOpen ? '▴' : '▾'}`, pressed: shareOpen,
+                { key: 'checklists', testId: 'booking-action-checklists', label: `${t("layout.checklists")} ↓`, hint: th('bkMenuChecklists'), onClick: () => jumpTo('booking-checklists') },
+                { key: 'contract', testId: 'booking-action-contract', label: `${t("layout.contract")} ↓`, hint: th('bkMenuContract'), onClick: () => jumpTo('booking-contract') },
+                { key: 'share', testId: 'booking-action-share', label: `${t("layout.share")} ${shareOpen ? '▴' : '▾'}`, hint: th('bkMenuShare'), pressed: shareOpen,
                   onClick: () => { const open = !shareOpen; setShareOpen(open); if (open) jumpTo('booking-share'); } },
-                ...(booking.status !== 'cancelled' && booking.status !== 'completed' ? [{ key: 'cancel', testId: 'booking-action-cancel', label: t("layout.cancelBooking"),
+                ...(booking.status !== 'cancelled' && booking.status !== 'completed' ? [{ key: 'cancel', testId: 'booking-action-cancel', label: t("layout.cancelBooking"), hint: th('bkMenuCancel'),
                   onClick: () => { setEditOpen(true); jumpTo('booking-edit'); setTimeout(() => document.getElementById('status')?.focus(), 400); } }] : []),
-                { key: 'pdf', testId: 'booking-evidence-pdf', label: t("action.downloadEvidenceReport"), href: `/api/staff/bookings/${id}/evidence-pdf`, newTab: true, group: 'files' },
-                { key: 'zip', testId: 'download-evidence-zip', label: t("action.downloadEvidencePhotos"), href: `/api/staff/bookings/${id}/evidence-zip`, group: 'files' },
+                { key: 'pdf', testId: 'booking-evidence-pdf', label: t("action.downloadEvidenceReport"), hint: th('bkEvidencePdf'), href: `/api/staff/bookings/${id}/evidence-pdf`, newTab: true, group: 'files' },
+                { key: 'zip', testId: 'download-evidence-zip', label: t("action.downloadEvidencePhotos"), hint: th('bkEvidenceZip'), href: `/api/staff/bookings/${id}/evidence-zip`, group: 'files' },
                 ...(booking.status === 'on_rent' ? [{ key: 'revert', testId: 'booking-revert', label: t("revert.button"), hint: th('revert'), group: 'files' as const,
                   onClick: () => { setRevertError(""); setRevertModalOpen(true); } }] : []),
                 { key: 'delete', testId: 'booking-delete', label: t("action.delete"), hint: th('deleteBooking'), danger: true, disabled: saving, onClick: handleDelete },
@@ -1905,7 +1905,7 @@ export default function BookingDetailPage() {
             {linkedCustomer ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                 <Link
-                  href={`/${locale}/staff/customers/${linkedCustomer.id}`}
+                  href={`/${locale}/staff/customers/${linkedCustomer.id}`} {...hint(th('bkOpenCustomer'))}
                   style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--accent))', textDecoration: 'none' }}
                 >
                   {(linkedCustomer.full_name ?? "").replace(/^(\[\?\]|\?)\s*/, '').trim() || t("customer.unnamed")}
@@ -1922,7 +1922,7 @@ export default function BookingDetailPage() {
             <button
               type="button"
               className="btn btn-secondary"
-              style={{ marginTop: 'var(--space-3)', fontSize: '13px' }}
+              style={{ marginTop: 'var(--space-3)', fontSize: '13px' }} {...hint(th('bkLinkCustomer'))}
               onClick={() => {
                 if (!linkCustomerOpen && allCustomers.length === 0 && booking) {
                   fetchAllCustomers(booking.company_id);
@@ -2312,7 +2312,7 @@ export default function BookingDetailPage() {
                         type="button"
                         aria-label={opsEnabled.balance_invoice_reminder_enabled ? t("operations.task.disableReminder") : t("operations.task.enableReminder")}
                         disabled={reminderSaving === 'balance_invoice_reminder_enabled'}
-                        onClick={() => handleReminderEnabledToggle('balance_invoice_reminder_enabled', !opsEnabled.balance_invoice_reminder_enabled)}
+                        onClick={() => handleReminderEnabledToggle('balance_invoice_reminder_enabled', !opsEnabled.balance_invoice_reminder_enabled)} {...hint(th('bkReminderSwitch'))}
                         style={{ flexShrink: 0, width: 36, height: 20, borderRadius: 10, border: 'none', cursor: 'pointer', padding: 2, background: opsEnabled.balance_invoice_reminder_enabled === true ? 'rgb(var(--success))' : opsEnabled.balance_invoice_reminder_enabled === false ? 'rgb(var(--error))' : 'rgb(var(--border))', transition: 'background 0.15s', display: 'flex', alignItems: 'center' }}
                       >
                         <span style={{ width: 16, height: 16, borderRadius: '50%', background: '#fff', display: 'block', transform: opsEnabled.balance_invoice_reminder_enabled === true ? 'translateX(16px)' : 'translateX(0)', transition: 'transform 0.15s' }} />
@@ -2365,7 +2365,7 @@ export default function BookingDetailPage() {
                             className="btn btn-secondary"
                             style={{ fontSize: '13px', whiteSpace: 'nowrap', opacity: opsSent.balance_invoice_sent === null ? 0.55 : 1 }}
                             disabled={reminderSaving === 'balance_invoice_sent'}
-                            onClick={() => handleReminderToggle('balance_invoice_sent', 'balance_invoice', true)}
+                            onClick={() => handleReminderToggle('balance_invoice_sent', 'balance_invoice', true)} {...hint(th('bkReminderMark'))}
                           >
                             {t("operations.task.markChecked")}
                           </button>
@@ -2380,7 +2380,7 @@ export default function BookingDetailPage() {
                         type="button"
                         aria-label={opsEnabled.prearrival_reminder_enabled ? t("operations.task.disableReminder") : t("operations.task.enableReminder")}
                         disabled={reminderSaving === 'prearrival_reminder_enabled'}
-                        onClick={() => handleReminderEnabledToggle('prearrival_reminder_enabled', !opsEnabled.prearrival_reminder_enabled)}
+                        onClick={() => handleReminderEnabledToggle('prearrival_reminder_enabled', !opsEnabled.prearrival_reminder_enabled)} {...hint(th('bkReminderSwitch'))}
                         style={{ flexShrink: 0, width: 36, height: 20, borderRadius: 10, border: 'none', cursor: 'pointer', padding: 2, background: opsEnabled.prearrival_reminder_enabled === true ? 'rgb(var(--success))' : opsEnabled.prearrival_reminder_enabled === false ? 'rgb(var(--error))' : 'rgb(var(--border))', transition: 'background 0.15s', display: 'flex', alignItems: 'center' }}
                       >
                         <span style={{ width: 16, height: 16, borderRadius: '50%', background: '#fff', display: 'block', transform: opsEnabled.prearrival_reminder_enabled === true ? 'translateX(16px)' : 'translateX(0)', transition: 'transform 0.15s' }} />
@@ -2410,7 +2410,7 @@ export default function BookingDetailPage() {
                         className="btn btn-secondary reminder-action"
                         style={{ fontSize: '13px', whiteSpace: 'nowrap', color: 'rgb(var(--text))', opacity: opsSent.prearrival_whatsapp_sent === null ? 0.55 : 1 }}
                         disabled={reminderSaving === 'prearrival_whatsapp_sent'}
-                        onClick={() => handleReminderToggle('prearrival_whatsapp_sent', 'pre_arrival', true)}
+                        onClick={() => handleReminderToggle('prearrival_whatsapp_sent', 'pre_arrival', true)} {...hint(th('bkReminderMark'))}
                       >
                         {t("operations.task.markSent")}
                       </button>
@@ -2423,7 +2423,7 @@ export default function BookingDetailPage() {
                         type="button"
                         aria-label={opsEnabled.return_prep_reminder_enabled ? t("operations.task.disableReminder") : t("operations.task.enableReminder")}
                         disabled={reminderSaving === 'return_prep_reminder_enabled'}
-                        onClick={() => handleReminderEnabledToggle('return_prep_reminder_enabled', !opsEnabled.return_prep_reminder_enabled)}
+                        onClick={() => handleReminderEnabledToggle('return_prep_reminder_enabled', !opsEnabled.return_prep_reminder_enabled)} {...hint(th('bkReminderSwitch'))}
                         style={{ flexShrink: 0, width: 36, height: 20, borderRadius: 10, border: 'none', cursor: 'pointer', padding: 2, background: opsEnabled.return_prep_reminder_enabled === true ? 'rgb(var(--success))' : opsEnabled.return_prep_reminder_enabled === false ? 'rgb(var(--error))' : 'rgb(var(--border))', transition: 'background 0.15s', display: 'flex', alignItems: 'center' }}
                       >
                         <span style={{ width: 16, height: 16, borderRadius: '50%', background: '#fff', display: 'block', transform: opsEnabled.return_prep_reminder_enabled === true ? 'translateX(16px)' : 'translateX(0)', transition: 'transform 0.15s' }} />
@@ -2453,7 +2453,7 @@ export default function BookingDetailPage() {
                         className="btn btn-secondary reminder-action"
                         style={{ fontSize: '13px', whiteSpace: 'nowrap', color: 'rgb(var(--text))', opacity: opsSent.return_whatsapp_sent === null ? 0.55 : 1 }}
                         disabled={reminderSaving === 'return_whatsapp_sent'}
-                        onClick={() => handleReminderToggle('return_whatsapp_sent', 'return_prep', true)}
+                        onClick={() => handleReminderToggle('return_whatsapp_sent', 'return_prep', true)} {...hint(th('bkReminderMark'))}
                       >
                         {t("operations.task.markSent")}
                       </button>
@@ -2466,14 +2466,14 @@ export default function BookingDetailPage() {
                         type="button"
                         aria-label={opsEnabled.review_request_reminder_enabled ? t("operations.task.disableReminder") : t("operations.task.enableReminder")}
                         disabled={reminderSaving === 'review_request_reminder_enabled'}
-                        onClick={() => handleReminderEnabledToggle('review_request_reminder_enabled', !opsEnabled.review_request_reminder_enabled)}
+                        onClick={() => handleReminderEnabledToggle('review_request_reminder_enabled', !opsEnabled.review_request_reminder_enabled)} {...hint(th('bkReminderSwitch'))}
                         style={{ flexShrink: 0, width: 36, height: 20, borderRadius: 10, border: 'none', cursor: 'pointer', padding: 2, background: opsEnabled.review_request_reminder_enabled === true ? 'rgb(var(--success))' : opsEnabled.review_request_reminder_enabled === false ? 'rgb(var(--error))' : 'rgb(var(--border))', transition: 'background 0.15s', display: 'flex', alignItems: 'center' }}
                       >
                         <span style={{ width: 16, height: 16, borderRadius: '50%', background: '#fff', display: 'block', transform: opsEnabled.review_request_reminder_enabled === true ? 'translateX(16px)' : 'translateX(0)', transition: 'transform 0.15s' }} />
                       </button>
                       <div style={{ minWidth: 0 }}>
                         <div style={{ fontSize: '14px', fontWeight: 500, color: 'rgb(var(--text))', opacity: 1 }}>{t("operations.task.reviewRequestReminder")}{' '}
-                          <a href={`/${locale}/staff/settings/messages#msg-wa_review_request`} data-testid="booking-review-message-link" style={{ fontSize: '12px', fontWeight: 400, color: 'rgb(var(--brand))' }}>{t("operations.task.reviewEditLink")}</a></div>
+                          <a href={`/${locale}/staff/settings/messages#msg-wa_review_request`} data-testid="booking-review-message-link" {...hint(th('bkReviewMessage'))} style={{ fontSize: '12px', fontWeight: 400, color: 'rgb(var(--brand))' }}>{t("operations.task.reviewEditLink")}</a></div>
                         {opsEnabled.review_request_reminder_enabled === true && (
                           <div style={{ fontSize: '12px', color: opsSent.review_request_whatsapp_sent === true ? 'rgb(var(--success))' : opsSent.review_request_whatsapp_sent === null ? 'rgb(var(--border))' : 'rgb(var(--muted))', marginTop: '2px' }}>
                             {opsSent.review_request_whatsapp_sent === true ? t("operations.task.sent") : t("operations.task.notSent")}
@@ -2497,7 +2497,7 @@ export default function BookingDetailPage() {
                         className="btn btn-secondary reminder-action"
                         style={{ fontSize: '13px', whiteSpace: 'nowrap', color: 'rgb(var(--text))', opacity: opsSent.review_request_whatsapp_sent === null ? 0.55 : 1 }}
                         disabled={reminderSaving === 'review_request_whatsapp_sent'}
-                        onClick={() => handleReminderToggle('review_request_whatsapp_sent', 'review_request', true)}
+                        onClick={() => handleReminderToggle('review_request_whatsapp_sent', 'review_request', true)} {...hint(th('bkReminderMark'))}
                       >
                         {t("operations.task.markSent")}
                       </button>

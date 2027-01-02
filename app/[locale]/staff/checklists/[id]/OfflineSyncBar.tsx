@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 import { subscribeOutbox, getOutboxState, getOutboxServerState, pendingFor, dismissFailures } from '@/lib/offline/outbox';
 
 /**
@@ -14,6 +15,7 @@ export default function OfflineSyncBar({ scope, holding, onCancelHold }: {
   onCancelHold: () => void;
 }) {
   const t = useTranslations('checklistDetail.offline');
+  const th = useTranslations('hints');
   const s = useSyncExternalStore(subscribeOutbox, getOutboxState, getOutboxServerState);
   const waiting = pendingFor(scope, s).length;
   const failed = s.failures.filter((f) => f.scope === scope).length;
@@ -44,7 +46,7 @@ export default function OfflineSyncBar({ scope, holding, onCancelHold }: {
       {holding && (
         <div data-testid="offline-hold" role="status" style={box('warning')}>
           <span style={{ flex: 1, minWidth: 200 }}>{t('hold')}</span>
-          <button type="button" className="btn btn-secondary" style={{ minHeight: 40 }} onClick={onCancelHold}>{t('holdCancel')}</button>
+          <button type="button" className="btn btn-secondary" style={{ minHeight: 40 }} onClick={onCancelHold} {...hint(th('clHoldCancel'))}>{t('holdCancel')}</button>
         </div>
       )}
       {failed > 0 && (

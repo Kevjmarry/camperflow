@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { hint } from '@/lib/ui/hint'
 import BackLink from "@/components/staff/BackLink";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
@@ -37,6 +38,7 @@ const getErrorMessage = (err: any): string => {
 
 export default function NewTeamMemberPage() {
   const t = useTranslations("staffTeamNew");
+  const th = useTranslations('hints');
 
   const router = useRouter();
   const { locale } = useParams<{ locale: string }>();
@@ -457,7 +459,7 @@ export default function NewTeamMemberPage() {
               }}
             >
               {t("errors.overLimit")}{" "}
-              <Link href={`/${locale}/staff/settings/billing`} style={{ color: "inherit", textDecoration: "underline" }}>{t("errors.upgradePlan")}</Link>
+              <Link {...hint(th('tmUpgradePlan'))} href={`/${locale}/staff/settings/billing`} style={{ color: "inherit", textDecoration: "underline" }}>{t("errors.upgradePlan")}</Link>
             </div>
           )}
 
@@ -482,7 +484,7 @@ export default function NewTeamMemberPage() {
                 >
                   {submitError}
                   {limitReached && (
-                    <> <Link href={`/${locale}/staff/settings/billing`} style={{ color: "inherit", textDecoration: "underline" }}>{t("errors.upgradePlan")}</Link></>
+                    <> <Link {...hint(th('tmUpgradePlan'))} href={`/${locale}/staff/settings/billing`} style={{ color: "inherit", textDecoration: "underline" }}>{t("errors.upgradePlan")}</Link></>
                   )}
                 </div>
               )}

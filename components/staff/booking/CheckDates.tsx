@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { hint } from "@/lib/ui/hint";
 import { createClient } from "@/lib/supabase/client";
 import { loadPricingData } from "@/lib/booking/loadPricing";
 import { quote, formatMoney, type PricingData } from "@/lib/booking/pricing";
@@ -34,6 +35,7 @@ export default function CheckDates({ companyId, locale, onPick, open: startOpen 
   open?: boolean;
 }) {
   const t = useTranslations("staffCheckDates");
+  const th = useTranslations("hints");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [result, setResult] = useState<{ key: string; rows: Row[] } | null>(null);
@@ -135,11 +137,11 @@ export default function CheckDates({ companyId, locale, onPick, open: startOpen 
                         {r.price ?? r.note}
                       </span>
                       {onPick ? (
-                        <button type="button" className="btn btn-primary" data-testid="check-dates-book" onClick={() => onPick(r.van.id, from, to)}>
+                        <button type="button" className="btn btn-primary" data-testid="check-dates-book" {...hint(th("opCheckUse"))} onClick={() => onPick(r.van.id, from, to)}>
                           {t("use")}
                         </button>
                       ) : (
-                        <Link className="btn btn-primary" data-testid="check-dates-book"
+                        <Link className="btn btn-primary" data-testid="check-dates-book" {...hint(th("opNewBookingCell"))}
                           href={`/${locale}/staff/bookings/new?vehicleId=${r.van.id}&date=${from}&to=${to}`}>{t("book")}</Link>
                       )}
                     </span>

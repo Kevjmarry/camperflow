@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import { createClient } from '@/lib/supabase/client'
 import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
 import { useSectionSave } from './SaveRegistry'
@@ -18,6 +19,7 @@ type Needs = { addon: boolean; requests: boolean; payments: boolean; card: boole
 
 export default function InstantBookingSettings({ companyId, isAdmin, locale }: { companyId: string; isAdmin: boolean; locale: string }) {
   const t = useTranslations('instantBooking')
+  const th = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
   const addon = useCompanyAddon('online_booking')
   const [f, setF] = useState<Form | null>(null)
@@ -110,7 +112,7 @@ export default function InstantBookingSettings({ companyId, isAdmin, locale }: {
           <p style={{ margin: '0 0 6px' }}>{t('needsTitle')}</p>
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {missing.map((k) => (
-              <li key={k} data-testid={`instant-missing-${k}`}><a href={links[k]}>{t(`needs.${k}`)}</a></li>
+              <li key={k} data-testid={`instant-missing-${k}`}><a href={links[k]} {...hint(th('stInstantNeed'))}>{t(`needs.${k}`)}</a></li>
             ))}
           </ul>
         </div>

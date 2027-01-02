@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 import ChecklistItem from './ChecklistItem';
 import type { ChecklistItemType } from './types';
 
@@ -24,6 +25,7 @@ export default function StandardChecklistSections({
   renderItemProps,
 }: StandardChecklistSectionsProps) {
   const t = useTranslations('checklistDetail');
+  const th = useTranslations('hints');
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -109,6 +111,7 @@ export default function StandardChecklistSections({
                 <button
                   type="button"
                   onClick={() => onCompleteSection(name, sectionItems)}
+                  {...hint(th('clCompleteSection'))}
                   style={{
                     fontSize: '12px',
                     fontWeight: 500,

@@ -323,7 +323,7 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
           </div>
         )}
       </div>
-        <p className="helper-text" data-testid="pay-deposit-per-van" style={{ margin: 0 }}>{t.rich('depositPerVan', { vans: (chunks) => <a href={`/${locale}/staff/vehicles`} data-testid="pay-deposit-vans-link">{chunks}</a> })}</p>
+        <p className="helper-text" data-testid="pay-deposit-per-van" style={{ margin: 0 }}>{t.rich('depositPerVan', { vans: (chunks) => <a href={`/${locale}/staff/vehicles`} data-testid="pay-deposit-vans-link" {...hint(tHint('stVansLink'))}>{chunks}</a> })}</p>
       </fieldset>
 
 

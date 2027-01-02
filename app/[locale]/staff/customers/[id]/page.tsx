@@ -5,6 +5,7 @@ import Link from "next/link";
 import PageContainer from "@/components/PageContainer";
 import BackLink from "@/components/staff/BackLink";
 import { getTranslations } from "next-intl/server";
+import { hint } from '@/lib/ui/hint'
 import { whatsappLink } from "@/lib/customers/whatsapp";
 import ConfirmSubmitButton from "@/components/staff/customers/ConfirmSubmitButton";
 import WhatsAppLink from "@/components/WhatsAppLink";
@@ -97,6 +98,7 @@ export default async function CustomerDetailPage({
   const { locale, id } = await params;
   const { saved, error: saveError, merged } = await searchParams;
   const t = await getTranslations({ locale, namespace: "staffCustomerDetail" });
+  const th = await getTranslations({ locale, namespace: 'hints' });
 
   const statusLabels: Record<string, string> = {
     pending: t("status.pending"),
@@ -431,7 +433,7 @@ export default async function CustomerDetailPage({
                 {flagged ? (
                   <>
                     <input type="hidden" name="clear" value="1" />
-                    <button type="submit" className="btn btn-secondary" data-testid="customer-dnc-clear" style={{ alignSelf: "flex-start" }}>{t("profile.dnc.clear")}</button>
+                    <button type="submit" className="btn btn-secondary" data-testid="customer-dnc-clear" {...hint(th('cuDncClear'))} style={{ alignSelf: "flex-start" }}>{t("profile.dnc.clear")}</button>
                   </>
                 ) : (
                   <>
@@ -500,7 +502,7 @@ export default async function CustomerDetailPage({
               `}</style>
               <div className="customer-booking-cards" style={{ flexDirection: "column", gap: "var(--space-2)" }}>
                 {bookings.map((b) => (
-                  <Link key={b.id} href={`/${locale}/staff/bookings/${b.id}`} data-testid={`customer-booking-card-${b.id}`}
+                  <Link key={b.id} {...hint(th('opsViewBooking'))} href={`/${locale}/staff/bookings/${b.id}`} data-testid={`customer-booking-card-${b.id}`}
                     style={{ ...card, gap: 4, padding: "var(--space-3)", textDecoration: "none", color: "rgb(var(--text))" }}>
                     <span style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-2)", flexWrap: "wrap" }}>
                       <strong style={{ color: "rgb(var(--accent))" }}>{b.booking_number ?? b.id.slice(0, 8)}</strong>
@@ -527,7 +529,7 @@ export default async function CustomerDetailPage({
                     {bookings.map((booking) => (
                       <tr key={booking.id} style={{ borderBottom: "1px solid rgb(var(--border))" }}>
                         <td style={{ padding: "var(--space-3) var(--space-4)" }}>
-                          <Link href={`/${locale}/staff/bookings/${booking.id}`} style={{ color: "rgb(var(--accent))", textDecoration: "none", fontWeight: 500 }}>
+                          <Link {...hint(th('opsViewBooking'))} href={`/${locale}/staff/bookings/${booking.id}`} style={{ color: "rgb(var(--accent))", textDecoration: "none", fontWeight: 500 }}>
                             {booking.booking_number ?? booking.id.slice(0, 8)}
                           </Link>
                         </td>
@@ -568,7 +570,7 @@ export default async function CustomerDetailPage({
               <section style={card} data-testid="customer-review">
                 <h2 style={h2}>{t("profile.reviewTitle")}</h2>
                 {customer.google_review_url ? (
-                  <a href={customer.google_review_url} target="_blank" rel="noopener noreferrer nofollow" data-testid="customer-review-link" style={{ fontSize: "14px" }}>
+                  <a href={customer.google_review_url} target="_blank" rel="noopener noreferrer nofollow" data-testid="customer-review-link" {...hint(th('cuReviewOpen'))} style={{ fontSize: "14px" }}>
                     {t("profile.reviewOpen")} ↗
                   </a>
                 ) : (
@@ -613,7 +615,7 @@ export default async function CustomerDetailPage({
               <>
                 <p style={{ ...muted, margin: 0 }}>
                   {t("profile.details.from")}{" "}
-                  <Link href={`/${locale}/staff/bookings/${renterBooking.id}`}>{renterBooking.booking_number ?? renterBooking.id.slice(0, 8)}</Link>
+                  <Link {...hint(th('opsViewBooking'))} href={`/${locale}/staff/bookings/${renterBooking.id}`}>{renterBooking.booking_number ?? renterBooking.id.slice(0, 8)}</Link>
                 </p>
                 {detailRows.length > 0 ? (
                   <dl style={{ margin: 0, display: "grid", gridTemplateColumns: "max-content 1fr", gap: "var(--space-1) var(--space-4)", fontSize: "14px" }}>
@@ -682,7 +684,7 @@ export default async function CustomerDetailPage({
           {/* Merge a duplicate / delete (migration 179), managers only */}
           {canManage && (
             <details data-testid="customer-merge-section" style={card}>
-              <summary data-testid="customer-merge-toggle" style={{ cursor: "pointer", fontWeight: 600, fontSize: "16px" }}>{t("profile.merge.title")}</summary>
+              <summary data-testid="customer-merge-toggle" {...hint(th('cuMergeToggle'))} style={{ cursor: "pointer", fontWeight: 600, fontSize: "16px" }}>{t("profile.merge.title")}</summary>
               <MergeDeleteClient locale={locale} companyId={companyId} customerId={customer.id} name={name} bookings={bookings.length} />
             </details>
           )}

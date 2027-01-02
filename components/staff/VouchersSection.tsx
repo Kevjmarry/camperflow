@@ -347,10 +347,10 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
                     <div style={row}>
                       {v.status === 'pending_payment' && (
                         <button type="button" className="btn btn-primary" disabled={busy} onClick={() => { setPayFor(v.id); setPayMethod('transfer') }}
-                          data-testid="voucher-mark-paid">{t('markPaid')}</button>
+                          data-testid="voucher-mark-paid" {...hint(tHint('stVoucherMarkPaid'))}>{t('markPaid')}</button>
                       )}
                       {v.status === 'active' && (
-                        <a className="btn" href={`/api/staff/vouchers/${v.id}/pdf`} target="_blank" rel="noopener noreferrer" data-testid="voucher-pdf">{t('pdf')}</a>
+                        <a className="btn" href={`/api/staff/vouchers/${v.id}/pdf`} target="_blank" rel="noopener noreferrer" data-testid="voucher-pdf" {...hint(tHint('stVoucherPdf'))}>{t('pdf')}</a>
                       )}
                       {v.status !== 'cancelled' && v.buyer_email && (
                         <button type="button" className="btn" disabled={busy} onClick={() => void act(v, 'resend')} data-testid="voucher-resend" {...hint(tHint('voucherResend'))}>

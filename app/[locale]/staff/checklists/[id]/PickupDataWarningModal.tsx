@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 
 type PickupDataWarningModalProps = {
   isOpen: boolean;
@@ -16,6 +17,7 @@ export default function PickupDataWarningModal({
   onCancel,
 }: PickupDataWarningModalProps) {
   const t = useTranslations('checklistDetail');
+  const th = useTranslations('hints');
 
   if (!isOpen) return null;
 
@@ -75,6 +77,7 @@ export default function PickupDataWarningModal({
             onClick={onConfirm}
             className="btn btn-primary"
             style={{ width: '100%', padding: '10px', fontSize: '14px', fontWeight: 600 }}
+            {...hint(th('clContinueAnyway'))}
           >
             {t('pickupWarningContinue')}
           </button>

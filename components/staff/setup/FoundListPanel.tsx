@@ -101,7 +101,7 @@ export default function FoundListPanel({ kind, fields, urlSource, prepare, onAcc
         <>
           <div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center", flexWrap: "wrap", fontSize: 13 }}>
             <span data-testid={`found-${kind}-count`}>{t("checked", { done: checked, total: rows.length })}</span>
-            <button type="button" className="btn btn-secondary" disabled={off} data-testid={`found-${kind}-accept-all`} onClick={() => setMarks(rows.map(() => "ok"))} style={{ fontSize: 12, padding: "2px 8px", minHeight: 28 }}>
+            <button type="button" className="btn btn-secondary" disabled={off} data-testid={`found-${kind}-accept-all`} {...hint(tHint('stFoundAcceptAll'))} onClick={() => setMarks(rows.map(() => "ok"))} style={{ fontSize: 12, padding: "2px 8px", minHeight: 28 }}>
               {t("acceptAll")}
             </button>
           </div>

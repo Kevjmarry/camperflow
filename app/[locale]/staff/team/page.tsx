@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { hint } from '@/lib/ui/hint'
 import TimeOffApprovalSwitch from "@/components/staff/team/TimeOffApprovalSwitch";
 import JobModeSetting from "@/components/staff/jobs/JobModeSetting";
 import TeamWeek from "@/components/staff/jobs/TeamWeek";
@@ -38,6 +39,7 @@ export default function StaffTeamPage() {
   const router = useRouter();
   const supabase = createClient();
   const t = useTranslations("staffTeam");
+  const th = useTranslations('hints');
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -175,7 +177,7 @@ export default function StaffTeamPage() {
             {myProfileId && (
               <p style={{ marginTop: "var(--space-1)", fontSize: "14px", color: "rgb(var(--muted))" }}>
                 {t("loginEmailHint")}{" "}
-                <Link href={`/${locale}/staff/team/${myProfileId}?edit=email`} data-testid="team-change-login-email"
+                <Link href={`/${locale}/staff/team/${myProfileId}?edit=email`} data-testid="team-change-login-email" {...hint(th('tmChangeLoginEmail'))}
                   style={{ color: "rgb(var(--brand))", textDecoration: "underline" }}>
                   {t("changeLoginEmail")}
                 </Link>
@@ -185,7 +187,7 @@ export default function StaffTeamPage() {
             {canManageTeam && (
               <p style={{ marginTop: "var(--space-1)", fontSize: "14px", color: "rgb(var(--muted))" }}>
                 {t("availabilityHint")}{" "}
-                <Link href={`/${locale}/staff/availability?tab=team`} data-testid="team-availability-link"
+                <Link href={`/${locale}/staff/availability?tab=team`} data-testid="team-availability-link" {...hint(th('tmTeamJobsLink'))}
                   style={{ color: "rgb(var(--brand))", textDecoration: "underline" }}>
                   {t("availabilityLink")}
                 </Link>
@@ -219,7 +221,7 @@ export default function StaffTeamPage() {
               flexWrap: 'wrap',
             }}>
               {t("overLimitBanner")}{' '}
-              <Link href={`/${locale}/staff/settings/billing`} style={{ color: 'inherit', fontWeight: 600, textDecoration: 'underline' }}>
+              <Link {...hint(th('tmUpgradePlan'))} href={`/${locale}/staff/settings/billing`} style={{ color: 'inherit', fontWeight: 600, textDecoration: 'underline' }}>
                 {t("overLimitBannerLink")}
               </Link>
             </div>
@@ -348,6 +350,7 @@ function StaffCard({
   t: any;
   isExcess?: boolean;
 }) {
+  const th = useTranslations('hints');
   const getTypeLabel = (): string => {
     if (member.is_support) return t("supportBadge");
     if (member.can_manage) {
@@ -490,7 +493,7 @@ function StaffCard({
 
   return (
     <Link
-      href={`/${locale}/staff/team/${member.profile_id}`}
+      href={`/${locale}/staff/team/${member.profile_id}`} {...hint(th('tmMemberOpen'))}
       className="surface"
       style={{
         padding: "var(--space-5)",

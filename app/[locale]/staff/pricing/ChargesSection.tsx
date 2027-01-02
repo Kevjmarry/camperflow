@@ -712,6 +712,7 @@ export default function ChargesSection(props: Shared & {
 }) {
   const { isAdmin, catalog, uiLang, card, cardHead, cardBody, h2, helper, only, data, step } = props;
   const t = useTranslations("staffPricing.charges");
+  const tHint = useTranslations('hints');
   const [newCards, setNewCards] = useState<{ key: number; kind: Kind }[]>([]);
   // A new fee or package stays open after its first Save (it comes back under its database id).
   const [openIds, setOpenIds] = useState<string[]>([]);
@@ -768,7 +769,7 @@ export default function ChargesSection(props: Shared & {
           <h2 style={h2}>{t("extras.title")}</h2>
           <p style={helper}>
             {t("extras.helper")}{" "}
-            <a href="#extras-catalog" data-testid="extras-catalog-link">{t("extras.catalogLink")}</a>
+            <a href="#extras-catalog" data-testid="extras-catalog-link" {...hint(tHint('stExtrasCatalogLink'))}>{t("extras.catalogLink")}</a>
           </p>
         </div>
         <div style={cardBody}>

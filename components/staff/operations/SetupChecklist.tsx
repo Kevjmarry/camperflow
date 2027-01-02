@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import type { SetupGuide, GuideStep } from '@/lib/staff/getSetupProgress'
 
 const HIDE_EVENT = 'cf-setup-hidden'
@@ -25,6 +26,7 @@ function readHidden(key: string): 'hidden' | 'shown' {
 export default function SetupChecklist({ guide }: { guide: SetupGuide }) {
   const t = useTranslations('staff.operations.setup')
   const tg = useTranslations('staff.setupGuide')
+  const th = useTranslations('hints')
   const { locale } = useParams<{ locale: string }>()
   const storageKey = `cf-setup-hidden-${guide.companyId}`
   // 'unknown' on the server and during hydration, so the card never flashes for hidden users.
@@ -73,7 +75,7 @@ export default function SetupChecklist({ guide }: { guide: SetupGuide }) {
     <div className="surface" data-testid="setup-checklist" data-done={done} data-total={required.length} data-todo={todo.length}
       style={{ padding: 'var(--space-3) var(--space-4)', border: '1px solid rgb(var(--brand) / 0.4)' }}>
       <details data-testid="setup-expand">
-        <summary data-testid="setup-summary" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 'var(--space-3)', listStyle: 'none', minHeight: '32px' }}>
+        <summary data-testid="setup-summary" {...hint(th('opSetupToggle'))} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 'var(--space-3)', listStyle: 'none', minHeight: '32px' }}>
           <span style={{ fontWeight: 600, color: 'rgb(var(--text))' }}>{t('title')}</span>
           <span style={{ fontSize: '13px', color: 'rgb(var(--muted))' }}>{tg('progress', { done, total: required.length })}</span>
           <span aria-hidden data-testid="setup-progress-bar" style={{ flex: '1 1 60px', maxWidth: '160px', height: '6px', borderRadius: '3px', background: 'rgb(var(--border))' }}>
@@ -85,10 +87,10 @@ export default function SetupChecklist({ guide }: { guide: SetupGuide }) {
         <div>
           <Link href={`${base}/setup`} data-testid="setup-open-guide"
             style={{ display: 'inline-block', marginRight: '12px', fontSize: '13px', fontWeight: 600, color: 'rgb(var(--brand))' }}>{t('openGuide')}</Link>
-          <Link href={`${base}/settings/terms#documents`} data-testid="setup-import"
+          <Link href={`${base}/settings/terms#documents`} data-testid="setup-import" {...hint(th('opSetupImport'))}
             style={{ display: 'inline-block', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t('importLink')}</Link>
         </div>
-        <button type="button" className="btn btn-secondary" onClick={hide} data-testid="setup-hide"
+        <button type="button" className="btn btn-secondary" onClick={hide} data-testid="setup-hide" {...hint(th('opSetupHide'))}
           style={{ fontSize: '13px', padding: '4px 10px', flexShrink: 0 }}>{t('hide')}</button>
       </div>
 
@@ -105,7 +107,7 @@ export default function SetupChecklist({ guide }: { guide: SetupGuide }) {
               </div>
               <div style={{ fontSize: '13px', color: 'rgb(var(--muted))' }}>{tg(`steps.${s.key}.help`)}</div>
             </div>
-            <Link href={guideHref(s)} className="btn btn-primary" data-testid={`setup-go-${s.key}`}
+            <Link href={guideHref(s)} className="btn btn-primary" data-testid={`setup-go-${s.key}`} {...hint(th('opSetupGo'))}
               style={{ fontSize: '13px', padding: '6px 12px', flexShrink: 0, textDecoration: 'none' }}>{t('go')}</Link>
           </li>
         ))}
@@ -124,7 +126,7 @@ export default function SetupChecklist({ guide }: { guide: SetupGuide }) {
           {optional.map((o) => (
             <li key={o.key} data-testid={`setup-default-${o.key}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', fontSize: '14px' }}>
               <span style={{ color: 'rgb(var(--text))' }}>{o.text}</span>
-              <Link href={o.href} style={{ color: 'rgb(var(--brand))', flexShrink: 0 }}>{t('change')}</Link>
+              <Link href={o.href} {...hint(th('opSetupChange'))} style={{ color: 'rgb(var(--brand))', flexShrink: 0 }}>{t('change')}</Link>
             </li>
           ))}
         </ul>

@@ -65,7 +65,7 @@ export default function ReminderMessageEditor({ id, kind, label, value, onChange
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
         <span style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{t("insert")}</span>
         {REMINDER_PLACEHOLDERS.map((k) => (
-          <button key={k} type="button" className="btn btn-secondary" disabled={disabled} data-testid={`reminder-insert-${kind}-${k}`}
+          <button key={k} type="button" className="btn btn-secondary" disabled={disabled} data-testid={`reminder-insert-${kind}-${k}`} {...hint(tHint('stReminderInsert'))}
             onClick={() => insert(k)} style={{ fontSize: "12px", padding: "2px 8px", minHeight: 28 }}>
             + {t(`ph.${k}`)}
           </button>

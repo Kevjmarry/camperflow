@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import type { OpsVehiclePreparing } from '@/lib/staff/operations/getOpsVehiclesPreparing'
 
 interface Props {
@@ -52,6 +53,7 @@ function StatusChip({ label, severity }: { label: string; severity: 'critical' |
 export default function OperationsVehiclesPreparing({ vehicles }: Props) {
   const { locale } = useParams<{ locale: string }>()
   const t = useTranslations('staff.operations')
+  const th = useTranslations('hints')
 
   return (
     <div className="surface" style={{ padding: 'var(--space-6)' }}>
@@ -111,6 +113,7 @@ export default function OperationsVehiclesPreparing({ vehicles }: Props) {
                 </span>
                 <Link
                   href={`/${locale}/staff/vehicles/${v.id}`}
+                  {...hint(th('opsVan'))}
                   style={{ fontSize: '13px', color: 'rgb(var(--brand))', textDecoration: 'none' }}
                 >
                   {t('vehiclesPreparing.view')}

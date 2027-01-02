@@ -81,7 +81,7 @@ export default function AddonRequestsList({ companyId, bookingId, canDecide, onC
           style={{ border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', padding: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)', flexWrap: 'wrap', fontSize: 14 }}>
             {!bookingId && r.bookings?.booking_number ? (
-              <Link href={`/${locale}/staff/bookings/${r.booking_id}`} data-testid="addon-request-booking">{r.bookings.booking_number}{r.bookings.customer_name ? ` · ${r.bookings.customer_name}` : ''}</Link>
+              <Link href={`/${locale}/staff/bookings/${r.booking_id}`} data-testid="addon-request-booking" {...hint(th('opsViewBooking'))}>{r.bookings.booking_number}{r.bookings.customer_name ? ` · ${r.bookings.customer_name}` : ''}</Link>
             ) : <span />}
             <span data-testid="addon-request-status" style={{ fontWeight: 600 }}>{t(`status.${r.status}`)}</span>
           </div>
@@ -97,7 +97,7 @@ export default function AddonRequestsList({ companyId, bookingId, canDecide, onC
               <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
                 <input className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('reason')} maxLength={500}
                   data-testid="addon-decline-reason" style={{ flex: 1, minWidth: 200 }} />
-                <button type="button" className="btn btn-primary" disabled={busy === r.id || reason.trim().length < 3} data-testid="addon-decline-confirm" onClick={() => decide(r, 'decline')}>{t('decline')}</button>
+                <button type="button" className="btn btn-primary" disabled={busy === r.id || reason.trim().length < 3} data-testid="addon-decline-confirm" {...hint(th('addonDecline'))} onClick={() => decide(r, 'decline')}>{t('decline')}</button>
                 <button type="button" className="btn btn-secondary" disabled={busy === r.id} onClick={() => { setDeclining(null); setReason('') }}>{t('back')}</button>
               </div>
             ) : (

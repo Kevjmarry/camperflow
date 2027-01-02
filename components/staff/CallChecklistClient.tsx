@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import { createClient } from '@/lib/supabase/client'
 import { isValidIban } from '@/lib/payments/qr'
 import type { CallChecklist, CallLine } from '@/lib/staff/callChecklist'
@@ -16,6 +17,7 @@ type Notes = Record<string, { asked?: boolean; note?: string }>
 
 export default function CallChecklistClient({ data }: { data: CallChecklist }) {
   const t = useTranslations('callChecklist')
+  const th = useTranslations('hints')
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
   const [busy, setBusy] = useState<string | null>(null)
@@ -60,7 +62,7 @@ export default function CallChecklistClient({ data }: { data: CallChecklist }) {
     if (!a) return null
     const btn = (label: string, k: string, patch: Record<string, unknown>, selected: boolean) => (
       <button key={k} type="button" className={selected ? 'btn btn-primary' : 'btn btn-secondary'} disabled={!!busy}
-        onClick={() => save(l.key, patch)} data-testid={`call-answer-${l.key}`} data-value={k} aria-pressed={selected}
+        onClick={() => save(l.key, patch)} data-testid={`call-answer-${l.key}`} {...hint(th('stCallAnswer'))} data-value={k} aria-pressed={selected}
         style={{ fontSize: 13, padding: '6px 12px' }}>
         {label}
       </button>
@@ -120,7 +122,7 @@ export default function CallChecklistClient({ data }: { data: CallChecklist }) {
                 </span>
                 <span style={{ fontWeight: 600, flex: '1 1 160px', minWidth: 0, overflowWrap: 'anywhere' }}>{t(`lines.${l.key}.label`)}</span>
                 {l.value && <span data-testid="call-value" style={{ fontSize: 13, color: 'rgb(var(--text-secondary))' }}>{l.value}</span>}
-                <Link href={l.href} style={{ fontSize: 13 }}>{t('openPage')}</Link>
+                <Link href={l.href} {...hint(th('stCallOpenPage'))} style={{ fontSize: 13 }}>{t('openPage')}</Link>
               </div>
               <p className="helper-text" style={{ margin: 0, fontSize: 13 }}>{t(`lines.${l.key}.ask`)}</p>
               {l.answer && <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>{answer(l)}</div>}

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { staffBookings } from '@/lib/supabase/staffBookings'
 import { getStaffProfileShared, getUserShared } from '@/lib/supabase/staffMe'
+import { hint } from '@/lib/ui/hint'
 import {
   DRIVER_RULE_COLUMNS, blocksHandover, checkDriver, effectiveRules, hasRules, pickupDate,
   type DriverCheck, type DriverRuleSettings,
@@ -32,6 +33,7 @@ export default function DriverEligibilityPanel({ bookingId, onBlockedChange, pre
   bookingId: string; onBlockedChange?: (blocked: boolean) => void; preload?: DriverPanelPreload
 }) {
   const t = useTranslations('driverEligibility')
+  const th = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
   const [state, setState] = useState<{
     companyId: string; canManage: boolean; settings: Partial<DriverRuleSettings>; onDate: string | null; drivers: DriverRow[]
@@ -151,7 +153,7 @@ export default function DriverEligibilityPanel({ bookingId, onBlockedChange, pre
                 {t('overrideNote', { reason: row.override_reason ?? '', at: row.override_at ? fmt(row.override_at) : '' })}{' '}
                 {state!.canManage && (
                   <button type="button" className="btn btn-secondary" style={{ padding: '2px 8px', fontSize: 12 }} disabled={busy}
-                    data-testid={`driver-override-remove-${row.position}`} onClick={() => setOverride(row, null)}>{t('removeOverride')}</button>
+                    data-testid={`driver-override-remove-${row.position}`} {...hint(th('bkDriverRemoveApproval'))} onClick={() => setOverride(row, null)}>{t('removeOverride')}</button>
                 )}
               </div>
             )}
@@ -160,7 +162,7 @@ export default function DriverEligibilityPanel({ bookingId, onBlockedChange, pre
                 <input className="input" style={{ flex: '1 1 220px' }} placeholder={t('reasonPlaceholder')} maxLength={500}
                   data-testid={`driver-override-reason-${row.position}`} value={reasons[row.id] ?? ''} disabled={busy}
                   onChange={(e) => setReasons((r) => ({ ...r, [row.id]: e.target.value }))} />
-                <button type="button" className="btn btn-secondary" disabled={busy} data-testid={`driver-override-save-${row.position}`}
+                <button type="button" className="btn btn-secondary" disabled={busy} data-testid={`driver-override-save-${row.position}`} {...hint(th('bkDriverApprove'))}
                   onClick={() => setOverride(row, reasons[row.id] ?? '')}>{t('override')}</button>
               </div>
             ) : (

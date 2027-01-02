@@ -841,7 +841,7 @@ export default function StaffMemberPage() {
                               {recoveryLink}
                             </code>
                             <button
-                              onClick={handleCopyLink}
+                              onClick={handleCopyLink} {...hint(tHint('tmCopyRecoveryLink'))}
                               style={{
                                 alignSelf: "flex-start",
                                 padding: "6px 14px",

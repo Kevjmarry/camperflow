@@ -138,9 +138,9 @@ export default function StayLinks({ companyId, isAdmin, vehicles, pricing, local
                   {copied === made ? t("copied") : t("copy")}
                 </button>
                 <WhatsAppLink href={`https://wa.me/?text=${encodeURIComponent(shareText(made))}`} testId="stay-whatsapp">{t("whatsapp")}</WhatsAppLink>
-                <a className="btn btn-secondary" data-testid="stay-email"
+                <a className="btn btn-secondary" data-testid="stay-email" {...hint(tHint('bkStayEmail'))}
                   href={`mailto:?subject=${encodeURIComponent(t("emailSubject"))}&body=${encodeURIComponent(shareText(made))}`}>{t("email")}</a>
-                <button type="button" className="btn btn-secondary" data-testid="stay-done" onClick={reset}>{t("done")}</button>
+                <button type="button" className="btn btn-secondary" data-testid="stay-done" {...hint(tHint('bkStayDone'))} onClick={reset}>{t("done")}</button>
               </div>
             </div>
           ) : (

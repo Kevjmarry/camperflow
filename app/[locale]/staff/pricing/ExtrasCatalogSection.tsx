@@ -333,6 +333,7 @@ function ExtraCard({ initial, categories, others, props, onChanged, preset, just
 export default function ExtrasCatalogSection(props: Props) {
   const { companyId, isAdmin, uiLang, defaultLang, errorText, onCatalogChanged, card, cardHead, cardBody, h2, helper, priceFor, groupOf } = props;
   const t = useTranslations("staffPricing.catalog");
+  const tHint = useTranslations('hints');
   const [confirmDialogSection, askConfirmSection] = useConfirm();
   const supabase = createClient();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -476,7 +477,7 @@ export default function ExtrasCatalogSection(props: Props) {
                 <div key={c.id} style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }} data-testid={`catalog-category-${c.id}`}>
                   <input className="input" defaultValue={nameOf(c.name_i18n, uiLang) || nameOf(c.name_i18n, defaultLang)} disabled={!isAdmin} style={{ maxWidth: "280px" }}
                     onBlur={(e) => renameCategory(c, e.target.value)} />
-                  {isAdmin && <button type="button" className="btn btn-secondary" onClick={() => deleteCategory(c)}>{t("delete")}</button>}
+                  {isAdmin && <button type="button" className="btn btn-secondary" {...hint(tHint('stCategoryDelete'))} onClick={() => deleteCategory(c)}>{t("delete")}</button>}
                 </div>
               ))}
               {isAdmin && (

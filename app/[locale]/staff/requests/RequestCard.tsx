@@ -250,7 +250,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
           style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap", padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--warning) / 0.5)", background: "rgb(var(--warning) / 0.1)", fontSize: "14px" }}>
           <strong style={{ flex: 1 }}>{t("test.badge")}</strong>
           {isAdmin && (
-            <button type="button" className="btn btn-secondary" disabled={deleting} data-testid={`request-test-delete-${req.id}`} onClick={deleteTest} style={{ minHeight: 36 }}>
+            <button type="button" className="btn btn-secondary" disabled={deleting} data-testid={`request-test-delete-${req.id}`} {...hint(th('bkReqTestDelete'))} onClick={deleteTest} style={{ minHeight: 36 }}>
               {t("test.delete")}
             </button>
           )}
@@ -287,7 +287,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         <div>
           <div style={{ fontWeight: 600, fontSize: "16px", color: "rgb(var(--text))" }}>{req.guest_name}</div>
           <div style={{ ...muted, fontSize: "13px" }}>
-            <a href={`mailto:${req.guest_email}`} style={{ textDecoration: "underline" }}>{req.guest_email}</a>{req.guest_phone ? ` · ${req.guest_phone}` : ""} · {req.locale.toUpperCase()}
+            <a href={`mailto:${req.guest_email}`} {...hint(th('bkMailGuest'))} style={{ textDecoration: "underline" }}>{req.guest_email}</a>{req.guest_phone ? ` · ${req.guest_phone}` : ""} · {req.locale.toUpperCase()}
           </div>
           {/* 216: WhatsApp answer from the widget: a chat button, or a note to e-mail / call instead. */}
           {req.guest_whatsapp === true && whatsappLink(req.guest_phone) && (
@@ -449,13 +449,13 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
             {shownPrice != null ? t("approvePrice", { price: money(shownPrice) }) : t("approve")}
           </button>
           <div style={{ display: "flex", gap: "var(--space-4)", flexWrap: "wrap", alignItems: "center", fontSize: "14px" }}>
-            <button type="button" data-testid="request-change" aria-expanded={changeOpen} disabled={busy} onClick={() => setChangeOpen((o) => !o)} style={linkBtn}>
+            <button type="button" data-testid="request-change" {...hint(th('bkReqChange'))} aria-expanded={changeOpen} disabled={busy} onClick={() => setChangeOpen((o) => !o)} style={linkBtn}>
               {t("change")} {changeOpen ? "▴" : "▾"}
             </button>
-            <button type="button" data-testid="request-decline-open" aria-expanded={declineOpen} disabled={busy} onClick={() => setDeclineOpen((o) => !o)} style={linkBtn}>
+            <button type="button" data-testid="request-decline-open" {...hint(th('bkReqDeclineOpen'))} aria-expanded={declineOpen} disabled={busy} onClick={() => setDeclineOpen((o) => !o)} style={linkBtn}>
               {t("declineLink")} {declineOpen ? "▴" : "▾"}
             </button>
-            <a href={message} target={message.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" data-testid="request-message" style={linkBtn}>{t("message")}</a>
+            <a href={message} target={message.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" data-testid="request-message" {...hint(th('bkReqMessage'))} style={linkBtn}>{t("message")}</a>
           </div>
           {changeOpen && (
             <div data-testid="request-change-panel" style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "flex-end" }}>

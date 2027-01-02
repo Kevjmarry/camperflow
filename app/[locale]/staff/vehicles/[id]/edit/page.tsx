@@ -772,7 +772,7 @@ export default function EditVehiclePage({
               <ul style={{ margin: "var(--space-2) 0 0", paddingLeft: "var(--space-5)" }}>
                 {futureBookings.map((b) => (
                   <li key={b.id}>
-                    <Link href={`/${locale}/staff/bookings/${b.id}`} style={{ color: "inherit", textDecoration: "underline" }}>
+                    <Link {...hint(tHint('opsViewBooking'))} href={`/${locale}/staff/bookings/${b.id}`} style={{ color: "inherit", textDecoration: "underline" }}>
                       {b.booking_number ?? b.id.slice(0, 8)}
                     </Link>
                     {b.pickup_at ? ` · ${new Date(b.pickup_at).toLocaleDateString(locale)}` : ""}

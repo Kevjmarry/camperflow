@@ -2,6 +2,7 @@
 
 import { memo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 import type { ActivityLogEntry, EvidencePhoto } from './types';
 import SaveErrorNotice from './SaveErrorNotice';
 
@@ -114,6 +115,7 @@ function ChecklistItem({
   onAddSupplementaryNote,
 }: ChecklistItemProps) {
   const t = useTranslations('checklistDetail');
+  const th = useTranslations('hints');
   const [isAddingNote, setIsAddingNote] = useState(false);
   // Usability audit PR 3 (2026-12-31): note and flag sit behind one "Problem?" button until needed.
   const [problemOpen, setProblemOpen] = useState(false);
@@ -288,6 +290,7 @@ function ChecklistItem({
               <button
                 type="button"
                 data-testid="item-problem-toggle"
+                {...hint(th('clProblem'))}
                 onClick={() => setProblemOpen(true)}
                 style={{ minHeight: '44px', margin: '-11px 0', display: 'inline-flex', alignItems: 'center', background: 'none', border: 'none', padding: 0, cursor: 'pointer', flexShrink: 0 }}
               >
@@ -324,6 +327,7 @@ function ChecklistItem({
                   <button
                     type="button"
                     data-testid="item-flag-open"
+                    {...hint(th('clFlag'))}
                     onClick={isFlagPanelOpen ? onCloseFlagPanel : onOpenFlagPanel}
                     style={{ minHeight: '44px', margin: '-11px 0', display: 'inline-flex', alignItems: 'center', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
                   >
@@ -347,6 +351,7 @@ function ChecklistItem({
                   <button
                     type="button"
                     data-testid="item-flag-resolve"
+                    {...hint(th('clFlagResolve'))}
                     onClick={onResolveFlag}
                     disabled={isResolvingFlag}
                     style={{ minHeight: '44px', margin: '-11px 0', display: 'inline-flex', alignItems: 'center', background: 'none', border: 'none', padding: 0, cursor: isResolvingFlag ? 'not-allowed' : 'pointer' }}
@@ -373,6 +378,7 @@ function ChecklistItem({
               <button
                 type="button"
                 onClick={() => setIsAddingNote(true)}
+                {...hint(th('clNoteAfter'))}
                 style={{
                   minHeight: '44px', margin: '-11px 0', display: 'inline-flex', alignItems: 'center', 
                   fontSize: '12px',
@@ -651,6 +657,7 @@ function ChecklistItem({
                           <button
                             type="button"
                             onClick={() => onFlagRemovePhoto(idx)}
+                            {...hint(th('clFlagPhotoRemove'))}
                             style={{
                               // 28 px tap area (transparent) around the same 16 px badge, same place
                               position: 'absolute',

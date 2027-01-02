@@ -5,6 +5,7 @@ import { appNow, appNowMs } from '@/lib/time/appNow'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import type { OpsTimelineVehicle, OpsTimelineBooking } from '@/lib/staff/operations/getOpsBookingTimeline'
 import { CLOSED_LABEL, sharedSpans } from '@/lib/booking/closedDays'
 
@@ -95,6 +96,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
   const locale = params.locale as string
   const t = useTranslations('staff.operations.bookingTimeline')
   const tTypes = useTranslations('staff.operations.blockTypes')
+  const th = useTranslations('hints')
   // Closed season (Pricing → Season calendar → Closed) is saved as a "Closed" block per van; it is
   // drawn as a grey striped band, not a red block that looks like a booking (Kevin 2026-12-25).
   const isClosed = (bl: TimelineVehicleBlock) => bl.label === CLOSED_LABEL && (bl.sourceType ?? 'manual') === 'manual'
@@ -720,6 +722,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                         className="btn btn-secondary"
                         style={{ flex: 1, fontSize: '14px' }}
                         onClick={() => { onEditBlock(selectedBlock); setSelectedBlock(null); setDeleteConfirming(false) }}
+                        {...hint(th('opBlockEdit'))}
                       >
                         {t('modal.edit')}
                       </button>
@@ -729,6 +732,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                         className="btn btn-danger"
                         style={{ flex: 1, fontSize: '14px' }}
                         onClick={() => setDeleteConfirming(true)}
+                        {...hint(th('opBlockDeleteAsk'))}
                       >
                         {t('modal.delete')}
                       </button>

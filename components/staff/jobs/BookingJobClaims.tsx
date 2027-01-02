@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 import { zonedInputToIso } from '@/lib/time/zonedInput'
@@ -28,6 +29,7 @@ const small: React.CSSProperties = { fontSize: 13, padding: '4px 10px', minHeigh
 
 export default function BookingJobClaims({ bookingId, companyId, locale }: { bookingId: string; companyId: string; locale: string }) {
   const t = useTranslations('staffJobs')
+  const th = useTranslations('hints')
   const tz = useTheme().company?.company_timezone || undefined
   const canManage = useCanManage()
   const [confirmDialog, askConfirm] = useConfirm()
@@ -158,7 +160,7 @@ export default function BookingJobClaims({ bookingId, companyId, locale }: { boo
               <span style={{ minWidth: 0 }}>
                 {nameOf(r)}{r.is_trainee ? ` (${t('traineeTag')})` : ''} · {when(r)}{r.status === 'needs_reply' ? ` (${t('asked')})` : ''}
               </span>
-              <button type="button" className="btn" style={small} disabled={busy} data-testid="booking-job-remove" onClick={() => manage(inst, 'remove', undefined, r)}>
+              <button type="button" className="btn" style={small} disabled={busy} data-testid="booking-job-remove" {...hint(th('tmJobRemove'))} onClick={() => manage(inst, 'remove', undefined, r)}>
                 {t('manageRemove')}
               </button>
               {swapTo.length > 0 && (
@@ -185,7 +187,7 @@ export default function BookingJobClaims({ bookingId, companyId, locale }: { boo
             <input type="datetime-local" className="input" aria-label={t('assignTo')} data-testid="booking-job-add-to" disabled={busy}
               value={pick[`to:${inst.id}`] ?? ''} style={{ ...small, maxWidth: 200 }}
               onChange={(e) => setPick((all) => ({ ...all, [`to:${inst.id}`]: e.target.value }))} />
-            <button type="button" className="btn btn-secondary" style={small} disabled={busy || !pick[inst.id]} data-testid="booking-job-add"
+            <button type="button" className="btn btn-secondary" style={small} disabled={busy || !pick[inst.id]} data-testid="booking-job-add" {...hint(th('tmJobAdd'))}
               onClick={() => manage(inst, 'add', pick[inst.id])}>
               {t('manageAdd')}
             </button>
@@ -205,7 +207,7 @@ export default function BookingJobClaims({ bookingId, companyId, locale }: { boo
       {manager && insts.length > 0
         ? [...insts].sort((a, b) => a.checklist_type.localeCompare(b.checklist_type)).map(managed)
         : <>{line('cleaning')}{line('mechanical')}</>}
-      <Link href={`/${locale}/staff/availability`} style={{ fontSize: 13, color: 'rgb(var(--brand))' }}>{t('openMyJobs')}</Link>
+      <Link {...hint(th('opsMineJobs'))} href={`/${locale}/staff/availability`} style={{ fontSize: 13, color: 'rgb(var(--brand))' }}>{t('openMyJobs')}</Link>
     </div>
   )
 }

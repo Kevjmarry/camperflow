@@ -8,6 +8,7 @@ import WebmasterLinkButton from "@/components/staff/WebmasterLinkButton";
 import WidgetRulesCard from "@/components/staff/WidgetRulesCard";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { hint } from '@/lib/ui/hint'
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -23,6 +24,7 @@ export default function AddonsPage() {
   const t = useTranslations("staffCompany");
   const ta = useTranslations("addonsPage");
   const tHold = useTranslations("holdTime");
+  const th = useTranslations('hints');
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -221,7 +223,7 @@ export default function AddonsPage() {
                       {ta("reviewFunnel.desc")}
                     </p>
                     {/* Settings audit fix 7: the text and review link are set in Guest messages. */}
-                    <a href={`/${locale}/staff/settings/messages#msg-wa_review_request`} data-testid="addons-review-messages-link" style={{ fontSize: "14px", color: "rgb(var(--brand))" }}>
+                    <a href={`/${locale}/staff/settings/messages#msg-wa_review_request`} data-testid="addons-review-messages-link" {...hint(th('stReviewMessage'))} style={{ fontSize: "14px", color: "rgb(var(--brand))" }}>
                       {ta("reviewFunnel.editLink")}
                     </a>
                   </div>
@@ -495,7 +497,7 @@ export default function AddonsPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       tabIndex={availabilityWidgetEnabled ? 0 : -1}
-                      aria-disabled={!availabilityWidgetEnabled}
+                      aria-disabled={!availabilityWidgetEnabled} {...hint(th('stWidgetPreview'))}
                       className="btn"
                       style={{
                         display: "inline-flex",
@@ -593,8 +595,8 @@ export default function AddonsPage() {
                         {ta.rich("online.switchOn", { strong: (c) => <strong>{c}</strong> })}
                       </p>
                       <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
-                        <Link href={`/${locale}/staff/pricing`} className="btn btn-secondary">{ta("online.pricing")}</Link>
-                        <Link href={`/${locale}/staff/requests`} className="btn btn-secondary">{ta("online.requests")}</Link>
+                        <Link href={`/${locale}/staff/pricing`} className="btn btn-secondary" {...hint(th('stAddonsPricing'))}>{ta("online.pricing")}</Link>
+                        <Link href={`/${locale}/staff/requests`} className="btn btn-secondary" {...hint(th('opsRequests'))}>{ta("online.requests")}</Link>
                       </div>
                     </>
                   ) : (

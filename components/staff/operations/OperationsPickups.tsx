@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { appNowMs } from '@/lib/time/appNow'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import type { OpsPickup } from '@/lib/staff/operations/getOpsPickupsToday'
 
 interface Props {
@@ -45,6 +46,7 @@ function getUrgencyStyle(pickupAt: string): React.CSSProperties {
 export default function OperationsPickups({ pickups, quiet, companyTimezone }: Props) {
   const { locale } = useParams<{ locale: string }>()
   const t = useTranslations('staff.operations')
+  const th = useTranslations('hints')
 
   const countdownLabels = {
     today: t('countdown.today'),
@@ -136,7 +138,7 @@ export default function OperationsPickups({ pickups, quiet, companyTimezone }: P
                   <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{t('status.blockingChecklistIssue')}</span>
                 )}
                 {p.hasExpiredCompliance && (p.vehicleId
-                  ? <Link href={`/${locale}/staff/vehicles/${p.vehicleId}#compliance`} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{t('status.expiredCompliance')}</span></Link>
+                  ? <Link href={`/${locale}/staff/vehicles/${p.vehicleId}#compliance`} {...hint(th('opsAttentionTag'))} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{t('status.expiredCompliance')}</span></Link>
                   : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{t('status.expiredCompliance')}</span>
                 )}
                 {p.hasOpenVehicleIssue && (() => {
@@ -144,7 +146,7 @@ export default function OperationsPickups({ pickups, quiet, companyTimezone }: P
                     ? `/${locale}/staff/checklists/${p.openVehicleIssueChecklistInstanceId}`
                     : p.vehicleId ? `/${locale}/staff/vehicles/${p.vehicleId}` : null
                   return href
-                    ? <Link href={href} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{t('status.openVehicleIssue')}</span></Link>
+                    ? <Link href={href} {...hint(th('opsAttentionTag'))} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{t('status.openVehicleIssue')}</span></Link>
                     : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{t('status.openVehicleIssue')}</span>
                 })()}
                 {p.handoverItemsTotal != null && (
@@ -167,6 +169,7 @@ export default function OperationsPickups({ pickups, quiet, companyTimezone }: P
                 ) : p.checklistInstanceId ? (
                   <Link
                     href={`/${locale}/staff/checklists/${p.checklistInstanceId}`}
+                    {...hint(th('opHandover'))}
                     style={{ fontSize: '13px', color: 'rgb(var(--muted))', textDecoration: 'none' }}
                   >
                     {p.handoverStatus === 'in_progress' ? t('action.continueHandover') : t('action.startHandover')}
@@ -178,6 +181,7 @@ export default function OperationsPickups({ pickups, quiet, companyTimezone }: P
                 )}
                 <Link
                   href={`/${locale}/staff/bookings/${p.id}`}
+                  {...hint(th('opsViewBooking'))}
                   style={{ fontSize: '13px', color: 'rgb(var(--brand))', textDecoration: 'none' }}
                 >
                   {t('pickups.view')}

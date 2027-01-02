@@ -176,7 +176,7 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
             <button type="button" className="btn" style={small} data-testid="embed-copy-code" {...hint(tHint('embedCopyCode'))} onClick={() => copy('code', code)}>
               {copied === 'code' ? t('copied') : t('copy')}
             </button>
-            <a className="btn" style={small} href={mailto} data-testid="embed-email">{t('emailDeveloper')}</a>
+            <a className="btn" style={small} href={mailto} data-testid="embed-email" {...hint(tHint('stEmbedEmailDev'))}>{t('emailDeveloper')}</a>
           </div>
         )}
       </div>
@@ -204,7 +204,7 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
               <button type="button" className="btn" style={small} data-testid="embed-copy-link" {...hint(tHint('embedCopyLink'))} onClick={() => copy('link', link)}>
                 {copied === 'link' ? t('copied') : t('copy')}
               </button>
-              <a className="btn" style={small} href={link} target="_blank" rel="noopener noreferrer" data-testid="embed-open-link">{t('open')}</a>
+              <a className="btn" style={small} href={link} target="_blank" rel="noopener noreferrer" data-testid="embed-open-link" {...hint(tHint('stEmbedOpenLink'))}>{t('open')}</a>
             </>
           )}
         </div>

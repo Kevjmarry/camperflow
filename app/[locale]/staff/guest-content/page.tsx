@@ -779,7 +779,7 @@ export default function GuestContentPage() {
                   {isAdmin && configuredOriginalLang && activeLang === configuredOriginalLang && companyInfoIncomplete && (
                     <p style={{ fontSize: "12px", color: "#b45309", fontWeight: 500, marginTop: "var(--space-2)", marginBottom: 0 }}>
                       {t("aiGenerate.companyInfoBanner")}{" "}
-                      <Link href={`/${locale}/staff/company`} style={{ color: "inherit", textDecoration: "underline" }}>
+                      <Link href={`/${locale}/staff/company`} {...hint(tHint('stGcCompanyInfo'))} style={{ color: "inherit", textDecoration: "underline" }}>
                         {t("aiGenerate.companyInfoLink")}
                       </Link>
                     </p>
@@ -1066,7 +1066,7 @@ export default function GuestContentPage() {
                               {isAdmin ? (
                                 <button
                                   type="button"
-                                  onClick={() => setReturnNearbyPlaces(returnNearbyPlaces.filter((_, idx) => idx !== i))}
+                                  {...hint(tHint('stGcPlaceRemove'))} onClick={() => setReturnNearbyPlaces(returnNearbyPlaces.filter((_, idx) => idx !== i))}
                                   style={{ fontSize: "12px", color: "rgb(var(--error))", background: "none", border: "1px solid rgb(var(--error) / 0.4)", borderRadius: "var(--radius)", cursor: "pointer", padding: "0 var(--space-2)", height: "36px", whiteSpace: "nowrap" }}
                                 >
                                   {t("actions.removePlace")}
@@ -1162,7 +1162,7 @@ export default function GuestContentPage() {
                             {isAdmin && (
                               <button
                                 type="button"
-                                onClick={() => setFaqItems(faqItems.filter((_, idx) => idx !== i))}
+                                {...hint(tHint('stGcFaqRemove'))} onClick={() => setFaqItems(faqItems.filter((_, idx) => idx !== i))}
                                 style={{ fontSize: "12px", color: "rgb(var(--error))", background: "none", border: "none", cursor: "pointer", padding: 0 }}
                               >
                                 {t("faq.removeButton")}
@@ -1360,7 +1360,7 @@ export default function GuestContentPage() {
                                 type="button"
                                 onClick={() => handleLangMoveUp(locale)}
                                 disabled={idx === 0}
-                                aria-label={t("languageSettings.moveUp")}
+                                aria-label={t("languageSettings.moveUp")} {...hint(tHint('stGcLangUp'))}
                                 style={{ padding: "2px 5px", fontSize: "12px", border: "1px solid rgb(var(--border))", borderRadius: "var(--radius-sm)", background: "none", cursor: idx === 0 ? "default" : "pointer", opacity: idx === 0 ? 0.3 : 1, lineHeight: 1 }}
                               >
                                 ↑
@@ -1369,7 +1369,7 @@ export default function GuestContentPage() {
                                 type="button"
                                 onClick={() => handleLangMoveDown(locale)}
                                 disabled={idx === langOrder.length - 1}
-                                aria-label={t("languageSettings.moveDown")}
+                                aria-label={t("languageSettings.moveDown")} {...hint(tHint('stGcLangDown'))}
                                 style={{ padding: "2px 5px", fontSize: "12px", border: "1px solid rgb(var(--border))", borderRadius: "var(--radius-sm)", background: "none", cursor: idx === langOrder.length - 1 ? "default" : "pointer", opacity: idx === langOrder.length - 1 ? 0.3 : 1, lineHeight: 1 }}
                               >
                                 ↓
@@ -1405,7 +1405,7 @@ export default function GuestContentPage() {
                     >
                       {saving ? t("actions.saving") : t("actions.saveChanges")}
                     </button>
-                    <Link href={`/${locale}/staff`} className="btn btn-secondary">{t("actions.cancel")}</Link>
+                    <Link href={`/${locale}/staff`} className="btn btn-secondary" {...hint(tHint('stGcCancel'))}>{t("actions.cancel")}</Link>
                   </div>
                 )}
               </form>

@@ -633,7 +633,7 @@ setDateFrom('');
     if (booking.status === 'draft') {
       return (
         <div style={{ display: 'inline-flex', alignItems: 'center', minHeight: '18px' }}>
-          <Link href={`/${locale}/staff/bookings/${booking.id}`} style={{ fontSize: '14px', color: 'rgb(var(--brand))' }}>
+          <Link {...hint(tHint('bkRowConfirm'))} href={`/${locale}/staff/bookings/${booking.id}`} style={{ fontSize: '14px', color: 'rgb(var(--brand))' }}>
             {t("nextAction.confirmBooking")}
           </Link>
         </div>
@@ -647,7 +647,7 @@ setDateFrom('');
         if (first) {
           return (
             <div style={{ display: 'inline-flex', alignItems: 'center', minHeight: '18px' }}>
-              <Link href={`/${locale}/staff/checklists/${first.id}?from=booking`} style={{ fontSize: '14px', color: 'rgb(var(--brand))' }}>
+              <Link {...hint(tHint('bkRowChecklist'))} href={`/${locale}/staff/checklists/${first.id}?from=booking`} style={{ fontSize: '14px', color: 'rgb(var(--brand))' }}>
                 {t("nextAction.completeChecklist")}
               </Link>
             </div>
@@ -656,7 +656,7 @@ setDateFrom('');
       }
       return (
         <div style={{ display: 'inline-flex', alignItems: 'center', minHeight: '18px' }}>
-          <Link href={`/${locale}/staff/bookings/${booking.id}`} style={{ fontSize: '14px', color: 'rgb(var(--brand))' }}>
+          <Link {...hint(tHint('opsViewBooking'))} href={`/${locale}/staff/bookings/${booking.id}`} style={{ fontSize: '14px', color: 'rgb(var(--brand))' }}>
             {t("nextAction.viewBooking")}
           </Link>
         </div>
@@ -670,7 +670,7 @@ setDateFrom('');
         if (first) {
           return (
             <div style={{ display: 'inline-flex', alignItems: 'center', minHeight: '18px' }}>
-              <Link href={`/${locale}/staff/checklists/${first.id}?from=booking`} style={{ fontSize: '14px', color: 'rgb(var(--brand))' }}>
+              <Link {...hint(tHint('bkRowChecklist'))} href={`/${locale}/staff/checklists/${first.id}?from=booking`} style={{ fontSize: '14px', color: 'rgb(var(--brand))' }}>
                 {t("nextAction.returnChecklist")}
               </Link>
             </div>
@@ -679,7 +679,7 @@ setDateFrom('');
       }
       return (
         <div style={{ display: 'inline-flex', alignItems: 'center', minHeight: '18px' }}>
-          <Link href={`/${locale}/staff/bookings/${booking.id}`} style={{ fontSize: '14px', color: 'rgb(var(--brand))' }}>
+          <Link {...hint(tHint('opsViewBooking'))} href={`/${locale}/staff/bookings/${booking.id}`} style={{ fontSize: '14px', color: 'rgb(var(--brand))' }}>
             {t("nextAction.viewBooking")}
           </Link>
         </div>
@@ -688,7 +688,7 @@ setDateFrom('');
 
     return (
       <div style={{ display: 'inline-flex', alignItems: 'center', minHeight: '18px' }}>
-        <Link href={`/${locale}/staff/bookings/${booking.id}`} style={{ fontSize: '14px', color: 'rgb(var(--muted))' }}>
+        <Link {...hint(tHint('opsViewBooking'))} href={`/${locale}/staff/bookings/${booking.id}`} style={{ fontSize: '14px', color: 'rgb(var(--muted))' }}>
           {t("nextAction.view")}
         </Link>
       </div>
@@ -706,7 +706,7 @@ setDateFrom('');
     if (vehicleId) {
       return (
         <Link
-          href={`/${locale}/staff/vehicles/${vehicleId}`}
+          href={`/${locale}/staff/vehicles/${vehicleId}`} {...hint(tHint('opsVan'))}
           style={{ color: 'rgb(var(--brand))', textDecoration: 'none', fontWeight: 500 }}
         >
           {name}
@@ -785,7 +785,7 @@ setDateFrom('');
             {canManage && (
               <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', minWidth: 0 }}>
                 <Link
-                  href={`/${locale}/staff/bookings/import`}
+                  href={`/${locale}/staff/bookings/import`} {...hint(tHint('bkImport'))}
                   className="btn btn-secondary"
                 >
                   {t("action.importBookings")}
@@ -846,7 +846,7 @@ setDateFrom('');
             {olderHidden && (
               <p data-testid="bookings-older" style={{ margin: 0, fontSize: '13px', color: 'rgb(var(--muted))' }}>
                 {t("olderHidden")}{' '}
-                <button type="button" data-testid="bookings-load-older" onClick={() => { allRef.current = true; void fetchSnapshot(); }}
+                <button type="button" data-testid="bookings-load-older" {...hint(tHint('bkLoadOlder'))} onClick={() => { allRef.current = true; void fetchSnapshot(); }}
                   style={{ all: 'unset', cursor: 'pointer', color: 'rgb(var(--brand))', textDecoration: 'underline', padding: '6px 0' }}>
                   {t("loadOlder")}
                 </button>
@@ -1103,7 +1103,7 @@ setDateFrom('');
                                   )}
                                   <td style={td}>
                                     {bl.vehicleName ? (
-                                      <Link href={`/${locale}/staff/vehicles/${bl.vehicleId}`} style={{ color: 'rgb(var(--brand))', textDecoration: 'none', fontWeight: 500 }}>
+                                      <Link {...hint(tHint('opsVan'))} href={`/${locale}/staff/vehicles/${bl.vehicleId}`} style={{ color: 'rgb(var(--brand))', textDecoration: 'none', fontWeight: 500 }}>
                                         {bl.vehicleName}
                                       </Link>
                                     ) : <span style={{ color: 'rgb(var(--muted))' }}>{t("unassigned")}</span>}
@@ -1130,7 +1130,7 @@ setDateFrom('');
                                               {bl.syncLocked ? t("blockEditedLabel") : t("blockImportedLabel")}
                                             </span>
                                           )}
-                                          <button type="button" className="tap-area" onClick={() => handleEditBlock({ ...bl, vehicleName: bl.vehicleName ?? '' })} style={{ all: 'unset', position: 'relative', display: 'inline-block', cursor: 'pointer', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t("action.edit")}</button>
+                                          <button type="button" className="tap-area" {...hint(tHint('bkBlockEdit'))} onClick={() => handleEditBlock({ ...bl, vehicleName: bl.vehicleName ?? '' })} style={{ all: 'unset', position: 'relative', display: 'inline-block', cursor: 'pointer', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t("action.edit")}</button>
                                         </span>
                                       : bl.sourceType && bl.sourceType !== 'manual' && !bl.syncLocked
                                         ? <span style={{ fontSize: '12px', color: 'rgb(var(--muted))' }}>{t("blockImportedLabel")}</span>
@@ -1149,7 +1149,7 @@ setDateFrom('');
                               >
                                 {canManage && (
                                   <td style={td}>
-                                    <Link
+                                    <Link {...hint(tHint('opsViewBooking'))}
                                       href={`/${locale}/staff/bookings/${booking.id}`}
                                       style={{ color: 'rgb(var(--brand))', textDecoration: 'none', fontWeight: 500 }}
                                     >
@@ -1263,7 +1263,7 @@ setDateFrom('');
                                   {bl.syncLocked ? t("blockEditedLabel") : t("blockImportedLabel")}
                                 </span>
                               )}
-                              <button type="button" className="tap-area" onClick={() => handleEditBlock({ ...bl, vehicleName: bl.vehicleName ?? '' })} style={{ all: 'unset', position: 'relative', display: 'inline-block', cursor: 'pointer', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t("action.edit")}</button>
+                              <button type="button" className="tap-area" {...hint(tHint('bkBlockEdit'))} onClick={() => handleEditBlock({ ...bl, vehicleName: bl.vehicleName ?? '' })} style={{ all: 'unset', position: 'relative', display: 'inline-block', cursor: 'pointer', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t("action.edit")}</button>
                             </span>
                           ) : bl.sourceType && bl.sourceType !== 'manual' && !bl.syncLocked ? (
                             <span style={{ fontSize: '12px', padding: '2px 6px', borderRadius: '4px', background: 'rgb(var(--muted) / 0.12)', color: 'rgb(var(--muted))', fontWeight: 500 }}>
@@ -1277,7 +1277,7 @@ setDateFrom('');
                         <div>
                           <div style={{ fontSize: '12px', color: 'rgb(var(--muted))', marginBottom: 'var(--space-1)' }}>{t("table.vehicle")}</div>
                           {bl.vehicleName ? (
-                            <Link href={`/${locale}/staff/vehicles/${bl.vehicleId}`} style={{ color: 'rgb(var(--brand))', textDecoration: 'none', fontWeight: 500 }}>
+                            <Link {...hint(tHint('opsVan'))} href={`/${locale}/staff/vehicles/${bl.vehicleId}`} style={{ color: 'rgb(var(--brand))', textDecoration: 'none', fontWeight: 500 }}>
                               {bl.vehicleName}
                             </Link>
                           ) : <span style={{ color: 'rgb(var(--muted))' }}>{t("unassigned")}</span>}
@@ -1470,7 +1470,7 @@ setDateFrom('');
               style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '7px 10px', fontSize: '13px', color: 'rgb(var(--text))', borderRadius: 'var(--radius-sm)' }}
               onMouseEnter={e => (e.currentTarget.style.background = 'rgb(var(--muted) / 0.1)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'none')}
-              onClick={openNewBookingFromCell}
+              onClick={openNewBookingFromCell} {...hint(tHint('bkNewFromCell'))}
             >
               + {t('action.newBooking')}
             </button>

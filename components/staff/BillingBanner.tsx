@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import { createClient } from '@/lib/supabase/client'
 import { daysLeft, type BillingStatus } from '@/lib/billing/catalog'
 
@@ -15,6 +16,7 @@ let billingOnce: Promise<BillingStatus | null> | null = null
 
 export default function BillingBanner() {
   const t = useTranslations('billingBanner')
+  const th = useTranslations('hints')
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [s, setS] = useState<BillingStatus | null>(null)
@@ -43,7 +45,7 @@ export default function BillingBanner() {
         background: `rgb(${color} / 0.1)`, border: `1px solid rgb(${color} / 0.45)`, borderRadius: 'var(--radius)',
         display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap', fontSize: 14, boxSizing: 'border-box' }}>
       <span style={{ flex: '1 1 220px' }}>{text}</span>
-      <Link href={`/${locale}/staff/settings/billing`} className="btn btn-primary" data-testid="billing-banner-link" style={{ fontSize: 13, padding: '6px 12px', textDecoration: 'none' }}>
+      <Link href={`/${locale}/staff/settings/billing`} className="btn btn-primary" data-testid="billing-banner-link" {...hint(th('stPlanLink'))} style={{ fontSize: 13, padding: '6px 12px', textDecoration: 'none' }}>
         {t('cta')}
       </Link>
     </div>

@@ -1,5 +1,8 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
+
 // Steps bar of a handover or return checklist (staff step plans, Kevin 2027-01-01): the same look
 // as the booking steps bar. Each step is done when nothing of it is in the "still missing" list the
 // finish button checks; the first step that is not done is the current one. Tapping a step that is
@@ -20,6 +23,7 @@ export default function ChecklistSteps({ steps, title, onJump }: {
   title: string;
   onJump?: (key: string) => void;
 }) {
+  const th = useTranslations('hints');
   const current = steps.find((s) => !s.done)?.key ?? null;
   return (
     <nav className="surface" data-testid="checklist-steps" data-current={current ?? 'none'} aria-label={title}
@@ -32,7 +36,7 @@ export default function ChecklistSteps({ steps, title, onJump }: {
             <li key={s.key}>
               <button type="button" data-testid={`checklist-step-${s.key}`} data-state={s.done ? 'done' : 'todo'}
                 data-current={isCurrent ? 'true' : undefined} aria-current={isCurrent ? 'step' : undefined}
-                disabled={s.done || !onJump} onClick={() => onJump?.(s.key)}
+                disabled={s.done || !onJump} {...(s.done || !onJump ? {} : hint(th('clStepJump')))} onClick={() => onJump?.(s.key)}
                 style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 999, fontSize: 13, minHeight: 32,
                   cursor: s.done || !onJump ? 'default' : 'pointer',
                   border: `1px solid rgb(${color} / ${isCurrent ? 0.9 : 0.4})`, background: isCurrent ? `rgb(${color} / 0.12)` : 'transparent',

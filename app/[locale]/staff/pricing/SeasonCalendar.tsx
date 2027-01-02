@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { appNow } from '@/lib/time/appNow'
 import { useLocale, useTranslations } from "next-intl";
+import { hint } from '@/lib/ui/hint'
 import { createClient } from "@/lib/supabase/client";
 import { addDays, changedSeasons, paint, seasonOn, type DateRange, type SeasonDates } from "@/lib/booking/seasonPaint";
 import { CLOSED_LABEL, blockDays, daysIn, planClosed, rangeTimes, type ClosedBlock } from "@/lib/booking/closedDays";
@@ -36,6 +37,7 @@ const toDates = (seasons: CalSeason[]): SeasonDates =>
 
 export default function SeasonCalendar({ seasons, canEdit, onSaved, onNewRange, pending = [], closed, timeZone = "UTC" }: Props) {
   const t = useTranslations("staffPricing.calendar");
+  const th = useTranslations('hints');
   const locale = useLocale();
   const supabase = useMemo(() => createClient(), []);
 
@@ -297,7 +299,7 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved, onNewRange, 
           <button type="button" className="btn btn-primary" data-testid="cal-save" disabled={busy || changed.length === 0} onClick={save}>
             {t("save")}
           </button>
-          <button type="button" className="btn btn-secondary" data-testid="cal-reset" disabled={busy || !draft} onClick={() => { setDraft(null); setAnchor(null); setMsg(null); }}>
+          <button type="button" className="btn btn-secondary" data-testid="cal-reset" {...hint(th('stCalReset'))} disabled={busy || !draft} onClick={() => { setDraft(null); setAnchor(null); setMsg(null); }}>
             {t("reset")}
           </button>
           {changed.length > 0 && <span style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{t("unsaved", { n: changed.length })}</span>}
