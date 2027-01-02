@@ -145,9 +145,8 @@ test('a manager without the tick keeps the daily pages, loses the set-up pages, 
       expect(template.error?.code ?? 'no error', 'publishing a contract template').toBe('42501');
       const connect = await own.rpc('set_company_connect', { p_account_id: null, p_status: 'e2e-invalid' });
       expect(connect.error?.code ?? 'no error', 'the card-payment account').toBe('42501');
-      const links = await own.rpc('list_webmaster_links');
-      expect(links.error).toBeNull();
-      expect(links.data ?? [], 'website-setup links are not listed').toHaveLength(0);
+      const link = await own.rpc('create_webmaster_link');
+      expect(link.error?.code ?? 'no error', 'making a website-setup link').toBe('42501');
       const addons = await own.rpc('demo_set_addons', { p_online_booking: null, p_digital_contracts: null });
       expect(addons.error?.code ?? 'no error', 'the demo plan switch').toBe('42501');
     }

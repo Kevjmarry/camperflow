@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 import { translateGuestContent, type I18nFields } from '@/lib/translateGuestContent';
+import { profileCanSetup } from '@/lib/staff/setupPaths';
 
 const VALID_LANGS = ['EN', 'DE', 'SK', 'PL', 'CS'] as const;
 type Lang = typeof VALID_LANGS[number];
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
     // Staff profile — only admins / managers may call this
     const { data: staffProfile, error: profileError } = await supabase
       .from('staff_profiles')
-      .select('company_id, role, can_manage')
+      .select('company_id, role, can_manage, can_setup')
       .eq('auth_user_id', user.id)
       .single();
 
@@ -30,7 +31,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Staff profile not found' }, { status: 403 });
     }
 
-    if (staffProfile.role !== 'admin' && !staffProfile.can_manage) {
+    if (!profileCanSetup(staffProfile) /* 254: set-up rights */) {
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 });
     }
 
