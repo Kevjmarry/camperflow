@@ -96,7 +96,7 @@ export default function CheckDates({ companyId, locale, onPick, open: startOpen 
       const today = localToday();
       for (let d = fromDay; d <= toDay; d = addDays(d, 1)) {
         if (d < today) continue;
-        const taken = new Set(spans.filter((s) => s.a <= d && (d < s.b || s.a === s.b)).map((s) => s.id));
+        const taken = new Set(spans.filter((s) => s.a <= d && (d < s.b || d === s.a)).map((s) => s.id));
         const n = ids.size - taken.size;
         out[d] = { tone: n <= 0 ? "none" : n === 1 && ids.size > 1 ? "low" : "free", label: n <= 0 ? tp("noneFree") : tp("vansFree", { n }) };
       }
@@ -153,7 +153,7 @@ export default function CheckDates({ companyId, locale, onPick, open: startOpen 
                 if (!qp.ok) continue;
                 const own = qp.lines.filter((l) => (l.kind === "package" || l.kind === "extension") && l.chargeId === c.id);
                 if (own.length === 0) continue;
-                packages.push({ name: localName(c.name_i18n, locale), price: money(own.reduce((s, l) => s + l.amount, 0)) });
+                packages.push({ name: localName(c.name_i18n, locale), price: money(own.reduce((s, l) => s + l.amount, 0)), ...(c.per_person ? { note: t("perPerson") } : {}) });
               } else if (c.catalog_extra_id) {
                 const qe = quote(pricing, { ...input, extras: { [c.catalog_extra_id]: 1 } });
                 const line = qe.ok ? qe.lines.find((l) => l.kind === "extra" && l.chargeId === c.id) : undefined;
@@ -183,7 +183,7 @@ export default function CheckDates({ companyId, locale, onPick, open: startOpen 
   const free = rows?.filter((r) => r.state === "free") ?? [];
   const taken = rows?.filter((r) => r.state !== "free") ?? [];
   // The fees that are in every listed total, by name, so staff can say exactly what the price holds.
-  const feeNames = Array.from(new Set(free.flatMap((r) => r.detail?.fees ?? [])));
+  const feeNames = Array.from(new Set(free.flatMap((r) => r.detail?.fees ?? []))); // any fee that is in a listed total for these dates
   const anyPrice = free.some((r) => r.price);
   const costList = (items: Cost[], testId: string) => (
     <ul data-testid={testId} style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 2 }}>

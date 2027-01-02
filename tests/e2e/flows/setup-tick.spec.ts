@@ -24,6 +24,17 @@ test.beforeAll(async () => {
     .eq('auth_user_id', staff.userId).eq('company_id', DEMO_COMPANY_ID).single();
   if (error) throw error;
   me = data;
+
+  // Self-heal: a run that was stopped mid-test may have left the borrowed non-manager login as a
+  // manager without the tick. Put it back before any spec relies on it being plain staff.
+  if (hasNonManager() && (me.role === 'admin' || me.can_manage)) {
+    const own = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: auth } = await own.auth.signInWithPassword({ email: process.env.E2E_NONMANAGER_EMAIL!, password: process.env.E2E_NONMANAGER_PASSWORD! });
+    const { data: p } = auth?.user ? await own.from('staff_profiles').select('profile_id, company_id, role, can_manage, can_setup').eq('auth_user_id', auth.user.id).maybeSingle() : { data: null };
+    if (p && p.company_id === DEMO_COMPANY_ID && p.role === 'staff' && (p.can_manage === true || p.can_setup === false)) {
+      await db.from('staff_profiles').update({ can_manage: false, can_setup: true }).eq('profile_id', p.profile_id).eq('company_id', DEMO_COMPANY_ID);
+    }
+  }
 });
 
 test.afterAll(async () => {
@@ -101,7 +112,7 @@ test('a manager without the tick keeps the daily pages, loses the set-up pages, 
     }
 
     // Daily manager pages still open.
-    await page.getByTestId('setup-gate-back').click().catch(() => page.goto(`/${LOCALE}/staff/operations`));
+    await expect(page.getByTestId('setup-gate-back')).toHaveAttribute('href', `/${LOCALE}/staff/operations`);
     await page.goto(`/${LOCALE}/staff/team`);
     await expect(page.locator('h1').first()).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('setup-gate')).toHaveCount(0);

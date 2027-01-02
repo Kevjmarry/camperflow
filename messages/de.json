@@ -9478,7 +9478,7 @@
     "taken": "Nicht frei: {vans}",
     "closed": "geschlossen",
     "booked": "gebucht",
-    "vatFees": "Die Summen enthalten MwSt. und die Gebühren, die zu jeder Buchung kommen: {fees}.",
+    "vatFees": "Die Summen enthalten MwSt. und diese Gebühren: {fees}. Öffnen Sie ein Fahrzeug für seine Posten.",
     "vatOnly": "Die Summen enthalten MwSt.",
     "more": "Kosten und Extras",
     "rentalNights": "Miete · {n, plural, one {# Nacht} other {# Nächte}}",
@@ -9773,6 +9773,10 @@
     "back": "Zurück zum Betrieb"
   },
   "datePop": {
+    "time": "Uhrzeit",
+    "timeFrom": "Uhrzeit von",
+    "timeTo": "Uhrzeit bis",
+    "doneBtn": "Fertig",
     "year": "Jahr",
     "title": "Datum wählen",
     "titleRange": "Zeitraum wählen",

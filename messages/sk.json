@@ -9478,7 +9478,7 @@
     "taken": "Nie sú voľné: {vans}",
     "closed": "zatvorené",
     "booked": "obsadené",
-    "vatFees": "Sumy sú s DPH a s poplatkami, ktoré sa pridávajú ku každej rezervácii: {fees}.",
+    "vatFees": "Sumy sú s DPH a s týmito poplatkami: {fees}. Rozkliknite vozidlo a uvidíte jeho položky.",
     "vatOnly": "Sumy sú s DPH.",
     "more": "Náklady a doplnky",
     "rentalNights": "Prenájom · {n, plural, one {# noc} few {# noci} other {# nocí}}",
@@ -9773,6 +9773,10 @@
     "back": "Späť na Prevádzku"
   },
   "datePop": {
+    "time": "Čas",
+    "timeFrom": "Čas od",
+    "timeTo": "Čas do",
+    "doneBtn": "Hotovo",
     "year": "Rok",
     "title": "Vyberte dátum",
     "titleRange": "Vyberte dátumy",

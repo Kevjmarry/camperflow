@@ -9478,7 +9478,7 @@
     "taken": "Not free: {vans}",
     "closed": "closed",
     "booked": "booked",
-    "vatFees": "Totals include VAT and the fees added to every booking: {fees}.",
+    "vatFees": "Totals include VAT and these fees: {fees}. Open a van to see its own lines.",
     "vatOnly": "Totals include VAT.",
     "more": "Costs and extras",
     "rentalNights": "Rental · {n, plural, one {# night} other {# nights}}",
@@ -9773,6 +9773,10 @@
     "back": "Back to Operations"
   },
   "datePop": {
+    "time": "Time",
+    "timeFrom": "Time from",
+    "timeTo": "Time to",
+    "doneBtn": "Done",
     "year": "Year",
     "title": "Choose a date",
     "titleRange": "Choose the dates",

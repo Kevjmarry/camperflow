@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { hint } from '@/lib/ui/hint'
 import type { SetupGuide, GuideStep } from '@/lib/staff/getSetupProgress'
+import { useStaffKind } from '@/components/staff/useCanManage'
 
 const HIDE_EVENT = 'cf-setup-hidden'
 
@@ -29,6 +30,8 @@ export default function SetupChecklist({ guide }: { guide: SetupGuide }) {
   const th = useTranslations('hints')
   const { locale } = useParams<{ locale: string }>()
   const storageKey = `cf-setup-hidden-${guide.companyId}`
+  // 251: the card leads to set-up pages, so only people with set-up rights see it.
+  const kind = useStaffKind()
   // 'unknown' on the server and during hydration, so the card never flashes for hidden users.
   const state = useSyncExternalStore(subscribe, () => readHidden(storageKey), () => 'unknown' as const)
   const { steps, defaults: d, state: guideState } = guide
@@ -36,7 +39,7 @@ export default function SetupChecklist({ guide }: { guide: SetupGuide }) {
   const todo = steps.filter((s) => !s.done && !skipped.has(s.key))
   const required = steps.filter((s) => s.required)
   const done = required.filter((s) => s.done).length
-  if (state !== 'shown' || todo.length === 0 || done >= required.length) return null
+  if (state !== 'shown' || todo.length === 0 || done >= required.length || (kind !== null && !kind.setup)) return null
   const next = todo.slice(0, 3)
   // Same link as the guide's "Open" button, so the page shows the "back to the setup guide" banner.
   const guideHref = (s: GuideStep) => {

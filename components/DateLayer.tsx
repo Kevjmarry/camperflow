@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocale, useTranslations } from 'next-intl'
 import { dateMarksLoader, type DayMark } from '@/lib/ui/dateMarks'
+import { screenPxPerCssPx } from '@/lib/ui/textSize'
 
 // One calendar for every date field on the staff screens (Kevin 2027-01-02: "make sure the best
 // possible calendar is used for all calendar uses"). Mounted once in the staff layout, like the
@@ -55,7 +56,27 @@ interface Open {
   phase: 'start' | 'end'
   year: number
   month: number
-  box: { top: number; left: number } | null // null = centred (narrow screens)
+  box: Box | null // null = centred (narrow screens)
+  /** Opened by a finger: the field is not focused afterwards (a focused date field opens the phone's own picker). */
+  touch: boolean
+}
+type Box = { top: number; left: number; above: boolean }
+const POP_HEIGHT = 420 // roughly, to decide above / below
+
+// Next to the field, in the page's own px: the staff app zooms <body> on wide screens and with
+// larger text, so screen px are divided by that zoom (as the hint layer does).
+function place(el: Field, twoMonths: boolean): { box: Box | null; k: number } {
+  const k = screenPxPerCssPx()
+  if (window.innerWidth < WIDE_PX) return { box: null, k }
+  const r = el.getBoundingClientRect()
+  const vw = document.documentElement.clientWidth / k
+  const vh = window.innerHeight / k
+  const width = twoMonths ? 560 : 290
+  const above = r.bottom / k + POP_HEIGHT + 8 > vh && r.top / k - POP_HEIGHT - 8 >= 0
+  return {
+    box: { above, top: above ? r.top / k - 4 : r.bottom / k + 4, left: Math.max(8, Math.min(r.left / k, vw - width - 8)) },
+    k,
+  }
 }
 
 export default function DateLayer() {
@@ -72,21 +93,20 @@ export default function DateLayer() {
 
   const close = useCallback(() => { setOpen(null); setHover(null) }, [])
 
-  const show = useCallback((el: Field) => {
+  const [zoom, setZoom] = useState(1)
+  const show = useCallback((el: Field, touch = false) => {
     const pair = pairOf(el)
     const current = datePart(el.value) || (pair ? datePart(pair.from.value) : '') || todayIso()
     const [y, m] = current.split('-').map(Number)
-    const wide = window.innerWidth >= WIDE_PX
-    const r = el.getBoundingClientRect()
-    const width = pair && wide ? 560 : 290
+    const { box, k } = place(el, !!pair)
+    setZoom(k)
     setOpen({
       el, pair,
-      phase: pair && el === pair.to && datePart(pair.from.value) ? 'end' : 'start',
+      // Opened from the "to" field: the click sets the end, also when there is no start yet
+      // (a discount may have only an end date).
+      phase: pair && el === pair.to ? 'end' : 'start',
       year: y, month: m - 1,
-      box: wide ? {
-        top: r.bottom + window.scrollY + 4,
-        left: Math.max(8, Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - width - 8)),
-      } : null,
+      box, touch,
     })
     setHover(null)
   }, [])
@@ -118,11 +138,13 @@ export default function DateLayer() {
       touchAt = null
       if (!el || !tapped) return
       e.preventDefault()
-      show(el)
+      show(el, true)
     }
     const onPointerDown = (e: PointerEvent) => {
       const o = openRef.current
-      if (!o) return
+      // Centred (phone): the dark backdrop closes on its own click, after the finger has lifted,
+      // so the tap cannot fall through to a button underneath.
+      if (!o || !o.box) return
       const target = e.target as Node
       if (popRef.current?.contains(target)) return
       if (target instanceof Element && target.closest(SELECTOR) === o.el) return
@@ -142,11 +164,16 @@ export default function DateLayer() {
       if (ours.current) { setTick((n) => n + 1); return }
       if (e.target === o.el) close()
     }
-    // A scrolling box inside the page would leave the calendar behind.
-    const onScroll = (e: Event) => {
-      const o = openRef.current
-      if (o?.box && e.target !== document && e.target instanceof Node && e.target.contains(o.el)) close()
+    // The page or a box inside it scrolled, or the window changed: stay next to the field.
+    let frame = 0
+    const onScroll = () => {
+      if (!openRef.current?.box || frame) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        setOpen((o) => (o && o.box && o.el.isConnected ? { ...o, box: place(o.el, !!o.pair).box } : o))
+      })
     }
+    window.addEventListener('resize', onScroll)
     document.addEventListener('click', onClick, true)
     document.addEventListener('touchstart', onTouchStart, { capture: true, passive: true })
     document.addEventListener('touchend', onTouchEnd, { capture: true, passive: false })
@@ -162,6 +189,8 @@ export default function DateLayer() {
       document.removeEventListener('keydown', onKey, true)
       document.removeEventListener('input', onInput, true)
       document.removeEventListener('scroll', onScroll, true)
+      window.removeEventListener('resize', onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
     }
   }, [show, close])
 
@@ -207,7 +236,12 @@ export default function DateLayer() {
   // The limits of the field the next click sets.
   const target = pair ? (open.phase === 'end' ? pair.to : pair.from) : el
   const min = datePart(target.min || '')
-  const max = datePart(target.max || '')
+  // A from-field limited to "not after the current end" (reports) must not stop a new, later range:
+  // the end is picked next.
+  const rawMax = datePart(target.max || '')
+  const max = pair && open.phase === 'start' && rawMax && rawMax === to ? '' : rawMax
+  // Date-and-time fields: the calendar sets the day, the time boxes below set the time.
+  const timed = (pair ? [pair.from, pair.to] : [el]).filter((f) => f.type === 'datetime-local')
   const dayMarks = marks.key === viewKey ? marks.days : {}
   const hasMarks = !!marksKey && !!dateMarksLoader(marksKey)
 
@@ -223,7 +257,8 @@ export default function DateLayer() {
   }
 
   const pick = (day: string) => {
-    if (!pair) { write(el, day); close(); el.focus({ preventScroll: true }); return }
+    const finish = (f: Field) => { if (timed.length) { setTick((n) => n + 1); return } close(); if (!open.touch) f.focus({ preventScroll: true }) }
+    if (!pair) { write(el, day); finish(el); return }
     // The same day twice is a one-day range (reports, time off); a stay's own field limits forbid it.
     if (open.phase === 'start' || (from && day < from)) {
       write(pair.from, day)
@@ -239,21 +274,20 @@ export default function DateLayer() {
       return
     }
     write(pair.to, day)
-    close()
-    pair.to.focus({ preventScroll: true })
+    finish(pair.to)
   }
 
   const clear = () => {
-    // One field per turn: a page whose change handler copies its whole form would lose the first of two.
-    if (pair) { write(pair.to, ''); window.setTimeout(() => { if (pair.from.isConnected) write(pair.from, ''); setTick((n) => n + 1) }, 0); setOpen((o) => (o ? { ...o, phase: 'start' } : o)) }
-    else { write(el, ''); close() }
+    // Only the field that was clicked: the other end of a range may be wanted on its own.
+    write(el, '')
+    close()
   }
 
   // Shading: the chosen stay, or start → the day under the mouse while the end is being picked.
   const shadeTo = pair && open.phase === 'end' && hover && from && hover >= from ? hover : to
   const inRange = (day: string) => !!pair && !!from && !!shadeTo && day > from && day < shadeTo
   const nights = pair && from && shadeTo && shadeTo > from ? daysBetween(from, shadeTo) : 0
-  const canClear = pair ? !pair.from.required && !pair.to.required : !el.required
+  const canClear = !el.required && !!el.value
 
   const grid = (year: number, month: number) => {
     const first = (new Date(year, month, 1).getDay() + 6) % 7 // Monday = 0
@@ -320,14 +354,14 @@ export default function DateLayer() {
     <>
       {!open.box && <div onClick={close} style={{ position: 'fixed', inset: 0, background: 'rgb(0 0 0 / 0.35)', zIndex: 10000 }} />}
       <div ref={popRef} role="dialog" aria-label={pair ? t('titleRange') : t('title')} data-testid="date-pop" data-phase={pair ? open.phase : undefined}
-        // A dialog or menu that closes on an outside click must not see clicks in its own calendar.
+        // Clicks in the calendar stay in the calendar (React handlers of the page around it do not see them).
         onMouseDown={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}
         style={{
           zIndex: 10001, background: 'rgb(var(--surface))', color: 'rgb(var(--text))', border: '1px solid rgb(var(--border))',
           borderRadius: 10, boxShadow: '0 8px 28px rgb(0 0 0 / 0.22)', padding: 12, boxSizing: 'border-box',
           ...(open.box
-            ? { position: 'absolute', top: open.box.top, left: open.box.left, width: months === 2 ? 560 : 290 }
-            : { position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(340px, calc(100vw - 16px))', maxHeight: 'calc(100vh - 16px)', overflowY: 'auto' }),
+            ? { position: 'fixed', top: open.box.top, left: open.box.left, width: months === 2 ? 560 : 290, transform: open.box.above ? 'translateY(-100%)' : undefined }
+            : { position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: `min(340px, calc(${100 / zoom}vw - 16px))`, maxHeight: `calc(${100 / zoom}vh - 16px)`, overflowY: 'auto' }),
         }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
           <button type="button" data-testid="date-pop-prev" aria-label={t('prev')} onClick={() => move(-1)} style={navBtn}>‹</button>
@@ -353,6 +387,21 @@ export default function DateLayer() {
             <span>{dot('rgb(var(--text-secondary) / 0.45)')}{t('legendNone')}</span>
           </div>
         )}
+        {timed.length > 0 && (
+          <div data-testid="date-pop-times" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 8 }}>
+            {timed.map((f) => {
+              const day = datePart(f.value)
+              return (
+                <label key={f === pair?.to ? 'to' : 'from'} style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 12, color: 'rgb(var(--text-secondary))' }}>
+                  {pair ? (f === pair.from ? t('timeFrom') : t('timeTo')) : t('time')}
+                  <input type="time" className="input" data-testid={`date-pop-time-${pair && f === pair.to ? 'to' : 'from'}`} disabled={!day}
+                    value={/T(\d{2}:\d{2})/.exec(f.value)?.[1] ?? ''} style={{ padding: '4px 6px', height: 34, width: 120 }}
+                    onChange={(e) => { if (day && e.target.value) { ours.current = true; try { setFieldValue(f, `${day}T${e.target.value}`) } finally { ours.current = false } } }} />
+                </label>
+              )
+            })}
+          </div>
+        )}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 6 }}>
           <span style={{ display: 'flex', gap: 8 }}>
             <button type="button" data-testid="date-pop-today" style={linkBtn}
@@ -360,7 +409,7 @@ export default function DateLayer() {
             {canClear && <button type="button" data-testid="date-pop-clear" style={linkBtn} onClick={clear}>{t('clear')}</button>}
           </span>
           <span data-testid="date-pop-nights" style={{ fontSize: 13, color: 'rgb(var(--text-secondary))' }}>{nights > 0 ? t('nights', { n: nights }) : ''}</span>
-          <button type="button" data-testid="date-pop-close" style={linkBtn} onClick={close}>{t('close')}</button>
+          <button type="button" data-testid="date-pop-close" style={linkBtn} onClick={close}>{timed.length ? t('doneBtn') : t('close')}</button>
         </div>
       </div>
     </>,

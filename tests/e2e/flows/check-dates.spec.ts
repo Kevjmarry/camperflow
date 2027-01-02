@@ -92,8 +92,6 @@ test('Operations: Check dates lists free vans with a price; a booked van is not 
     await expect(priced.getByTestId('check-dates-lines')).toContainText('Rental');
     const listed = (await priced.getByTestId('check-dates-price').innerText()).trim();
     await expect(priced.getByTestId('check-dates-total')).toContainText(listed);
-    const fees = await priced.getByTestId('check-dates-lines').locator('li').count();
-    if (fees > 1) await expect(box.getByTestId('check-dates-vat')).toContainText('fees added to every booking');
     // Nothing spills sideways on a phone with the costs open.
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   }

@@ -9478,7 +9478,7 @@
     "taken": "Niedostępne: {vans}",
     "closed": "zamknięty",
     "booked": "zajęty",
-    "vatFees": "Kwoty zawierają VAT i opłaty doliczane do każdej rezerwacji: {fees}.",
+    "vatFees": "Kwoty zawierają VAT i te opłaty: {fees}. Rozwiń pojazd, aby zobaczyć jego pozycje.",
     "vatOnly": "Kwoty zawierają VAT.",
     "more": "Koszty i dodatki",
     "rentalNights": "Wynajem · {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}",
@@ -9773,6 +9773,10 @@
     "back": "Wróć do Operacji"
   },
   "datePop": {
+    "time": "Godzina",
+    "timeFrom": "Godzina od",
+    "timeTo": "Godzina do",
+    "doneBtn": "Gotowe",
     "year": "Rok",
     "title": "Wybierz datę",
     "titleRange": "Wybierz daty",

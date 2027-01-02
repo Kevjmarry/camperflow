@@ -113,7 +113,15 @@ test('New booking: the calendar sets the day and keeps the time', async ({ page 
   await pop.getByTestId(`date-pop-day-${from}`).click();
   await expect(pickup).toHaveValue(`${from}T${pickupTime}`);
   await pop.getByTestId(`date-pop-day-${to}`).click();
-  await expect(pop).toHaveCount(0);
   await expect(ret).toHaveValue(`${to}T${returnTime}`);
   await expect(pickup).toHaveValue(`${from}T${pickupTime}`);
+
+  // The calendar stays open for the times: each field has its own time box.
+  await expect(pop.getByTestId('date-pop-time-from')).toHaveValue(pickupTime);
+  await expect(pop.getByTestId('date-pop-time-to')).toHaveValue(returnTime);
+  await pop.getByTestId('date-pop-time-to').fill('17:45');
+  await expect(ret).toHaveValue(`${to}T17:45`);
+  await pop.getByTestId('date-pop-close').click();
+  await expect(pop).toHaveCount(0);
+  await expect(ret).toHaveValue(`${to}T17:45`);
 });
