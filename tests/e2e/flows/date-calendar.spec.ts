@@ -118,6 +118,8 @@ test('New booking: the calendar sets the day and keeps the time', async ({ page 
 
   const pop = await openCalendar(page, pickup);
   await showMonth(pop, from);
+  // All of it is on screen, also on a short laptop screen: Done is at the bottom.
+  await expect(pop.getByTestId('date-pop-close')).toBeInViewport({ ratio: 0.95 });
   await pop.getByTestId(`date-pop-day-${from}`).click();
   await expect(pickup).toHaveValue(`${from}T${pickupTime}`);
   await pop.getByTestId(`date-pop-day-${to}`).click();

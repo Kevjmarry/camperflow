@@ -61,7 +61,7 @@ interface Open {
   touch: boolean
 }
 type Box = { top: number; left: number; above: boolean }
-const POP_HEIGHT = 420 // roughly, to decide above / below
+const POP_HEIGHT = 480 // six weeks with legend and time boxes, roughly: decides above / below
 
 // Next to the field, in the page's own px: the staff app zooms <body> on wide screens and with
 // larger text, so screen px are divided by that zoom (as the hint layer does).
@@ -74,7 +74,8 @@ function place(el: Field, twoMonths: boolean): { box: Box | null; k: number } {
   const width = twoMonths ? 560 : 290
   const above = r.bottom / k + POP_HEIGHT + 8 > vh && r.top / k - POP_HEIGHT - 8 >= 0
   return {
-    box: { above, top: above ? r.top / k - 4 : r.bottom / k + 4, left: Math.max(8, Math.min(r.left / k, vw - width - 8)) },
+    // No room above or below (short laptop screen): moved up so its bottom (Done) stays on screen.
+    box: { above, top: above ? r.top / k - 4 : Math.max(8, Math.min(r.bottom / k + 4, vh - POP_HEIGHT - 8)), left: Math.max(8, Math.min(r.left / k, vw - width - 8)) },
     k,
   }
 }
@@ -360,7 +361,7 @@ export default function DateLayer() {
           zIndex: 10001, background: 'rgb(var(--surface))', color: 'rgb(var(--text))', border: '1px solid rgb(var(--border))',
           borderRadius: 10, boxShadow: '0 8px 28px rgb(0 0 0 / 0.22)', padding: 12, boxSizing: 'border-box',
           ...(open.box
-            ? { position: 'fixed', top: open.box.top, left: open.box.left, width: months === 2 ? 560 : 290, transform: open.box.above ? 'translateY(-100%)' : undefined }
+            ? { position: 'fixed', top: open.box.top, left: open.box.left, width: months === 2 ? 560 : 290, maxHeight: `calc(${100 / zoom}vh - 16px)`, overflowY: 'auto', transform: open.box.above ? 'translateY(-100%)' : undefined }
             : { position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: `min(340px, calc(${100 / zoom}vw - 16px))`, maxHeight: `calc(${100 / zoom}vh - 16px)`, overflowY: 'auto' }),
         }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
