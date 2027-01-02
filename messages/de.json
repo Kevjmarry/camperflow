@@ -1778,7 +1778,8 @@
       "deactivateFailed": "Mitarbeiter konnte nicht deaktiviert werden",
       "deleteActiveMember": "Sie können nur inaktive Mitarbeiter löschen.",
       "inviteFailed": "Einladung konnte nicht gesendet werden.",
-      "adminEmailOnly": "Nur ein Admin kann die Login-E-Mail eines Admins ändern."
+      "adminEmailOnly": "Nur ein Admin kann die Login-E-Mail eines Admins ändern.",
+      "needsSetupRights": "Das kann nur ein Administrator oder jemand mit dem Häkchen „Darf Einrichtung und Preise bearbeiten“."
     },
     "passwordRequired": "Bitte neues Passwort eingeben und bestätigen.",
     "passwordMismatch": "Passwörter stimmen nicht überein.",
@@ -1962,7 +1963,8 @@
       "duplicateEmail": "Ein Teammitglied mit dieser E-Mail-Adresse existiert bereits.",
       "staffLimitReached": "Mitarbeiterlimit erreicht.",
       "overLimit": "Ihr Konto überschreitet das Planlimit. Neue Mitarbeiter können erst hinzugefügt werden, wenn Sie upgraden oder überschüssige Ressourcen entfernen.",
-      "upgradePlan": "Plan upgraden"
+      "upgradePlan": "Plan upgraden",
+      "needsSetupRights": "Das kann nur ein Administrator oder jemand mit dem Häkchen „Darf Einrichtung und Preise bearbeiten“."
     },
     "form": {
       "firstName": "Vorname",

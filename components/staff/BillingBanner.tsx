@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { hint } from '@/lib/ui/hint'
 import { createClient } from '@/lib/supabase/client'
 import { daysLeft, type BillingStatus } from '@/lib/billing/catalog'
+import { useStaffKind } from '@/components/staff/useCanManage'
 
 // Plans & add-ons PR A (migration 160): one line at the top of every staff page while the trial
 // ends within 7 days, during grace, when limited, or when a payment failed. Links to Your plan.
@@ -20,6 +21,7 @@ export default function BillingBanner() {
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [s, setS] = useState<BillingStatus | null>(null)
+  const canSetup = useStaffKind()?.setup === true // 251: the billing page is a set-up page
 
   useEffect(() => {
     let alive = true
@@ -45,9 +47,11 @@ export default function BillingBanner() {
         background: `rgb(${color} / 0.1)`, border: `1px solid rgb(${color} / 0.45)`, borderRadius: 'var(--radius)',
         display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap', fontSize: 14, boxSizing: 'border-box' }}>
       <span style={{ flex: '1 1 220px' }}>{text}</span>
-      <Link href={`/${locale}/staff/settings/billing`} className="btn btn-primary" data-testid="billing-banner-link" {...hint(th('stPlanLink'))} style={{ fontSize: 13, padding: '6px 12px', textDecoration: 'none' }}>
-        {t('cta')}
-      </Link>
+      {canSetup && (
+        <Link href={`/${locale}/staff/settings/billing`} className="btn btn-primary" data-testid="billing-banner-link" {...hint(th('stPlanLink'))} style={{ fontSize: 13, padding: '6px 12px', textDecoration: 'none' }}>
+          {t('cta')}
+        </Link>
+      )}
     </div>
   )
 }

@@ -65,6 +65,7 @@ export default function StaffMemberPage() {
   const [error, setError] = useState("");
   const [member, setMember] = useState<StaffProfile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [viewerRole, setViewerRole] = useState<string | null>(null); // deleting a person is for admins (the route refuses others)
   const canSetup = useStaffKind()?.setup === true; // 251
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -130,6 +131,7 @@ export default function StaffMemberPage() {
         }
 
         setIsAdmin(currentUserProfile.role === "admin" || currentUserProfile.can_manage);
+        setViewerRole(currentUserProfile.role);
         setCompanyId(currentUserProfile.company_id);
 
         const { data, error } = await supabase
@@ -394,7 +396,8 @@ export default function StaffMemberPage() {
       await refetchMember();
       setIsEditing(false);
     } catch (err: any) {
-      setSaveError(err?.message || t('errors.saveFailed'));
+      // 42501 = a rule of the database said no (253: set-up rights): say it in the app's own words.
+      setSaveError(err?.code === '42501' ? t('errors.needsSetupRights') : err?.message || t('errors.saveFailed'));
     } finally {
       setIsSaving(false);
     }
@@ -451,7 +454,7 @@ export default function StaffMemberPage() {
       const errorMessage = newActiveState
         ? t('reactivateFailed')
         : t('errors.deactivateFailed');
-      setDeleteError(err?.message || errorMessage);
+      setDeleteError(err?.code === '42501' ? t('errors.needsSetupRights') : err?.message || errorMessage);
     } finally {
       setIsTogglingActive(false);
     }
@@ -676,7 +679,7 @@ export default function StaffMemberPage() {
                       {isTogglingActive ? t('reactivating') : t('reactivate')}
                     </button>
                   )}
-                  {!isViewingOwnProfile && member.active === false && (
+                  {!isViewingOwnProfile && member.active === false && viewerRole === "admin" && (
                     <button {...hint(tHint('staffDelete'))}
                       onClick={handleDelete}
                       disabled={isDeleting}

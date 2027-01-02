@@ -254,6 +254,8 @@ export default function NewTeamMemberPage() {
         } else if (createJson.error === 'staff_limit_reached') {
           setLimitReached(true);
           throw new Error(t('errors.staffLimitReached'));
+        } else if (createJson.error === 'not_allowed') {
+          throw new Error(t('errors.needsSetupRights'));
         } else {
           throw new Error(createJson.error || 'Insert failed');
         }

@@ -1778,7 +1778,8 @@
       "deactivateFailed": "Deaktivácia člena personálu zlyhala",
       "deleteActiveMember": "Môžete odstrániť iba neaktívnych členov personálu.",
       "inviteFailed": "Odoslanie pozvánky zlyhalo.",
-      "adminEmailOnly": "Prihlasovací e-mail administrátora môže zmeniť iba administrátor."
+      "adminEmailOnly": "Prihlasovací e-mail administrátora môže zmeniť iba administrátor.",
+      "needsSetupRights": "Toto môže urobiť len správca alebo niekto so zaškrtnutím „Môže upravovať nastavenia a ceny“."
     },
     "passwordRequired": "Zadajte nové heslo a potvrďte ho.",
     "passwordMismatch": "Heslá sa nezhodujú.",
@@ -1962,7 +1963,8 @@
       "duplicateEmail": "Člen tímu s týmto e-mailom už existuje.",
       "staffLimitReached": "Limit personálu bol dosiahnutý.",
       "overLimit": "Váš účet prekročil limit plánu. Nových zamestnancov nie je možné pridať, kým neupgradujete alebo neodstránite prebytočné zdroje.",
-      "upgradePlan": "Aktualizujte váš plán"
+      "upgradePlan": "Aktualizujte váš plán",
+      "needsSetupRights": "Toto môže urobiť len správca alebo niekto so zaškrtnutím „Môže upravovať nastavenia a ceny“."
     },
     "form": {
       "firstName": "Meno",

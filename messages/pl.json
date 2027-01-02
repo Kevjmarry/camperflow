@@ -1778,7 +1778,8 @@
       "deactivateFailed": "Nie udało się dezaktywować pracownika",
       "deleteActiveMember": "Możesz usuwać tylko nieaktywnych pracowników.",
       "inviteFailed": "Nie udało się wysłać zaproszenia.",
-      "adminEmailOnly": "Tylko administrator może zmienić e-mail logowania administratora."
+      "adminEmailOnly": "Tylko administrator może zmienić e-mail logowania administratora.",
+      "needsSetupRights": "To może zrobić tylko administrator lub osoba z zaznaczeniem „Może edytować ustawienia i ceny”."
     },
     "passwordRequired": "Wprowadź nowe hasło i potwierdź je.",
     "passwordMismatch": "Hasła nie są zgodne.",
@@ -1962,7 +1963,8 @@
       "duplicateEmail": "Członek zespołu z tym adresem e-mail już istnieje.",
       "staffLimitReached": "Osiągnięto limit pracowników.",
       "overLimit": "Twoje konto przekroczyło limit planu. Nowi pracownicy nie mogą być dodawani, dopóki nie ulepszysz planu lub nie usuniesz nadmiarowych zasobów.",
-      "upgradePlan": "Ulepsz plan"
+      "upgradePlan": "Ulepsz plan",
+      "needsSetupRights": "To może zrobić tylko administrator lub osoba z zaznaczeniem „Może edytować ustawienia i ceny”."
     },
     "form": {
       "firstName": "Imię",

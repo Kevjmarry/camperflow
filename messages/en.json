@@ -1778,7 +1778,8 @@
       "deactivateFailed": "Failed to deactivate staff member",
       "deleteActiveMember": "You can only delete inactive staff members.",
       "inviteFailed": "Failed to send invite.",
-      "adminEmailOnly": "Only an admin can change an admin's login email."
+      "adminEmailOnly": "Only an admin can change an admin's login email.",
+      "needsSetupRights": "Only someone with the 'Can edit set-up and prices' tick or an admin can do this."
     },
     "passwordRequired": "Please enter a new password and confirm it.",
     "passwordMismatch": "Passwords do not match.",
@@ -1962,7 +1963,8 @@
       "duplicateEmail": "A team member with this email already exists.",
       "staffLimitReached": "Staff limit reached.",
       "overLimit": "Your account is over its plan limit. New staff cannot be added until you upgrade or remove excess resources.",
-      "upgradePlan": "Upgrade your plan"
+      "upgradePlan": "Upgrade your plan",
+      "needsSetupRights": "Only someone with the 'Can edit set-up and prices' tick or an admin can do this."
     },
     "form": {
       "firstName": "First name",
