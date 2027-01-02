@@ -1761,7 +1761,9 @@
       "active": "Active",
       "canOverridePrices": "Can change prices on bookings",
       "isTrainee": "Trainee (joins any cleaning, on top of the places)",
-      "canHandover": "Can do handovers and returns"
+      "canHandover": "Can do handovers and returns",
+      "canSetup": "Can edit set-up and prices",
+      "canSetupHelp": "Set-up guide, Company, Pricing, guest texts, terms, add-ons and billing. Without it a manager keeps bookings, requests, clients, team and reports. Admins always have it."
     },
     "errors": {
       "profileNotFound": "User profile not found",
@@ -9758,5 +9760,10 @@
       "nobody": "No new message went out: you already asked today, or no manager has notifications switched on. Call your manager.",
       "failed": "That didn't work. Call your manager."
     }
+  },
+  "setupGate": {
+    "title": "This page is for people who can edit set-up",
+    "body": "Your login does not have the “Can edit set-up and prices” tick. An admin can switch it on for you on the Team page.",
+    "back": "Back to Operations"
   }
 }

@@ -14,6 +14,7 @@ interface StaffFormData {
   can_override_prices: boolean;
   is_trainee?: boolean;
   can_handover?: boolean;
+  can_setup?: boolean;
   photo_url: string;
   phone: string;
   email: string;
@@ -33,6 +34,8 @@ interface StaffMemberEditFormProps {
   onRoleChange: (newRole: string) => void;
   onFileUpload: (e: ChangeEvent<HTMLInputElement>) => void;
   canEditPricePermission?: boolean;
+  /** 251: the viewer has set-up rights, so may give or take the set-up tick. */
+  canEditSetup?: boolean;
 }
 
 export default function StaffMemberEditForm({
@@ -47,6 +50,7 @@ export default function StaffMemberEditForm({
   onRoleChange,
   onFileUpload,
   canEditPricePermission = false,
+  canEditSetup = false,
 }: StaffMemberEditFormProps) {
   const t = useTranslations("staffTeamMember");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -196,6 +200,22 @@ export default function StaffMemberEditForm({
               style={{ cursor: "pointer" }}
             />
             {t("fields.canHandover")}
+          </label>
+        )}
+        {canEditPricePermission && (formData.role === "admin" || formData.can_manage) && (
+          <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: "14px", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              data-testid="staff-can-setup"
+              checked={formData.role === "admin" || formData.can_setup !== false}
+              disabled={formData.role === "admin" || !canEditSetup}
+              onChange={(e) => setFormData({ ...formData, can_setup: e.target.checked })}
+              style={{ cursor: "pointer", marginTop: 3 }}
+            />
+            <span>
+              {t("fields.canSetup")}
+              <span style={{ display: "block", fontSize: 12, color: "rgb(var(--text-secondary))" }}>{t("fields.canSetupHelp")}</span>
+            </span>
           </label>
         )}
       </div>

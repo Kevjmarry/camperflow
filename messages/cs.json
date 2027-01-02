@@ -1761,7 +1761,9 @@
       "active": "Aktivní",
       "canOverridePrices": "Může měnit ceny u rezervací",
       "isTrainee": "Zaučovaný (přidá se k jakémukoli úklidu, nad rámec míst)",
-      "canHandover": "Může dělat předání a vrácení"
+      "canHandover": "Může dělat předání a vrácení",
+      "canSetup": "Může upravovat nastavení a ceny",
+      "canSetupHelp": "Průvodce nastavením, Firma, Ceník, texty pro hosty, podmínky, doplňkové moduly a fakturace. Bez toho manažerovi zůstávají rezervace, žádosti, klienti, tým a přehledy. Administrátoři to mají vždy."
     },
     "errors": {
       "profileNotFound": "Profil uživatele nenalezen",
@@ -9758,5 +9760,10 @@
       "nobody": "Nová zpráva neodešla: dnes jste už žádali, nebo žádný manažer nemá zapnutá oznámení. Zavolejte manažerovi.",
       "failed": "Nepodařilo se. Zavolejte manažerovi."
     }
+  },
+  "setupGate": {
+    "title": "Tato stránka je pro lidi, kteří mohou upravovat nastavení",
+    "body": "Vaše přihlášení nemá zaškrtnuto „Může upravovat nastavení a ceny“. Administrátor vám to může zapnout na stránce Tým.",
+    "back": "Zpět na Provoz"
   }
 }

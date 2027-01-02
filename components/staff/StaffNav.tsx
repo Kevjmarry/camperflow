@@ -35,6 +35,8 @@ export default function StaffNav() {
   // Problems, Vehicles, Time off and My pay; no Bookings.
   const kind = useStaffKind()
   const worker = kind !== null && !kind.manager
+  // Set-up pages (251): admins, and managers with the "Can edit set-up and prices" tick.
+  const setup = manager && kind?.setup === true
   const scrollRef = useRef<HTMLDivElement>(null)
   const [showLeft, setShowLeft] = useState(false)
   const [showRight, setShowRight] = useState(false)
@@ -67,7 +69,7 @@ export default function StaffNav() {
   // Set-up and company pages are for managers; other staff keep Checklists and Notifications.
   const setupLinks: NavLink[] = coreAccess ? [
     { key: 'checklists',   href: `/${locale}/staff/checklists` },
-    ...(manager ? [
+    ...(setup ? [
       { key: 'setupGuide',   href: `/${locale}/staff/setup` },
       { key: 'guestContent', href: `/${locale}/staff/guest-content` },
       { key: 'guestMessages', href: `/${locale}/staff/settings/messages` },
@@ -76,13 +78,11 @@ export default function StaffNav() {
     ] : []),
   ] : []
   const accountLinks: NavLink[] = [
-    ...(coreAccess && manager ? [
-      { key: 'company', href: `/${locale}/staff/company` },
-      { key: 'team',    href: `/${locale}/staff/team` },
-    ] : []),
+    ...(coreAccess && setup ? [{ key: 'company', href: `/${locale}/staff/company` }] : []),
+    ...(coreAccess && manager ? [{ key: 'team', href: `/${locale}/staff/team` }] : []),
     { key: 'notifications', href: `/${locale}/staff/settings/notifications` },
-    ...(reviewFunnelAccess && manager ? [{ key: 'addons', href: `/${locale}/staff/addons` }] : []),
-    ...(coreAccess && manager ? [{ key: 'billing', href: `/${locale}/staff/settings/billing` }] : []),
+    ...(reviewFunnelAccess && setup ? [{ key: 'addons', href: `/${locale}/staff/addons` }] : []),
+    ...(coreAccess && setup ? [{ key: 'billing', href: `/${locale}/staff/settings/billing` }] : []),
   ]
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/')

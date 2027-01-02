@@ -1761,7 +1761,9 @@
       "active": "Aktívny",
       "canOverridePrices": "Môže meniť ceny na rezerváciách",
       "isTrainee": "Zaškoľovaný (pridá sa k akémukoľvek upratovaniu, nad rámec miest)",
-      "canHandover": "Môže robiť odovzdania a vrátenia"
+      "canHandover": "Môže robiť odovzdania a vrátenia",
+      "canSetup": "Môže upravovať nastavenia a ceny",
+      "canSetupHelp": "Sprievodca nastavením, Firma, Cenník, texty pre hostí, podmienky, doplnkové moduly a fakturácia. Bez toho manažérovi ostávajú rezervácie, žiadosti, klienti, tím a prehľady. Administrátori to majú vždy."
     },
     "errors": {
       "profileNotFound": "Profil používateľa sa nenašiel",
@@ -9758,5 +9760,10 @@
       "nobody": "Nová správa neodišla: dnes ste už žiadali, alebo žiadny manažér nemá zapnuté oznámenia. Zavolajte manažérovi.",
       "failed": "Nepodarilo sa. Zavolajte manažérovi."
     }
+  },
+  "setupGate": {
+    "title": "Táto stránka je pre ľudí, ktorí môžu upravovať nastavenia",
+    "body": "Vaše prihlásenie nemá zaškrtnuté „Môže upravovať nastavenia a ceny“. Administrátor vám to môže zapnúť na stránke Tím.",
+    "back": "Späť na Prevádzku"
   }
 }

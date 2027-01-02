@@ -5,7 +5,8 @@ import { useParams, usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTheme } from '@/contexts/ThemeContext'
-import { useCanManage } from './useCanManage'
+import { useCanManage, useStaffKind } from './useCanManage'
+import { isSetupPath } from '@/lib/staff/setupPaths'
 import { SEARCH_ENTRIES, searchEntries, type SearchEntry, type SearchText } from '@/lib/settingsSearch/registry'
 
 // Settings search (settings audit, 2026-12-23): a magnifier in the top bar (desktop) and the phone
@@ -24,6 +25,7 @@ export default function SettingsSearch({ variant }: { variant: 'desktop' | 'mobi
   const tAll = useTranslations()
   const { company } = useTheme()
   const canManage = useCanManage()
+  const kind = useStaffKind() // 251: set-up pages only for people with set-up rights
   // Open on the page it was opened on: a new page (also after the leave-without-saving question) closes it.
   const [openAt, setOpenAt] = useState<string | null>(null)
   const open = openAt === pathname
@@ -36,6 +38,7 @@ export default function SettingsSearch({ variant }: { variant: 'desktop' | 'mobi
   const coreAccess = company?.core_operations_access ?? true
   const items: Item[] = useMemo(() => SEARCH_ENTRIES
     .filter((e) => !e.manager || canManage === true)
+    .filter((e) => !isSetupPath(`/staff${e.path}`) || kind?.setup === true)
     .filter((e) => coreAccess || NO_CORE_PATHS.includes(e.path))
     .map((entry) => ({
       entry,
@@ -45,7 +48,7 @@ export default function SettingsSearch({ variant }: { variant: 'desktop' | 'mobi
         where: entry.where.map((k) => tAll(k)).join(' · '),
         en: entry.en,
       },
-    })), [t, tAll, canManage, coreAccess])
+    })), [t, tAll, canManage, kind, coreAccess])
   const results = useMemo(() => searchEntries(items, query), [items, query])
 
   // "/" opens the search (desktop only, so the phone and desktop copies don't both react).

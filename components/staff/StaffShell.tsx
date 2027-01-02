@@ -12,6 +12,7 @@ import SupportBanner from "@/components/staff/SupportBanner";
 import SetupHelpConsent from "@/components/staff/SetupHelpConsent";
 import SetupStepBanner from "@/components/staff/SetupStepBanner";
 import PageHelper from "@/components/staff/helper/PageHelper";
+import SetupGate from "@/components/staff/SetupGate";
 import { applyTextSize, readTextSize } from "@/lib/ui/textSize";
 
 const AUTH_PATHS = ["/staff/login", "/staff/reset", "/staff/invite/accept"];
@@ -55,7 +56,7 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
       {!isAuthPage && <SetupHelpConsent />}
       {!isAuthPage && <BillingBanner />}
       {!isAuthPage && <Suspense fallback={null}><SetupStepBanner /></Suspense>}
-      {children}
+      {isAuthPage ? children : <SetupGate>{children}</SetupGate>}
       {!isAuthPage && <MobileBottomNav />}
       {!isAuthPage && <PageHelper />}
     </div>

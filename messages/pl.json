@@ -1761,7 +1761,9 @@
       "active": "Aktywny",
       "canOverridePrices": "Może zmieniać ceny w rezerwacjach",
       "isTrainee": "Praktykant (dołącza do każdego sprzątania, ponad limit miejsc)",
-      "canHandover": "Może robić wydania i zwroty"
+      "canHandover": "Może robić wydania i zwroty",
+      "canSetup": "Może edytować ustawienia i ceny",
+      "canSetupHelp": "Przewodnik konfiguracji, Firma, Cennik, teksty dla gości, warunki, dodatki i rozliczenia. Bez tego menedżer zachowuje rezerwacje, zapytania, klientów, zespół i raporty. Administratorzy mają to zawsze."
     },
     "errors": {
       "profileNotFound": "Nie znaleziono profilu użytkownika",
@@ -9758,5 +9760,10 @@
       "nobody": "Nowa wiadomość nie została wysłana: już dziś o to proszono albo żaden menedżer nie ma włączonych powiadomień. Zadzwoń do menedżera.",
       "failed": "Nie udało się. Zadzwoń do menedżera."
     }
+  },
+  "setupGate": {
+    "title": "Ta strona jest dla osób, które mogą edytować ustawienia",
+    "body": "Twoje konto nie ma zaznaczonego „Może edytować ustawienia i ceny”. Administrator może to włączyć na stronie Zespół.",
+    "back": "Wróć do Operacji"
   }
 }

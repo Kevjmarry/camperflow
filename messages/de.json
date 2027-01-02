@@ -1761,7 +1761,9 @@
       "active": "Aktiv",
       "canOverridePrices": "Darf Preise in Buchungen ändern",
       "isTrainee": "Azubi (macht bei jeder Reinigung mit, zusätzlich zu den Plätzen)",
-      "canHandover": "Darf Übergaben und Rücknahmen machen"
+      "canHandover": "Darf Übergaben und Rücknahmen machen",
+      "canSetup": "Darf Einrichtung und Preise bearbeiten",
+      "canSetupHelp": "Einrichtungshilfe, Firma, Preise, Gästetexte, Bedingungen, Zusatzmodule und Abrechnung. Ohne das behält ein Manager Buchungen, Anfragen, Kunden, Team und Berichte. Admins haben es immer."
     },
     "errors": {
       "profileNotFound": "Benutzerprofil nicht gefunden",
@@ -9758,5 +9760,10 @@
       "nobody": "Es ging keine neue Nachricht raus: Sie haben heute schon gefragt, oder kein Manager hat Benachrichtigungen eingeschaltet. Rufen Sie Ihren Manager an.",
       "failed": "Das hat nicht geklappt. Rufen Sie Ihren Manager an."
     }
+  },
+  "setupGate": {
+    "title": "Diese Seite ist für Personen, die die Einrichtung bearbeiten dürfen",
+    "body": "Ihr Login hat das Häkchen „Darf Einrichtung und Preise bearbeiten“ nicht. Ein Admin kann es auf der Team-Seite für Sie einschalten.",
+    "back": "Zurück zum Betrieb"
   }
 }

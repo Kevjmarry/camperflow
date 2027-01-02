@@ -116,6 +116,8 @@ export default function MobileBottomNav() {
   // (Problems for mechanics) · Vehicles · More; no Bookings. Managers keep the full bar.
   const kind = useStaffKind()
   const worker = kind !== null && !kind.manager
+  // Set-up pages (251): admins, and managers with the "Can edit set-up and prices" tick.
+  const setup = manager && kind?.setup === true
 
   // Hide on auth/non-authenticated pages
   if (AUTH_PATH_FRAGMENTS.some(f => pathname.includes(f))) return null
@@ -159,6 +161,8 @@ export default function MobileBottomNav() {
       ...(manager ? [
         { key: 'reports',    href: `/${locale}/staff/reports`         },
         { key: 'vouchers',   href: `/${locale}/staff/vouchers`        },
+      ] : []),
+      ...(setup ? [
         { key: 'setupGuide', href: `/${locale}/staff/setup`           },
         { key: 'pricing',   href: `/${locale}/staff/pricing`          },
         { key: 'guestContent', href: `/${locale}/staff/guest-content` },
@@ -167,10 +171,10 @@ export default function MobileBottomNav() {
         { key: 'billing',   href: `/${locale}/staff/settings/billing` },
       ] : []),
     ] : []),
-    ...(reviewFunnelAccess && manager ? [
+    ...(reviewFunnelAccess && setup ? [
       { key: 'addons', href: `/${locale}/staff/addons` },
     ] : []),
-    ...(coreAccess && manager ? [
+    ...(coreAccess && setup ? [
       { key: 'company',   href: `/${locale}/staff/company`          },
     ] : []),
     { key: 'notifications', href: `/${locale}/staff/settings/notifications` },
