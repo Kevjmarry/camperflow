@@ -49,7 +49,7 @@ test('cleaners and mechanics: no money, no guest contact details, no manager til
     await expect(today.getByTestId('ops-today-need-you')).toHaveCount(0);
     await expect(today.getByTestId('ops-today-report')).toHaveCount(0);
     await expect(page.getByTestId('ops-today-whatsapp')).toHaveCount(0);
-    const text = (await page.locator('main').innerText()).toLowerCase();
+    const text = (await page.locator('body').innerText()).toLowerCase(); // staff pages have no <main>
     for (const n of names) expect(text, `guest name "${n}" on the staff Operations page`).not.toContain(n.toLowerCase());
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);

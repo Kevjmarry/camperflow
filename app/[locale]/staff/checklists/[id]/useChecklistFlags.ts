@@ -133,8 +133,9 @@ export function useChecklistFlags({
           .abortSignal(AbortSignal.timeout(WRITE_TIMEOUT_MS))
           .single();
         if (currentBooking?.pickup_at) {
+          // return_at is in the select because a function read can only sort by a column it returns.
           const { data: priorBooking } = await staffBookings(supabase)
-            .select('id')
+            .select('id, return_at')
             .eq('vehicle_id', vehicleId)
             .lt('return_at', currentBooking.pickup_at)
             .order('return_at', { ascending: false })

@@ -127,7 +127,7 @@ test('Team list shows the same name as the profile (first and last name)', async
   test.skip(!me.manager, 'managers only');
   test.skip(!me.first || !me.last, 'the demo login has no first and last name');
   await page.goto(`/${LOCALE}/staff/team`);
-  await expect(page.locator('main')).toContainText(`${me.first} ${me.last}`, { timeout: 60_000 });
+  await expect(page.getByRole('link', { name: `${me.first} ${me.last}` }).first()).toBeVisible({ timeout: 60_000 });
 });
 
 test('To do counts the same office jobs as the Today line', async ({ page }) => {

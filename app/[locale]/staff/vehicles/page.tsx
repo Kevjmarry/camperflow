@@ -155,8 +155,9 @@ export default function VehiclesPage() {
           .lte('expiry_date', today),
         // 3. Next confirmed booking per vehicle (soonest pickup_at).
         // Used to scope the stale-state checklist guard to match the DB function.
+        // pickup_at is in the select because a function read can only sort by a column it returns.
         staffBookings(supabase)
-          .select('id, vehicle_id')
+          .select('id, vehicle_id, pickup_at')
           .in('vehicle_id', enrichIds)
           .eq('status', 'confirmed')
           .order('pickup_at', { ascending: true }),
