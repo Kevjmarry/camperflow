@@ -26,6 +26,8 @@ export default function HintLayer() {
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const swallowClick = useRef<Element | null>(null)
   const press = useRef<{ x: number; y: number } | null>(null)
+  // The last press: the long-press menu is blocked for touch only, so right-click still works on links.
+  const lastPointer = useRef<string>('mouse')
   // The person's own switch (Tips menu, migration 235): off = no bubbles (screen readers still read the text).
   const helper = useHelper()
   const hintsOn = useRef(true)
@@ -61,6 +63,7 @@ export default function HintLayer() {
       if (to !== el) hide()
     }
     const down = (e: PointerEvent) => {
+      lastPointer.current = e.pointerType
       if (e.pointerType === 'mouse') { hide(); return }
       const el = target(e)
       if (!el) { if (hideTimer.current) { clearTimeout(hideTimer.current); hideTimer.current = null } setShown(null); return }
@@ -94,7 +97,7 @@ export default function HintLayer() {
       }
       swallowClick.current = null
     }
-    const menu = (e: Event) => { if (target(e)) e.preventDefault() }
+    const menu = (e: Event) => { if (lastPointer.current !== 'mouse' && target(e)) e.preventDefault() }
     const focus = (e: FocusEvent) => {
       const el = target(e)
       if (el && el instanceof HTMLElement && el.matches(':focus-visible')) show(el)
