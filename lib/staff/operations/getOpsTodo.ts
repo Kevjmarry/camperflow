@@ -22,7 +22,12 @@ export type OpsTodoKind =
   | 'deposit'       // deposit-by-transfer day reached, not sent automatically
   | 'checkin'       // the guest sent the online check-in; staff haven't checked it
   | 'invoice'       // a paid payment needs its tax invoice
+  | 'deposit_back'  // the return is finished, a paid deposit is still held (staff step plans, 2027-01-01)
   | 'refund'        // a deposit is marked to refund
+  // Staff step plans (2027-01-01): what others raised and a manager has to pick up, as count lines.
+  | 'guest_reports' // open guest reports
+  | 'time_off'      // time off waiting for approval
+  | 'problems'      // open van problems with nobody on them
 
 export interface OpsTodoItem {
   key: string
@@ -38,14 +43,17 @@ export interface OpsTodoItem {
   daysLate?: number
   /** Payment number (PF-…) for payment lines. */
   paymentNumber?: string
-  /** requests: how many. */
+  /** requests and the count lines: how many. */
   count?: number
+  /** Count lines: the staff page the line opens (under /staff). */
+  path?: string
 }
 
-const ORDER: OpsTodoKind[] = ['late', 'contract', 'requests', 'balance_held', 'first', 'balance', 'deposit', 'checkin', 'invoice', 'refund']
+const ORDER: OpsTodoKind[] = ['late', 'contract', 'requests', 'balance_held', 'first', 'balance', 'deposit', 'checkin', 'invoice', 'deposit_back', 'refund', 'guest_reports', 'problems', 'time_off']
 const SECTION: Record<OpsTodoKind, OpsTodoItem['section']> = {
   late: 'booking-money', contract: 'booking-contract', requests: null, balance_held: 'booking-money', first: 'booking-money',
-  balance: 'booking-money', deposit: 'booking-money', checkin: 'booking-renter', invoice: 'booking-money', refund: 'booking-money',
+  balance: 'booking-money', deposit: 'booking-money', checkin: 'booking-renter', invoice: 'booking-money', deposit_back: 'booking-money', refund: 'booking-money',
+  guest_reports: null, time_off: null, problems: null,
 }
 
 type BookingRow = {
@@ -84,7 +92,9 @@ export async function getOpsTodo(): Promise<OpsTodoItem[]> {
   const fromIso = new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000).toISOString()
   const toIso = new Date(Date.parse(`${addDays(today, lookAhead)}T00:00:00Z`) + 86_400_000).toISOString()
 
-  const [requestsRes, openPaysRes, upcomingRes, rentersRes, contractsAddonRes] = await Promise.all([
+  // Deposits to give back: returns finished in the last 30 days (older ones would sit here for good).
+  const heldSince = new Date(Date.parse(`${today}T00:00:00Z`) - 30 * 86_400_000).toISOString()
+  const [requestsRes, openPaysRes, upcomingRes, rentersRes, contractsAddonRes, heldRes, reportsRes, timeOffRes, problemsRes] = await Promise.all([
     supabase.from('booking_requests').select('id', { count: 'exact', head: true })
       .eq('company_id', companyId).eq('status', 'pending').gt('expires_at', nowDate.toISOString()),
     // Payments that need staff: open (maybe late), tax invoice to issue, deposit to refund.
@@ -103,6 +113,14 @@ export async function getOpsTodo(): Promise<OpsTodoItem[]> {
       .eq('company_id', companyId).not('submitted_at', 'is', null).is('verified_at', null)
       .limit(200),
     supabase.rpc('company_has_addon', { p_company_id: companyId, p_addon_key: 'digital_contracts' }),
+    supabase.from('booking_payments')
+      .select('id, booking_id, number, bookings!inner(id, booking_number, customer_name, status, return_at)')
+      .eq('company_id', companyId).eq('kind', 'deposit').eq('status', 'paid').is('refund_status', null)
+      .eq('bookings.status', 'completed').gte('bookings.return_at', heldSince)
+      .limit(200),
+    supabase.from('guest_reports').select('id', { count: 'exact', head: true }).eq('company_id', companyId).eq('status', 'open'),
+    supabase.from('staff_unavailability').select('id', { count: 'exact', head: true }).eq('company_id', companyId).eq('status', 'pending'),
+    supabase.from('vehicle_issues').select('id', { count: 'exact', head: true }).eq('company_id', companyId).eq('resolved', false).is('assigned_profile_id', null),
   ])
 
   const items: OpsTodoItem[] = []
@@ -116,6 +134,9 @@ export async function getOpsTodo(): Promise<OpsTodoItem[]> {
 
   const requestCount = requestsRes.count ?? 0
   if (requestCount > 0) add('requests', null, { count: requestCount })
+  if ((reportsRes.count ?? 0) > 0) add('guest_reports', null, { count: reportsRes.count ?? 0, path: 'requests' })
+  if ((timeOffRes.count ?? 0) > 0) add('time_off', null, { count: timeOffRes.count ?? 0, path: 'team' })
+  if ((problemsRes.count ?? 0) > 0) add('problems', null, { count: problemsRes.count ?? 0, path: 'problems' })
 
   for (const p of (openPaysRes.data ?? []) as PayRow[]) {
     const b = one(p.bookings)
@@ -125,6 +146,21 @@ export async function getOpsTodo(): Promise<OpsTodoItem[]> {
     }
     if (p.invoice_status === 'to_send' && p.status !== 'cancelled') add('invoice', b, { paymentNumber: p.number }, `:${p.id}`)
     if (p.refund_status === 'to_refund') add('refund', b, { paymentNumber: p.number }, `:${p.id}`)
+  }
+
+  // "Give back now" on the return checklist: the deposit went back by hand, nothing is held.
+  const held = (heldRes.data ?? []) as unknown as { id: string; booking_id: string; number: string; bookings: BookingRow | BookingRow[] | null }[]
+  const heldIds = [...new Set(held.map((p) => p.booking_id))]
+  const { data: gaveBack } = heldIds.length
+    ? await supabase.from('checklist_instances').select('booking_id')
+        .eq('company_id', companyId).eq('checklist_type', 'return').eq('return_deposit_status', 'returned').in('booking_id', heldIds)
+    : { data: [] as { booking_id: string }[] }
+  const gaveBackIds = new Set(((gaveBack ?? []) as { booking_id: string }[]).map((r) => r.booking_id))
+  for (const p of held) {
+    if (gaveBackIds.has(p.booking_id)) continue
+    const b = one(p.bookings)
+    // No pickup countdown on these lines: the stay is over.
+    if (b) add('deposit_back', { ...b, pickup_at: null }, { paymentNumber: p.number }, `:${p.id}`)
   }
 
   // Payments to request: what CamperFlow doesn't do by itself (same rules as the nightly job).

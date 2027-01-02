@@ -97,7 +97,7 @@ test('rows are in time order, and guest messages and cleaning jobs open their pa
     await expect(r.getByTestId('ops-today-go')).toHaveAttribute('href', new RegExp(`^/${LOCALE}/staff/bookings/[0-9a-f-]{36}$`));
   }
   for (const r of await today.getByTestId('ops-today-clean').all()) {
-    await expect(r.getByTestId('ops-today-go')).toHaveAttribute('href', new RegExp(`^/${LOCALE}/staff/checklists/[0-9a-f-]{36}\\?from=booking$`));
+    await expect(r.getByTestId('ops-today-go')).toHaveAttribute('href', new RegExp(`^/${LOCALE}/staff/checklists/[0-9a-f-]{36}\\?from=today$`));
   }
   // New requests and office jobs: one line each, when there are any.
   const req = today.getByTestId('ops-today-requests');
@@ -156,7 +156,7 @@ test('Today shows my own cleaning as a row and the rest as one line; old cleanin
   await expect(rowFor(recent.cleaningId).getByTestId('ops-today-go')).toHaveText(/Start cleaning|Continue cleaning/);
   // The manager's count line opens the Jobs page.
   const line = today.getByTestId('ops-today-jobs');
-  await expect(line).toHaveAttribute('href', `/${LOCALE}/staff/availability`);
+  await expect(line).toHaveAttribute('href', `/${LOCALE}/staff/availability?tab=team`);
   await expect(line).toContainText(/\d+ vans? to clean/);
   const counted = Number(await line.getAttribute('data-clean'));
   expect(counted).toBeGreaterThanOrEqual(1);

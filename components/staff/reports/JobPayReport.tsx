@@ -63,6 +63,8 @@ export default function JobPayReport({ today: companyToday }: { today?: string }
     if (!paying) return
     const amount = parseRate(paying.amount)
     if (amount === 'bad' || amount === null || amount <= 0) { setMsg({ ok: false, text: t('badAmount') }); return }
+    // Staff step plans B: the person is told about the payment, so ask before it is recorded.
+    if (!(await askConfirm(t('markPaidConfirm', { name: row.name ?? '', amount: money(amount) })))) return
     setBusy(true); setMsg(null)
     const { data: me } = await supabase.auth.getUser()
     const { data: prof } = me.user

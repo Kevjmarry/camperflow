@@ -90,6 +90,10 @@ const MESSAGE_KEYS: Record<string, string> = {
   job_dropped: 'jobDropped',
   job_assigned: 'jobAssigned',
   job_to_assign: 'jobToAssign',
+  time_off_decided: 'timeOffApproved',
+  time_off_cancelled: 'timeOffCancelled',
+  pay_recorded: 'payRecorded',
+  manager_needed: 'managerNeededDriver',
 }
 
 // System document types → key in 'vehicleDetail.compliance.systemTypes' (same as the vehicle screens).
@@ -108,6 +112,8 @@ function messageKey(type: string, payload: Record<string, unknown>): string | un
   if (type === 'compliance_expired' && payload.blocks === true) return 'complianceExpiredBlocking'
   if (type === 'plan_trial') return payload.stage === 'grace' ? 'planTrialGrace' : payload.stage === '1d' ? 'planTrial1d' : 'planTrial7d'
   if (type === 'vehicle_issue_reported' && !payload.item_label) return 'vehicleIssueReportedPlain'
+  if (type === 'time_off_decided') return payload.approved === false ? 'timeOffDeclined' : 'timeOffApproved'
+  if (type === 'manager_needed') return payload.reason === 'contract' ? 'managerNeededContract' : 'managerNeededDriver'
   if (type === 'guest_report') {
     if (payload.kind === 'self_return') return 'guestReportSelfReturn'
     if (payload.kind === 'lost_item') return 'guestReportLost'
@@ -132,9 +138,11 @@ export async function buildMessage(type: string, payload: Record<string, unknown
       try { return new Intl.DateTimeFormat(loc, { ...opts, hourCycle: 'h23', timeZone: str('tz') || 'UTC' }).format(new Date(iso)) }
       catch { return new Intl.DateTimeFormat(loc, { ...opts, hourCycle: 'h23', timeZone: 'UTC' }).format(new Date(iso)) }
     }
-    const window = str('planned_at') && str('window_end')
-      ? `${zoned(str('planned_at'), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}–${zoned(str('window_end'), { hour: '2-digit', minute: '2-digit' })}`
-      : ''
+    const start = str('planned_at') ? zoned(str('planned_at'), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
+    // 245: a van problem has a planned time only, no window end.
+    const window = start && str('window_end')
+      ? `${start}–${zoned(str('window_end'), { hour: '2-digit', minute: '2-digit' })}`
+      : start
     let doc = str('type_name')
     const docKey = SYSTEM_DOC_KEYS[str('type_slug')]
     if (payload.is_system === true && docKey) {
@@ -148,7 +156,7 @@ export async function buildMessage(type: string, payload: Record<string, unknown
         guest: str('guest_name'), dates, doc, item: str('item_label'),
         date: str('expiry_date') ? fmtDate(str('expiry_date')) : '',
         number: str('number'), window,
-        job: str('job_type') === 'mechanical' ? t('jobTypeMechanical') : t('jobTypeCleaning'),
+        job: str('job_type') === 'problem' ? t('jobTypeProblem', { title: str('title') }) : str('job_type') === 'mechanical' ? t('jobTypeMechanical') : t('jobTypeCleaning'),
         amount: typeof payload.amount === 'number' || typeof payload.amount === 'string'
           ? new Intl.NumberFormat(loc, { style: 'currency', currency: str('currency') || 'EUR' }).format(Number(payload.amount)) : '',
       }),

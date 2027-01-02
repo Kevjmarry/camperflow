@@ -45,11 +45,14 @@ test('time-off approval: switched on the Team page, shown read-only on My availa
   await expect.poll(async () => (await db.from('company_settings').select('staff_time_off_approval').eq('id', DEMO_COMPANY_ID).single()).data?.staff_time_off_approval)
     .toBe(!wasOn);
 
-  await page.goto(`/${LOCALE}/staff/availability`);
-  const state = page.getByTestId('avail-approval-state');
-  await expect(state).toHaveAttribute('data-on', String(!wasOn), { timeout: 60_000 });
+  // Cowork staff plan (2027-01-01): the team calendar sits under the switch on the Team page, with no
+  // second copy of the rule; after a reload the switch keeps the new value.
+  await page.reload();
+  await expect(page.getByTestId('avail-team-section')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('avail-approval-state')).toHaveCount(0);
   await expect(page.getByTestId('avail-approval')).toHaveCount(0);
-  await expect(page.getByTestId('avail-approval-team-link')).toHaveAttribute('href', `/${LOCALE}/staff/team#time-off-approval`);
+  await expect(page.getByTestId('team-time-off-approval')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+  await expect(page.getByTestId('team-time-off-approval-on')).toBeChecked({ checked: !wasOn });
 });
 
 test('only Company settings has a "Rules" tab; Pricing\'s is "Currency & cancellation"', async ({ page }) => {

@@ -15,7 +15,7 @@ import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
 import { isHandoverStage } from '@/lib/checklists/handoverStage'
 
 type StepState = 'done' | 'todo' | 'skip'
-type Pay = { kind: string; status: string; paid_at: string | null; emailed_at: string | null; reminded_at: string | null; created_at: string }
+type Pay = { kind: string; status: string; refund_status?: string | null; refunded_amount?: number | null; paid_amount?: number | null; paid_at: string | null; emailed_at: string | null; reminded_at: string | null; created_at: string }
 type Renter = Record<string, string | boolean | null>
 type Driver = { full_name: string; licence_number: string | null; licence_categories: string[] | null }
 type Checklist = { id?: string; checklist_type: string; status: string }
@@ -41,7 +41,7 @@ export interface BookingStepsProps {
 
 /** The booking's one next step: a jump to a box on the page (target) or a link to a checklist (href). */
 export interface NextStep {
-  kind: 'approve' | 'request' | 'received' | 'handover' | 'contract' | 'return'
+  kind: 'approve' | 'request' | 'received' | 'handover' | 'contract' | 'return' | 'refund'
   label: string
   target?: string
   href?: string
@@ -51,7 +51,7 @@ export interface NextStep {
 export type BookingStage = 'money' | 'handover' | 'return'
 
 interface Step {
-  key: 'confirmed' | 'first' | 'checkin' | 'balance' | 'deposit' | 'handover' | 'return'
+  key: 'confirmed' | 'first' | 'checkin' | 'balance' | 'deposit' | 'handover' | 'return' | 'depositBack' | 'cancelled' | 'refundGuest'
   state: StepState
   text: string
   extra?: React.ReactNode
@@ -73,12 +73,14 @@ export default function BookingSteps(p: BookingStepsProps) {
   const [drivers, setDrivers] = useState<Driver[]>([])
   const [signedAt, setSignedAt] = useState<string | null>(null)
   const [picked, setPicked] = useState<Step['key'] | null>(null)
+  // "Give back now" on the finished return checklist: the deposit went back by hand (no refund row).
+  const [gaveBackAtReturn, setGaveBackAtReturn] = useState(false)
 
   useEffect(() => {
     let off = false
     Promise.all([
       supabase.from('company_settings').select('payments_enabled').eq('id', p.companyId).maybeSingle(),
-      supabase.from('booking_payments').select('kind, status, paid_at, emailed_at, reminded_at, created_at')
+      supabase.from('booking_payments').select('kind, status, refund_status, refunded_amount, paid_amount, paid_at, emailed_at, reminded_at, created_at')
         .eq('booking_id', p.bookingId).eq('company_id', p.companyId).order('created_at'),
       supabase.from('booking_renters').select('renter_type, full_name, company_name, street, postal_code, city, country, date_of_birth, id_document_number, phone, email, submitted_at, verified_at')
         .eq('booking_id', p.bookingId).eq('company_id', p.companyId).maybeSingle(),
@@ -86,13 +88,17 @@ export default function BookingSteps(p: BookingStepsProps) {
         .eq('booking_id', p.bookingId).eq('company_id', p.companyId).order('position'),
       supabase.from('contracts').select('status, signed_at')
         .eq('booking_id', p.bookingId).eq('company_id', p.companyId).eq('status', 'signed').limit(1),
-    ]).then(([s, pay, r, d, c]) => {
+      supabase.from('checklist_instances').select('id')
+        .eq('booking_id', p.bookingId).eq('company_id', p.companyId).eq('checklist_type', 'return')
+        .eq('status', 'completed').eq('return_deposit_status', 'returned').limit(1),
+    ]).then(([s, pay, r, d, c, g]) => {
       if (off) return
       setPaymentsOn((s.data as { payments_enabled?: boolean } | null)?.payments_enabled === true)
       setPays(((pay.data ?? []) as Pay[]).filter((x) => x.status !== 'cancelled'))
       setRenter((r.data ?? null) as Renter | null)
       setDrivers((d.data ?? []) as Driver[])
       setSignedAt(((c.data ?? [])[0] as { signed_at?: string | null } | undefined)?.signed_at ?? null)
+      setGaveBackAtReturn((g.data ?? []).length > 0)
       setLoaded(true)
     })
     return () => { off = true }
@@ -174,6 +180,31 @@ export default function BookingSteps(p: BookingStepsProps) {
   steps.push({ key: 'return', state: returnDone ? 'done' : 'todo', text: returnDone ? t('return.done') : t('return.todo'),
     action: returnDone ? undefined : { label: t('handover.openChecklist'), target: 'booking-checklists' } })
 
+  // Staff step plans (Kevin 2027-01-01): a booking is not finished while the guest's deposit is still
+  // held. Only for deposits taken through Payments (managers see them); none paid: no step.
+  const paidDeposits = deposits.filter((r) => r.status === 'paid' || r.status === 'partly_paid')
+  if (paymentsOn && paidDeposits.length) {
+    const back = gaveBackAtReturn || paidDeposits.every((r) => r.refund_status === 'refunded')
+    steps.push({ key: 'depositBack', state: back ? 'done' : 'todo',
+      // 249: a deposit closed with "Keep the whole deposit" (refunded 0) was kept, not given back.
+      text: back ? t(!gaveBackAtReturn && paidDeposits.every((r) => r.refund_status === 'refunded' && Number(r.refunded_amount) === 0 && r.refunded_amount != null) ? 'depositBack.kept' : 'depositBack.done') : returnDone ? t('depositBack.todo') : t('depositBack.later'), action: toMoney })
+  }
+
+  // Staff step plans (Kevin 2027-01-01): a cancelled booking keeps a short bar of its own, so it is
+  // clear whether the guest's money still has to go back. Refunds are recorded in Payments.
+  if (p.status === 'cancelled') {
+    const paid = pays.filter((r) => r.kind !== 'voucher' && Number(r.paid_amount ?? 0) > 0)
+    // Money may rightly be kept under the cancellation terms, so only money a manager marked
+    // "to refund" is an open step; paid money with no decision yet is shown, not chased.
+    const due = paid.some((r) => r.refund_status === 'to_refund')
+    const refunded = !due && paid.some((r) => r.refund_status === 'refunded')
+    steps.length = 0
+    steps.push({ key: 'cancelled', state: 'done', text: t('cancelled.done') })
+    steps.push({ key: 'refundGuest', state: due ? 'todo' : refunded ? 'done' : 'skip',
+      text: !paid.length ? t('refundGuest.none') : due ? t('refundGuest.todo') : refunded ? t('refundGuest.done') : t('refundGuest.open'),
+      action: paid.length ? toMoney : undefined })
+  }
+
   // The step to do next: the first one still open. Optional or "not needed" steps never block.
   const current = steps.find((s) => s.state === 'todo')?.key ?? null
   const moneyDone = steps.filter((s) => ['first', 'balance', 'deposit'].includes(s.key)).every((s) => s.state !== 'todo')
@@ -182,7 +213,7 @@ export default function BookingSteps(p: BookingStepsProps) {
 
   const { onReady, onStage } = p
   useEffect(() => { onReady?.(ready) }, [ready, onReady])
-  const stage: BookingStage | null = !loaded ? null : (current === 'return' || current === null) ? 'return' : ready ? 'handover' : 'money'
+  const stage: BookingStage | null = !loaded ? null : (current === 'return' || current === 'depositBack' || current === null) ? 'return' : ready ? 'handover' : 'money'
   useEffect(() => { if (stage) onStage?.(stage) }, [stage, onStage])
 
   // Usability PR 4: the step to do next as one big button. A started or waiting checklist opens
@@ -194,7 +225,8 @@ export default function BookingSteps(p: BookingStepsProps) {
   const payNext = (rows: Pay[]): NextStep => rows.some((r) => r.status !== 'paid')
     ? { kind: 'received', label: t('nextAction.received'), target: 'booking-payments' }
     : { kind: 'request', label: t('nextAction.request'), target: 'booking-payments' }
-  const next: NextStep | null = !loaded || p.status === 'cancelled' || p.status === 'blocked' ? null
+  const next: NextStep | null = !loaded || p.status === 'blocked' ? null
+    : p.status === 'cancelled' ? (current === 'refundGuest' ? { kind: 'refund', label: t('nextAction.refundGuest'), target: 'booking-payments' } : null)
     : current === 'confirmed' ? { kind: 'approve', label: t('nextAction.approve'), target: 'booking-edit' }
       : current === 'first' ? payNext(pays.filter((r) => ['first', 'full', 'custom'].includes(r.kind)))
         : current === 'balance' ? payNext(pays.filter((r) => r.kind === 'balance'))
@@ -209,14 +241,15 @@ export default function BookingSteps(p: BookingStepsProps) {
                     const started = ret.some((c) => c.status === 'in_progress')
                     return { kind: 'return', label: t(started ? 'nextAction.continueReturn' : 'nextAction.return'), href: checklistHref(ret), target: 'booking-checklists' } as NextStep
                   })()
-                : null
+                : current === 'depositBack' ? { kind: 'refund', label: t('nextAction.refund'), target: 'booking-payments' }
+                  : null
   const { onNext } = p
   const nextKey = next ? `${next.kind}|${next.label}|${next.href ?? ''}|${next.target ?? ''}` : ''
   useEffect(() => { onNext?.(next) },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nextKey stands for next (a new object each render)
     [nextKey, onNext])
 
-  if (p.status === 'cancelled' || p.status === 'blocked') return null
+  if (p.status === 'blocked') return null
   const shown = steps.find((s) => s.key === (picked ?? current)) ?? null
 
   return (

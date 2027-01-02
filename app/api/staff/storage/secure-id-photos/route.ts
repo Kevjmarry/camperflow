@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { EVIDENCE_BUCKET, ID_DOCUMENTS_BUCKET, isIdDocumentPath } from '@/lib/storage/evidence'
+import { staffBookings } from '@/lib/supabase/staffBookings'
 
 // Phase 0 (migration 104): one-off move of a company's existing ID document photos from the
 // public evidence bucket to the private one (same path, so no reference changes).
@@ -42,7 +43,7 @@ export async function POST() {
 
   // All ID photo paths this company references.
   const [bookingsRes, activityRes] = await Promise.all([
-    supabase.from('bookings').select('staff_metadata').eq('company_id', companyId),
+    staffBookings(supabase).select('staff_metadata').eq('company_id', companyId),
     supabase.from('checklist_completion_activity').select('photo_path').eq('company_id', companyId).eq('photo_group', 'id'),
   ])
   if (bookingsRes.error || activityRes.error) {

@@ -35,6 +35,8 @@ export type ChecklistInstanceType = {
     /** Free stay (migration 179): no deposit step unless free_stay_deposit. */
     free_stay?: boolean | null;
     free_stay_deposit?: boolean | null;
+    /** For the "Return is due …" line after a handover (staff step plans, 2027-01-01). */
+    return_at?: string | null;
   } | null;
   vehicles: {
     id: string;

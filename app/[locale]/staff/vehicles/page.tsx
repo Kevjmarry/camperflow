@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
+import { staffBookings } from "@/lib/supabase/staffBookings";
 import { getStatusChipStyle } from "@/lib/statusChip";
 import FoundVans from "@/components/staff/vehicles/FoundVans";
 
@@ -125,8 +126,16 @@ export default function VehiclesPage() {
       // there's nothing actionable to surface here.
       const enrichIds = vehicleList.filter(v => v.status === 'preparing' || v.status === 'ready').map(v => v.id);
 
+      // Open problems on every van, also on rent or out of service (Cowork 2027-01-01: a problem shown
+      // on Operations had no "Open issue" note here because its van was not preparing or ready).
+      const { data: openIssueRows } = vehicleList.length > 0 && companyIdRef.current
+        ? await supabase.from('vehicle_issues').select('vehicle_id').eq('company_id', companyIdRef.current).in('vehicle_id', vehicleList.map(v => v.id)).eq('resolved', false)
+        : { data: [] as { vehicle_id: string }[] };
+      const issueSet = new Set(((openIssueRows || []) as { vehicle_id: string }[]).map((r) => r.vehicle_id));
+      const noteIssue = (v: Vehicle): Vehicle => (issueSet.has(v.id) && !v.blockingReason ? { ...v, blockingReason: t("blockingReason.openIssue") } : v);
+
       if (enrichIds.length === 0) {
-        setVehicles(markExcess(vehicleList));
+        setVehicles(markExcess(vehicleList.map(noteIssue)));
         return;
       }
 
@@ -135,13 +144,8 @@ export default function VehiclesPage() {
 
       // ── Enrichment queries ─────────────────────────────────────────────────
       // Run across all preparing+ready vehicles.
-      const [r1, r2, r3] = await Promise.all([
-        // 1. Open unresolved vehicle issues
-        supabase
-          .from('vehicle_issues')
-          .select('vehicle_id')
-          .in('vehicle_id', enrichIds)
-          .eq('resolved', false),
+      const [r2, r3] = await Promise.all([
+        // 1. Open unresolved vehicle issues: issueSet above (every van).
         // 2. Expired blocking compliance
         supabase
           .from('vehicle_compliance')
@@ -151,9 +155,9 @@ export default function VehiclesPage() {
           .lte('expiry_date', today),
         // 3. Next confirmed booking per vehicle (soonest pickup_at).
         // Used to scope the stale-state checklist guard to match the DB function.
-        supabase
-          .from('bookings')
-          .select('id, vehicle_id')
+        // pickup_at is in the select because a function read can only sort by a column it returns.
+        staffBookings(supabase)
+          .select('id, vehicle_id, pickup_at')
           .in('vehicle_id', enrichIds)
           .eq('status', 'confirmed')
           .order('pickup_at', { ascending: true }),
@@ -184,32 +188,39 @@ export default function VehiclesPage() {
       // shows "Needs cleaning · Start" linking straight to it. Booking checklists carry no vehicle_id,
       // so the van comes from the booking; both sides are scoped to the company.
       const cid = companyIdRef.current;
+      // 248: the bookings come from staff_bookings (the bookings table is managers only).
       const { data: cleaningData } = cid
         ? await supabase
             .from('checklist_instances')
-            .select('id, created_at, bookings!inner(vehicle_id, status, company_id)')
+            .select('id, created_at, booking_id')
             .eq('company_id', cid)
             .eq('checklist_type', 'cleaning')
             .neq('status', 'completed')
-            .eq('bookings.company_id', cid)
-            .eq('bookings.status', 'completed')
-            .in('bookings.vehicle_id', enrichIds)
+            .not('booking_id', 'is', null)
             .order('created_at', { ascending: true })
-        : { data: [] as { id: string }[] };
+        : { data: [] as { id: string; booking_id: string }[] };
+      const cleaningRows = (cleaningData || []) as { id: string; booking_id: string }[];
+      const cleaningBookingIds = [...new Set(cleaningRows.map((r) => r.booking_id))];
+      // In batches of 200 ids, so the request stays short however many open checklists there are.
+      const vanOfBooking = new Map<string, string | null>();
+      for (let i = 0; i < cleaningBookingIds.length; i += 200) {
+        const { data: returnedData } = await staffBookings(supabase)
+          .select('id, vehicle_id')
+          .in('id', cleaningBookingIds.slice(i, i + 200))
+          .eq('status', 'completed')
+          .in('vehicle_id', enrichIds);
+        for (const b of (returnedData || []) as { id: string; vehicle_id: string | null }[]) vanOfBooking.set(b.id, b.vehicle_id);
+      }
       const cleaningByVehicle = new Map<string, string>();
-      type CleaningRow = { id: string; bookings?: { vehicle_id: string | null } | { vehicle_id: string | null }[] | null };
-      for (const r of (cleaningData || []) as CleaningRow[]) {
-        const b = Array.isArray(r.bookings) ? r.bookings[0] : r.bookings;
-        if (b?.vehicle_id && !cleaningByVehicle.has(b.vehicle_id)) cleaningByVehicle.set(b.vehicle_id, r.id);
+      for (const r of cleaningRows) {
+        const van = vanOfBooking.get(r.booking_id);
+        if (van && !cleaningByVehicle.has(van)) cleaningByVehicle.set(van, r.id);
       }
 
-      const issues     = r1.data || [];
       const compliance = r2.data || [];
       const checklists = checklistData || [];
 
       // ── Build enriched list ─────────────────────────────────────────────────
-      const issueSet = new Set(issues.map((r: any) => r.vehicle_id));
-
       const complianceNameByVehicle = new Map<string, string>();
       for (const r of compliance as any[]) {
         if (r.vehicle_id && r.compliance_types?.name && !complianceNameByVehicle.has(r.vehicle_id)) {
@@ -224,7 +235,7 @@ export default function VehiclesPage() {
       );
 
       const withReasons = vehicleList.map(v => {
-        if (v.status === 'on_rent') return v;
+        if (v.status === 'on_rent') return noteIssue(v);
         const cleaningId = cleaningByVehicle.get(v.id);
         if (cleaningId) v = { ...v, cleaningChecklistId: cleaningId };
 

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { OpsTodoItem } from '@/lib/staff/operations/getOpsTodo'
+import { OPS_TODO_COUNT_KINDS } from '@/lib/staff/operations/opsTodoKinds'
 
 // Operations "To do" (Kevin 2026-12-29): what is waiting on staff across all bookings, most urgent
 // first. Each line opens the booking at the box that does the work (or the Requests inbox).
@@ -22,10 +23,13 @@ export default function OperationsTodo({ items }: { items: OpsTodoItem[] }) {
     return t('pickupIn', { count: it.pickupIn })
   }
 
+  const officeCount = items.filter((it) => !OPS_TODO_COUNT_KINDS.includes(it.kind)).length
+
   return (
     <section className="ops-section-card" data-testid="ops-todo" data-count={items.length} aria-labelledby="ops-todo-title">
       <h2 id="ops-todo-title" style={{ margin: '0 0 var(--space-3)', fontSize: '13px', fontWeight: 600, color: 'rgb(var(--text))' }}>
-        {t('title')}{items.length > 0 ? ` (${items.length})` : ''}
+        {/* Same count as "office jobs" on Today: new requests are counted on their own line. */}
+        {t('title')}{officeCount > 0 ? ` (${officeCount})` : ''}
       </h2>
       {items.length === 0 ? (
         <p data-testid="ops-todo-empty" style={{ margin: 0, fontSize: '13px', color: 'rgb(var(--muted))' }}>{t('empty')}</p>
@@ -34,7 +38,7 @@ export default function OperationsTodo({ items }: { items: OpsTodoItem[] }) {
           {items.map((it) => {
             const href = it.bookingId
               ? `/${locale}/staff/bookings/${it.bookingId}${it.section ? `#${it.section}` : ''}`
-              : `/${locale}/staff/requests`
+              : `/${locale}/staff/${it.path ?? 'requests'}`
             const urgent = URGENT.has(it.kind)
             const w = when(it)
             const who = [it.bookingNumber, it.customerName].filter(Boolean).join(' · ')

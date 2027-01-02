@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { emailClient } from '@/lib/email/send'
 import { createClient } from '@/lib/supabase/server'
+import { staffBookings } from '@/lib/supabase/staffBookings'
 import { renderContractPdf } from '@/lib/contracts/renderPdf'
 import { auditPage, ID_DOCUMENT_TYPES, signedContractEmail, type IdDocumentType } from '@/lib/contracts/audit'
 import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
@@ -140,7 +141,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   let emailed = false
   const [{ data: renter }, { data: booking }, { data: company }] = await Promise.all([
     supabase.from('booking_renters').select('email').eq('booking_id', contract.bookingId).eq('company_id', contract.companyId).maybeSingle(),
-    supabase.from('bookings').select('customer_email').eq('id', contract.bookingId).eq('company_id', contract.companyId).maybeSingle(),
+    staffBookings(supabase).select('customer_email').eq('id', contract.bookingId).eq('company_id', contract.companyId).maybeSingle(),
     supabase.from('companies').select('name, email').eq('id', contract.companyId).maybeSingle(),
   ])
   const to = renter?.email || booking?.customer_email || null

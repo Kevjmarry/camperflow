@@ -202,8 +202,11 @@ test('included free + starts ticked: a ticked box the guest can untick; no €0 
   // Not a priced line in the estimate.
   await expect(page.getByTestId('widget-quote')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('widget-quote')).not.toContainText(`E2E-INCFREE-grill-${RUN}`);
-  await tick.uncheck();
-  await expect(tick).not.toBeChecked();
+  // WebKit sometimes drops the tap while the estimate re-renders: retry until it is off.
+  await expect(async () => {
+    if (await tick.isChecked()) await tick.click();
+    await expect(tick).not.toBeChecked({ timeout: 2000 });
+  }).toPass({ timeout: 15000 });
   await page.getByText(`E2E-INCFREE-grill-${RUN}`).click(); // the name ticks it again
   await expect(tick).toBeChecked();
 });

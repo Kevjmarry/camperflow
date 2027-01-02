@@ -170,9 +170,10 @@
     "overLimitChip": "Ponad limit planu",
     "loginEmailHint": "Zarejestrowano się wspólnym adresem?",
     "changeLoginEmail": "Zmień mój e-mail logowania",
-    "availabilityHint": "Wolne i dostępność zespołu:",
-    "availabilityLink": "Dostępność zespołu",
-    "supportBadge": "Wsparcie CamperFlow"
+    "availabilityHint": "Prace i problemy całego zespołu:",
+    "availabilityLink": "Prace zespołu",
+    "supportBadge": "Wsparcie CamperFlow",
+    "handoverNotice": "„Może robić wydania i zwroty”: tylko osoby z tym zaznaczeniem widzą imiona gości, numery telefonów i dane prawa jazdy oraz mogą zakończyć wydania i zwroty. Na początku jest wyłączone dla wszystkich, którzy nie są menedżerami. Otwórz członka zespołu i zaznacz je osobom, które robią wydania."
   },
   "vehicleDetail": {
     "notFound": {
@@ -328,12 +329,12 @@
       "title": "Problemy",
       "loading": "Ładowanie…",
       "empty": "Brak otwartych problemów",
-      "fallbackTitle": "Oznaczenie z listy kontrolnej",
+      "fallbackTitle": "Usterka z listy kontrolnej",
       "blocking": "Blokujące",
       "attention": "Wymaga uwagi",
       "reported": "Zgłoszono {date}",
       "viewChecklist": "Wyświetl listę kontrolną →",
-      "markResolved": "Oznacz jako rozwiązane",
+      "markResolved": "Naprawione",
       "resolving": "Rozwiązywanie…"
     },
     "vehicleCalendar": {
@@ -640,7 +641,11 @@
       "checklistsShort": "Stan",
       "groupDaily": "Na co dzień",
       "groupSetup": "Konfiguracja",
-      "vouchers": "Vouchery"
+      "vouchers": "Vouchery",
+      "today": "Dziś",
+      "problems": "Problemy",
+      "timeOff": "Wolne",
+      "pay": "Moja wypłata"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -804,7 +809,7 @@
         "attentionIssue": "Problem wymagający uwagi",
         "expiredPrefix": "Wygasłe",
         "expiringPrefix": "Wygasa wkrótce:",
-        "checklistFlag": "Flaga listy kontrolnej",
+        "checklistFlag": "Usterka z listy kontrolnej",
         "expiredCount": "{n, plural, one {# nieważny dokument} few {# nieważne dokumenty} many {# nieważnych dokumentów} other {# nieważnych dokumentów}}",
         "expiringCount": "{n, plural, one {# dokument wkrótce wygasa} few {# dokumenty wkrótce wygasają} many {# dokumentów wkrótce wygasa} other {# dokumentów wkrótce wygasa}}"
       },
@@ -980,7 +985,11 @@
           "deposit": "Poproś o kaucję",
           "checkin": "Sprawdź odprawę online",
           "invoice": "Faktura do wysłania: {number}",
-          "refund": "Kaucja do zwrotu: {number}"
+          "refund": "Kaucja do zwrotu: {number}",
+          "deposit_back": "Zwrot zakończony, kaucja nadal zatrzymana: {number}",
+          "guest_reports": "{count, plural, one {# zgłoszenie gościa do obsłużenia} few {# zgłoszenia gości do obsłużenia} many {# zgłoszeń gości do obsłużenia} other {# zgłoszenia gości do obsłużenia}}",
+          "time_off": "{count, plural, one {# wniosek o wolne do zatwierdzenia} few {# wnioski o wolne do zatwierdzenia} many {# wniosków o wolne do zatwierdzenia} other {# wniosku o wolne do zatwierdzenia}}",
+          "problems": "{count, plural, one {# problem z pojazdem, którym nikt się nie zajmuje} few {# problemy z pojazdami, którymi nikt się nie zajmuje} many {# problemów z pojazdami, którymi nikt się nie zajmuje} other {# problemu z pojazdami, którymi nikt się nie zajmuje}}"
         }
       },
       "today": {
@@ -1000,7 +1009,8 @@
           "return": "Zwrot",
           "clean": "Sprzątanie",
           "report": "Wiadomość od gościa",
-          "mech": "Przegląd techniczny"
+          "mech": "Przegląd techniczny",
+          "fix": "Usterka auta"
         },
         "report": {
           "problem": "Problem",
@@ -1019,7 +1029,19 @@
         "plannedDay": "Zaplanowano na {day}",
         "jobsClean": "{count, plural, one {# pojazd do sprzątania} few {# pojazdy do sprzątania} other {# pojazdów do sprzątania}}",
         "jobsMech": "{count, plural, one {# przegląd techniczny} few {# przeglądy techniczne} other {# przeglądów technicznych}}",
-        "jobsOpen": "{count} bez przypisanej osoby"
+        "jobsOpen": "{count} bez przypisanej osoby",
+        "blocking": "nie może wyjechać",
+        "openProblem": "Otwórz usterkę",
+        "needTimeOff": "{count, plural, one {# wolne do zatwierdzenia} few {# wolne do zatwierdzenia} other {# wolnych do zatwierdzenia}}",
+        "needProblems": "{count, plural, one {# usterka blokuje auto, nikt się nią nie zajmuje} few {# usterki blokują auta, nikt się nimi nie zajmuje} other {# usterek blokuje auta, nikt się nimi nie zajmuje}}",
+        "mineTitle": "Moje:",
+        "mineJobs": "{count, plural, =0 {brak prac w najbliższych 7 dniach} one {# praca w najbliższych 7 dniach} few {# prace w najbliższych 7 dniach} other {# prac w najbliższych 7 dniach}}",
+        "mineProblems": "{count, plural, one {# problem do naprawy} few {# problemy do naprawy} other {# problemów do naprawy}}",
+        "mineTimeOff": "Wolne",
+        "mineTimeOffPending": "Wolne ({count} czeka)",
+        "minePay": "Moja wypłata",
+        "continueReturn": "Kontynuuj zwrot",
+        "seeOpenJobs": "Zobacz zadania, które możesz wziąć"
       }
     },
     "checklistsPage": {
@@ -1738,7 +1760,8 @@
       "notes": "Notatki",
       "active": "Aktywny",
       "canOverridePrices": "Może zmieniać ceny w rezerwacjach",
-      "isTrainee": "Praktykant (dołącza do każdego sprzątania, ponad limit miejsc)"
+      "isTrainee": "Praktykant (dołącza do każdego sprzątania, ponad limit miejsc)",
+      "canHandover": "Może robić wydania i zwroty"
     },
     "errors": {
       "profileNotFound": "Nie znaleziono profilu użytkownika",
@@ -3123,7 +3146,59 @@
     "returnDoneStartCleaning": "Rozpocznij sprzątanie",
     "bookingNotActive": "Ta rezerwacja jest anulowana lub jest wersją roboczą, więc tej listy kontrolnej nie można zakończyć. Najpierw sprawdź rezerwację.",
     "handoverStatusNotUpdated": "Wydanie zostało zapisane, ale rezerwacji nie udało się ustawić jako wynajętej. Otwórz rezerwację i sprawdź jej status.",
-    "returnStatusNotUpdated": "Zwrot został zapisany, ale rezerwacji nie udało się zamknąć. Otwórz rezerwację i sprawdź jej status."
+    "returnStatusNotUpdated": "Zwrot został zapisany, ale rezerwacji nie udało się zamknąć. Otwórz rezerwację i sprawdź jej status.",
+    "steps": {
+      "title": "Kroki listy kontrolnej",
+      "van": "Sprawdź pojazd",
+      "contract": "Umowa i kierowcy",
+      "deposit": "Kaucja",
+      "keys": "Klucze i dokumenty",
+      "condition": "Stan i zdjęcia",
+      "keysBack": "Klucze i dokumenty",
+      "depositDecision": "Decyzja o kaucji"
+    },
+    "next": {
+      "handover": {
+        "vehicle": "wpisz km, paliwo i AdBlue",
+        "photos": "dodaj zdjęcie",
+        "audit": "odhacz kontrole pojazdu",
+        "contract": "podpisz umowę",
+        "id": "sprawdź dokument tożsamości",
+        "deposit": "pobierz kaucję",
+        "documents": "wydaj dokumenty",
+        "keys": "wydaj klucze"
+      },
+      "return": {
+        "audit": "odhacz kontrole pojazdu",
+        "equipment": "sprawdź wyposażenie",
+        "extras": "sprawdź dodatki",
+        "keys": "odbierz klucze",
+        "documents": "odbierz dokumenty",
+        "deposit": "wybierz, co stanie się z kaucją"
+      }
+    },
+    "finishBarNext": "Dalej: {what} · zostało {count}",
+    "handoverDoneTitle": "Wydanie zakończone",
+    "handoverDoneNext": "Pojazd jest w wynajmie. Zwrot {date}.",
+    "handoverDoneNextNoDate": "Pojazd jest w wynajmie.",
+    "backToToday": "Wróć do Dziś",
+    "returnDoneDepositOffice": "Kaucję zwraca gościowi menedżer.",
+    "returnDoneDepositKept": "Menedżer zdecyduje, jaka część kaucji zostanie zatrzymana.",
+    "backToJobs": "Wróć do Moich zadań",
+    "job": {
+      "doneCleaning": "Sprzątanie zakończone",
+      "doneMechanical": "Kontrola mechaniczna zakończona",
+      "backToToday": "Wróć do Dziś",
+      "openPay": "Moja wypłata",
+      "openJobs": "Otwórz Moje zadania",
+      "pay": {
+        "counts": "Liczy się do Twojej wypłaty.",
+        "noTick": "Nic nie odhaczono przez Ciebie w tym zadaniu, więc nie liczy się do wypłaty. Jeśli to błąd, zgłoś to menedżerowi.",
+        "notYours": "To zadanie nie było Twoje, więc nie ma go w Twojej wypłacie. Jeśli to błąd, zgłoś to menedżerowi."
+      },
+      "notYours": "To zadanie nie jest jeszcze Twoje. Liczy się do wypłaty dopiero, gdy weźmiesz je w Moich zadaniach.",
+      "notYoursAssign": "To zadanie nie zostało Ci przydzielone. Poproś menedżera o przydzielenie, inaczej nie liczy się do wypłaty."
+    }
   },
   "bookingsImport": {
     "backToBookings": "Powrót do rezerwacji",
@@ -4669,6 +4744,22 @@
       "job_to_assign": {
         "name": "Zadanie do przydzielenia",
         "description": "Gdy pojazd wyjeżdża na wynajem, a jego sprzątanie lub naprawa potrzebuje kogoś, i ponownie 24 godziny przed kolejnym wydaniem, jeśli nadal nikt nie jest przypisany."
+      },
+      "time_off_decided": {
+        "name": "Wolne zatwierdzone lub odrzucone",
+        "description": "Do danej osoby, gdy menedżer odpowie na jej prośbę o wolne."
+      },
+      "time_off_cancelled": {
+        "name": "Zatwierdzone wolne anulowane",
+        "description": "Gdy ktoś anuluje wolne zatwierdzone przez menedżera."
+      },
+      "pay_recorded": {
+        "name": "Płatność zapisana",
+        "description": "Do danej osoby, gdy w Wypłatach zostanie zapisana płatność dla niej."
+      },
+      "manager_needed": {
+        "name": "Pracownik prosi menedżera",
+        "description": "Gdy pracownik utknie przy wydaniu: kierowca wymaga zatwierdzenia albo brakuje szablonu umowy."
       }
     },
     "guest": {
@@ -4889,7 +4980,32 @@
       "body": "{job} dla {vehicle} potrzebuje kogoś. Przydziel je w Moje zadania."
     },
     "jobTypeCleaning": "Sprzątanie",
-    "jobTypeMechanical": "Przegląd techniczny"
+    "jobTypeMechanical": "Przegląd mechaniczny",
+    "jobTypeProblem": "Usterka auta ({title})",
+    "timeOffApproved": {
+      "title": "Wolne zatwierdzone",
+      "body": "{dates}: masz wolne."
+    },
+    "timeOffDeclined": {
+      "title": "Wolne odrzucone",
+      "body": "{dates}. Dotknij, aby zobaczyć powód."
+    },
+    "timeOffCancelled": {
+      "title": "Wolne anulowane",
+      "body": "{guest} anulował(a) swoje wolne · {dates}."
+    },
+    "payRecorded": {
+      "title": "Płatność zapisana",
+      "body": "{amount} wypłacono Ci {date}."
+    },
+    "managerNeededDriver": {
+      "title": "Wydanie Cię potrzebuje",
+      "body": "{guest} potrzebuje zatwierdzenia kierowcy dla rezerwacji {booking}."
+    },
+    "managerNeededContract": {
+      "title": "Wydanie Cię potrzebuje",
+      "body": "{guest} nie może podpisać umowy dla rezerwacji {booking}: brakuje szablonu umowy."
+    }
   },
   "guestCheckin": {
     "whatsapp": {
@@ -6275,7 +6391,7 @@
       "occupancy": "Obłożenie",
       "payments": "Płatności",
       "vouchers": "Vouchery",
-      "pay": "Wynagrodzenie za sprzątanie"
+      "pay": "Wynagrodzenia personelu"
     }
   },
   "webmasterLink": {
@@ -6734,7 +6850,14 @@
     "refundDeposit": "Zwróć kaucję",
     "confirmRefund": "Potwierdź zwrot",
     "voucherLeft": "Pozostało na bonie: {amount}",
-    "voucherKeptOnCancel": "Faktura za voucher została już wysłana, więc voucher nie został zwrócony. Zwolnij go tutaj, jeśli gość ma zachować wartość."
+    "voucherKeptOnCancel": "Faktura za voucher została już wysłana, więc voucher nie został zwrócony. Zwolnij go tutaj, jeśli gość ma zachować wartość.",
+    "refundDueMoney": "do zwrotu",
+    "markRefundDueMoney": "Pieniądze do zwrotu",
+    "markRefundedMoney": "Zapisz zwrot",
+    "keepDeposit": "Zatrzymaj całą kaucję",
+    "keepDepositConfirm": "Zatrzymać całą kaucję {amount}? Gość nic nie dostanie z powrotem, a kaucja zostanie zamknięta.",
+    "keepDepositDone": "Kaucja zamknięta: zatrzymana w całości.",
+    "depositKept": "kaucja zatrzymana w całości ({amount})"
   },
   "paymentSettings": {
     "title": "Płatności gości",
@@ -7282,7 +7405,7 @@
     "title": "Moje zadania",
     "intro": "Zablokuj dni lub godziny, w których nie możesz pracować. Twój menedżer zobaczy je w kalendarzu zespołu.",
     "form": {
-      "title": "Zablokuj czas",
+      "title": "Dodaj wolne",
       "from": "Od",
       "to": "Do (opcjonalnie)",
       "part": "Kiedy",
@@ -7351,9 +7474,22 @@
       },
       "approvalOn": "Włączone",
       "approvalOff": "Wyłączone",
-      "approvalChange": "Zmień na stronie Zespół"
+      "approvalChange": "Zmień na stronie Zespół",
+      "approvalOffLeftover": "{n, plural, one {# prośba przyszła, gdy zatwierdzanie było włączone, i nadal czeka na odpowiedź.} few {# prośby przyszły, gdy zatwierdzanie było włączone, i nadal czekają na odpowiedź.} other {# próśb przyszło, gdy zatwierdzanie było włączone, i nadal czeka na odpowiedź.}}",
+      "declineConfirm": "Odrzucić wolne dla {name}? Ta osoba się o tym dowie."
     },
-    "notNeeded": "Administratorzy i menedżerowie nie potrzebują dostępności: czas wolny blokują tylko sprzątający, mechanicy i pozostali pracownicy. Tu widzisz kalendarz zespołu i zatwierdzasz ich prośby. Jeśli sam też sprzątasz lub naprawiasz kampery, zaznacz u siebie Sprzątanie lub Mechanik na stronie Zespół."
+    "notNeeded": "Administratorzy i menedżerowie nie potrzebują tu wolnego: czas blokują tylko sprzątający, mechanicy i pozostali pracownicy. Ich prośby zatwierdzasz na stronie Zespół. Jeśli też sprzątasz lub naprawiasz pojazdy, zaznacz dla siebie Sprzątanie lub Mechanika na stronie Zespół.",
+    "tabs": {
+      "label": "Zadania",
+      "mine": "Moje",
+      "team": "Zespół"
+    },
+    "moreLabel": "Twoje pozostałe strony",
+    "linkTimeOff": "Wolne",
+    "linkPay": "Moja wypłata",
+    "teamHint": "Sposób przydzielania prac, kto kiedy pracuje i wolne do zatwierdzenia znajdziesz na stronie Zespół.",
+    "teamLink": "Otwórz Zespół",
+    "timeOffTitle": "Wolne"
   },
   "bookingFreeStay": {
     "title": "Specjalne porozumienie (przyjaciele, rodzina i pracownicy)",
@@ -8762,7 +8898,27 @@
       "continueHandover": "Kontynuuj wydanie",
       "contract": "Podpisz umowę",
       "return": "Rozpocznij zwrot",
-      "continueReturn": "Kontynuuj zwrot"
+      "continueReturn": "Kontynuuj zwrot",
+      "refund": "Zwróć kaucję",
+      "refundGuest": "Zwróć pieniądze gościowi"
+    },
+    "depositBack": {
+      "name": "Zwrot kaucji",
+      "done": "Kaucja została zwrócona.",
+      "todo": "Pojazd wrócił. Kaucja jest nadal zatrzymana: zwróć ją lub zapisz, ile zostaje zatrzymane.",
+      "later": "Zwracana po zwrocie pojazdu.",
+      "kept": "Kaucja została zatrzymana w całości."
+    },
+    "cancelled": {
+      "name": "Anulowana",
+      "done": "Ta rezerwacja jest anulowana."
+    },
+    "refundGuest": {
+      "name": "Zwróć pieniądze gościowi",
+      "none": "Nie ma zapisanych płatności, więc nie ma czego zwracać.",
+      "done": "Zwroty są zapisane. Nic więcej do zrobienia.",
+      "todo": "Pieniądze są oznaczone do zwrotu. Zapisz zwrot w Płatnościach.",
+      "open": "Gość zapłacił pieniądze. W Płatnościach jest sugerowana kwota zwrotu: oznacz tam, co wraca, albo zatrzymaj ją zgodnie z warunkami anulowania."
     }
   },
   "support": {
@@ -9104,7 +9260,7 @@
     "intro": "Sprzątania i zadania mechaniczne od zwrotu kampera do jego następnego wydania. Wybierz, kiedy to zrobisz: najwcześniejszy czas wygrywa, a pozostali mogą go przyjąć.",
     "loading": "Ładowanie zadań…",
     "typeCleaning": "Sprzątanie",
-    "typeMechanical": "Zadanie mechaniczne",
+    "typeMechanical": "Przegląd mechaniczny",
     "window": "{from} → przed {until}",
     "windowOpen": "Od {from} (brak kolejnego wydania)",
     "places": "Zajęte {taken} z {places} miejsc",
@@ -9187,7 +9343,105 @@
     "assignDone": "Przydzielono. Osoba dostała wiadomość.",
     "assignedTag": "przydzielił kierownik",
     "windowTime": "{from}–{to}",
-    "cantDo": "Nie mogę"
+    "cantDo": "Nie mogę",
+    "teamTitle": "Zadania zespołu",
+    "teamIntro": "Sprzątania, przeglądy i problemy pojazdów całego zespołu. Tu je przydzielasz; kto kiedy pracuje, znajdziesz na stronie Zespół.",
+    "rangeLabel": "Pokaż",
+    "range": {
+      "today": "Dziś",
+      "week": "Tydzień",
+      "month": "Miesiąc",
+      "all": "Wszystko"
+    },
+    "bookedMonth": "{count, plural, =0 {W tym miesiącu nie masz jeszcze nic zaplanowane.} one {W tym miesiącu masz # zadanie.} few {W tym miesiącu masz # zadania.} other {W tym miesiącu masz # zadań.}}",
+    "typeProblem": "Usterka auta",
+    "problemsTitle": "Usterki aut",
+    "teamJobsTitle": "Sprzątania i przeglądy",
+    "filterUnassigned": "Tylko bez nikogo",
+    "filterTypeLabel": "Rodzaj",
+    "filterType": {
+      "all": "Wszystkie rodzaje",
+      "cleaning": "Sprzątania",
+      "mechanical": "Przeglądy mechaniczne",
+      "problem": "Usterki aut"
+    },
+    "problem": {
+      "someone": "ktoś",
+      "owner": "Naprawia {name} · {time}",
+      "ownerYou": "Ty to naprawiasz · {time}",
+      "nobody": "Nikt jeszcze tego nie naprawia",
+      "whenLabel": "Kiedy",
+      "take": "Naprawię to",
+      "move": "Zmień czas",
+      "givePerson": "Przydziel…",
+      "give": "Przydziel",
+      "cantDo": "Nie mogę",
+      "unassign": "Usuń",
+      "saved": "Zapisano.",
+      "dropped": "Teraz nikt się tym nie zajmuje.",
+      "untitled": "Usterka",
+      "blocking": "nie może wyjechać",
+      "fixed": "Naprawione",
+      "errors": {
+        "not_allowed": "Tylko mechanicy i menedżerowie mogą to przejąć.",
+        "not_found": "Nie znaleziono usterki ani osoby.",
+        "resolved": "Ta usterka jest już naprawiona.",
+        "taken": "Ktoś inny już to naprawia.",
+        "cannot_fix": "Ta osoba nie ma zaznaczonego Mechanika.",
+        "bad_time": "Wybierz czas od dziś.",
+        "failed": "Nie udało się. Spróbuj ponownie."
+      }
+    },
+    "week": {
+      "title": "Kto kiedy pracuje",
+      "prev": "Poprzedni tydzień",
+      "next": "Następny tydzień",
+      "nobody": "Nikt jeszcze nie sprząta ani nie naprawia aut.",
+      "person": "Osoba",
+      "off": {
+        "off": "Wolne",
+        "part": "Część dnia wolna",
+        "pending": "Wolne (prośba)"
+      },
+      "legend": {
+        "cleaning": "Sprzątanie",
+        "mechanical": "Przegląd mechaniczny",
+        "problem": "Usterka auta"
+      }
+    },
+    "problemsPage": {
+      "title": "Problemy",
+      "intro": "Otwarte problemy pojazdów. Weź ten, który umiesz naprawić, albo zobacz, kto się nim zajmuje.",
+      "empty": "Brak otwartych problemów.",
+      "group": {
+        "mine": "Moje",
+        "nobody": "Jeszcze nikt",
+        "others": "Ktoś się tym zajmuje"
+      }
+    },
+    "openChecklist": "Otwórz listę kontrolną",
+    "continueChecklist": "Kontynuuj listę",
+    "dropConfirm": "Zrezygnować z tego zadania? Twoje miejsce zwolni się dla kogoś innego.",
+    "cantDoConfirm": "Zgłosić menedżerowi, że nie możesz wykonać tego zadania? Wróci do przydzielenia komuś innemu.",
+    "fix": {
+      "button": "Naprawione",
+      "noteLabel": "Co zostało zrobione? (opcjonalnie)",
+      "notePlaceholder": "np. wymieniony bezpiecznik",
+      "confirm": "Oznacz jako naprawione",
+      "cancel": "Anuluj",
+      "latelyTitle": "Naprawione w ostatnich {days} dniach",
+      "fixedBy": "Naprawił(a) {name} · {date}",
+      "fixedOn": "Naprawione · {date}",
+      "note": "Notatka: {note}",
+      "reopen": "Jednak nienaprawione",
+      "errors": {
+        "not_staff": "Nie udało się. Spróbuj ponownie.",
+        "note_too_long": "Notatka jest za długa (najwyżej 500 znaków).",
+        "not_found": "Nie znaleziono tego problemu.",
+        "not_allowed": "Jako naprawione może to oznaczyć tylko osoba, która się tym zajmuje, mechanik lub menedżer.",
+        "failed": "Nie udało się. Spróbuj ponownie."
+      }
+    }
   },
   "jobPay": {
     "periodLabel": "Okres",
@@ -9202,7 +9456,7 @@
     "from": "Od",
     "to": "Do",
     "seasonNote": "Sezon = od 1 kwietnia do 31 października.",
-    "myTitle": "Moje zarobki",
+    "myTitle": "Moja wypłata",
     "myHelp": "Zadanie się liczy, gdy jego lista kontrolna jest ukończona, a Ty odhaczyłeś(-aś) na niej co najmniej jedną pozycję.",
     "jobs": "Zadania",
     "owed": "Należne",
@@ -9213,9 +9467,9 @@
     "rateMissing": "przy wykonaniu nie było stawki (użyto obecnej)",
     "type": {
       "cleaning": "Sprzątanie",
-      "mechanical": "Zadanie mechaniczne"
+      "mechanical": "Przegląd mechaniczny"
     },
-    "reportTitle": "Wynagrodzenie za sprzątanie",
+    "reportTitle": "Wynagrodzenia personelu",
     "reportHelp": "Policzone zadania na osobę, ile się należy, ile wypłacono i ile zostało. Stawkę ustawisz w profilu osoby w Zespole. „Oznacz jako wypłacone\" tylko zapisuje płatność; CamperFlow nigdy nie przesyła pieniędzy.",
     "reportEmpty": "Nikt nie ma jeszcze stawki ani policzonych zadań. Ustaw stawki w profilach sprzątających i mechaników w Zespole.",
     "col": {
@@ -9247,6 +9501,23 @@
     "ratesHelp": "Te kwoty widzą tylko menedżerowie i ta osoba. Ukończone zadanie zachowuje stawkę, z którą zostało policzone.",
     "perCleaning": "Za sprzątanie",
     "perMechanical": "Za zadanie mechaniczne",
-    "ratesSaved": "Stawki zapisane."
+    "ratesSaved": "Stawki zapisane.",
+    "myPageTitle": "Moja wypłata",
+    "myNone": "Na razie nic tu nie ma. Wypłata pojawi się tu, gdy menedżer ustawi stawkę za pracę i zakończysz prace.",
+    "markPaidConfirm": "Zapisać {amount} jako wypłacone dla {name}? Ta osoba zobaczy to w Moja wypłata.",
+    "myPayoutsTitle": "Płatności dla Ciebie",
+    "myPayoutsNone": "Nie zapisano jeszcze żadnych płatności."
+  },
+  "askManager": {
+    "button": "Poproś menedżera",
+    "why": {
+      "driver": "Przed wydaniem kierowcę musi zatwierdzić menedżer.",
+      "contract": "Nie ma umowy do podpisania: menedżer musi dodać szablon umowy."
+    },
+    "result": {
+      "sent": "Menedżerowie zostali powiadomieni. Poczekaj tutaj lub zadzwoń do nich.",
+      "nobody": "Nowa wiadomość nie została wysłana: już dziś o to proszono albo żaden menedżer nie ma włączonych powiadomień. Zadzwoń do menedżera.",
+      "failed": "Nie udało się. Zadzwoń do menedżera."
+    }
   }
 }

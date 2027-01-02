@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { staffOpsBookings } from '@/lib/supabase/staffBookings'
 import { getDemoToday } from '@/lib/helpers/demoDate'
 import { opsProfile, opsTimezoneRow } from './opsLookups'
 import { HANDOVER_STAGE_TYPES } from '@/lib/checklists/handoverStage'
@@ -42,8 +43,7 @@ export async function getOpsPickupsToday(): Promise<OpsPickup[]> {
 
   if (!isUUID(companyId)) return []
 
-  const { data, error } = await supabase
-    .from('ops_bookings')
+  const { data, error } = await staffOpsBookings(supabase)
     .select('id, booking_number, customer_name, pickup_at, operational_status, vehicle_name, vehicle_id, next_action, hours_to_pickup, ops_flag, ops_priority, vehicle_blocked, handover_items_done, handover_items_total')
     .eq('company_id', companyId)
     .eq('ops_flag', 'pickup_today')

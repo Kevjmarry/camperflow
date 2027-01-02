@@ -9,10 +9,10 @@ import OperationsOnRentNow from '@/components/staff/operations/OperationsOnRentN
 import OperationsMissedHandovers from '@/components/staff/operations/OperationsMissedHandovers'
 import OperationsTodo from '@/components/staff/operations/OperationsTodo'
 import { getOpsTodo } from '@/lib/staff/operations/getOpsTodo'
+import { OPS_TODO_COUNT_KINDS } from '@/lib/staff/operations/opsTodoKinds'
 import { getOpsMissedHandovers } from '@/lib/staff/operations/getOpsMissedHandovers'
 import { getOpsPickupsToday } from '@/lib/staff/operations/getOpsPickupsToday'
 import { getOpsUpcomingPickups } from '@/lib/staff/operations/getOpsUpcomingPickups'
-import type { OpsUpcomingPickup } from '@/lib/staff/operations/getOpsUpcomingPickups'
 import { getOpsUpcomingReturns, type OpsUpcomingReturn } from '@/lib/staff/operations/getOpsUpcomingReturns'
 import { getOpsInvoiceReminders } from '@/lib/staff/operations/getOpsInvoiceReminders'
 import { getOpsBlockedVehicles } from '@/lib/staff/operations/getOpsBlockedVehicles'
@@ -28,6 +28,8 @@ import OperationsToday from '@/components/staff/operations/OperationsToday'
 import CheckDates from '@/components/staff/booking/CheckDates'
 import { getOpsToday } from '@/lib/staff/operations/getOpsToday'
 import { getSetupGuide, type SetupGuide } from '@/lib/staff/getSetupProgress'
+import { opsViewer } from '@/lib/staff/operations/opsLookups'
+import { hideGuests } from '@/lib/staff/operations/hideGuests'
 
 export const dynamic = 'force-dynamic'
 
@@ -57,8 +59,11 @@ function StatusChip({ label, severity, href }: { label: string; severity: 'criti
         fontWeight: 500,
         borderRadius: '4px',
         padding: '3px 8px',
-        whiteSpace: 'nowrap',
-        flexShrink: 0,
+        // Wraps instead of pushing the page wider: "Problem from a checklist · …" at the largest text size.
+        whiteSpace: 'normal',
+        overflowWrap: 'anywhere',
+        maxWidth: '100%',
+        minWidth: 0,
         ...style,
       }}
     >
@@ -75,6 +80,7 @@ function StatusChip({ label, severity, href }: { label: string; severity: 'criti
   return inner
 }
 
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default async function OperationsPage({
@@ -84,16 +90,21 @@ export default async function OperationsPage({
 }) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'staff.operations' })
+  // Managers get the whole page; cleaners and mechanics a short one: no To do (money, contracts),
+  // no guest reminders (they hold the guest's portal link), no Check dates (prices), no booking or
+  // block buttons on the calendar, and no guest names or phones.
+  const { manager, handovers } = await opsViewer()
+  const none = async () => [] as never[]
   const loaders = [
     { name: 'getOpsPickupsToday',      fn: getOpsPickupsToday },
     { name: 'getOpsUpcomingPickups',   fn: getOpsUpcomingPickups },
     { name: 'getOpsUpcomingReturns',   fn: getOpsUpcomingReturns },
-    { name: 'getOpsInvoiceReminders',  fn: getOpsInvoiceReminders },
+    { name: 'getOpsInvoiceReminders',  fn: manager ? getOpsInvoiceReminders : none },
     { name: 'getOpsBlockedVehicles',   fn: getOpsBlockedVehicles },
     { name: 'getOpsOnRentNow',         fn: getOpsOnRentNow },
     { name: 'getOpsBookingTimeline',   fn: getOpsBookingTimeline },
     { name: 'getOpsMissedHandovers',   fn: getOpsMissedHandovers },
-    { name: 'getOpsTodo',              fn: getOpsTodo },
+    { name: 'getOpsTodo',              fn: manager ? getOpsTodo : none },
     { name: 'getOpsToday',             fn: getOpsToday },
   ] as const
   const [settled, whatsappTemplates, setupProgress] = await Promise.all([
@@ -119,7 +130,7 @@ export default async function OperationsPage({
     missedHandovers,
     todoItems,
     todayJobs,
-  ] = settled.map((r) => (r as PromiseFulfilledResult<unknown>).value) as [
+  ] = settled.map((r) => (manager ? (r as PromiseFulfilledResult<unknown>).value : hideGuests((r as PromiseFulfilledResult<unknown>).value))) as [
     Awaited<ReturnType<typeof getOpsPickupsToday>>,
     Awaited<ReturnType<typeof getOpsUpcomingPickups>>,
     Awaited<ReturnType<typeof getOpsUpcomingReturns>>,
@@ -300,50 +311,18 @@ export default async function OperationsPage({
     .slice(0, 5)
     .map((item) => ({ ...item, summary: compact(item), grouped: item.chips.some((c) => c.kind) }))
 
-  // Build the Next pickup tile feed: today's active pickups first, then upcoming.
-  // This ensures pickups that are happening now or are overdue stay visible.
-  // Exclude bookings whose handover is already done — they belong in On Rent Now.
-  const todayPickupsAsUpcoming: OpsUpcomingPickup[] = pickups.filter((p) => p.handoverStatus !== 'completed').map((p) => ({
-    id: p.id,
-    bookingNumber: p.bookingNumber,
-    customerName: p.customerName,
-    vehicleName: p.vehicleName,
-    pickupAt: p.pickupAt,
-    returnAt: null,
-    nights: null,
-    opsFlag: p.opsFlag,
-    opsPriority: p.opsPriority,
-    daysUntil: 0,
-    nextAction: p.nextAction ?? null,
-    hoursToPickup: p.hoursToPickup ?? null,
-    vehicleBlocked: p.vehicleBlocked ?? false,
-    hasBlockingIssue: p.hasBlockingIssue,
-    hasAttentionIssue: false,
-    hasUrgentIssue: p.hasBlockingIssue,
-    hasExpiredCompliance: p.hasExpiredCompliance,
-    hasOpenVehicleIssue: p.hasOpenVehicleIssue,
-    vehicleStatus: p.vehicleStatus,
-    vehicleId: p.vehicleId,
-    openVehicleIssueChecklistInstanceId: p.openVehicleIssueChecklistInstanceId,
-    guestCount: null,
-    hasPets: false,
-    hasAirportPickup: false,
-    hasExtraDriver: false,
-    handoverDone: p.handoverStatus === 'completed',
-    prepDone: p.vehicleStatus === 'ready',
-    expiredComplianceName: p.expiredComplianceName,
-    openVehicleIssueTitle: p.openVehicleIssueTitle,
-    openVehicleIssueIsChecklistFlag: p.openVehicleIssueIsChecklistFlag,
-  }))
   const todayPickupIds = new Set(pickups.map((p) => p.id))
   const overdueUpcoming = upcomingPickups.filter((p) => !todayPickupIds.has(p.id) && p.daysUntil < 0)
   // Usability audit 2026-12-31: no full card for a pickup weeks away; the next two weeks only.
   const futureUpcoming = upcomingPickups.filter((p) => !todayPickupIds.has(p.id) && p.daysUntil >= 0 && p.daysUntil <= 14)
+  // Cowork staff plan (Kevin 2027-01-01): no repeats. Today's handovers and returns are rows in the
+  // Today list at the top, so Next up leaves them out (a pickup not flagged as today's, e.g. just after
+  // midnight in the company's zone, and an overdue one stay).
   const nextPickups = [
     ...overdueUpcoming,
-    ...todayPickupsAsUpcoming,
     ...futureUpcoming,
   ].slice(0, 3)
+  const nextReturns = upcomingReturns.filter((r) => r.daysUntil >= 1).slice(0, 3)
 
   const demoBanner = isAlpineDemo ? (
     <div
@@ -429,20 +408,22 @@ export default async function OperationsPage({
 
           {/* Today list (usability audit, Kevin 2026-12-31): the day's jobs first, one tap into each. */}
           <OperationsToday
+            manager={manager}
+            handovers={handovers}
             locale={locale}
             pickups={pickups}
             today={todayJobs}
             requests={todoItems.find((i) => i.kind === 'requests')?.count ?? 0}
-            officeJobs={todoItems.filter((i) => i.kind !== 'requests').length}
+            officeJobs={todoItems.filter((i) => !OPS_TODO_COUNT_KINDS.includes(i.kind)).length}
             tomorrow={upcomingPickups.filter((p) => p.daysUntil === 1).length + upcomingReturns.filter((r) => r.daysUntil === 1).length}
             onRent={onRentNow.length}
             companyTimezone={timelineData.companyTimezone}
           />
 
           {/* Usability PR 5: free vans and prices for any dates, one tap to book. */}
-          {timelineData.companyId && <CheckDates companyId={timelineData.companyId} locale={locale} />}
+          {manager && timelineData.companyId && <CheckDates companyId={timelineData.companyId} locale={locale} />}
 
-          {setupProgress && <SetupChecklist guide={setupProgress} />}
+          {manager && setupProgress && <SetupChecklist guide={setupProgress} />}
 
           {/* Sections */}
           <div className="ops-sections" style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
@@ -450,17 +431,19 @@ export default async function OperationsPage({
             {/* Mobile: this div IS the card. Desktop: transparent passthrough. */}
             <div className="surface page-surface ops-inner-card">
               <OpsTileOrder companyId={timelineData.companyId} tiles={[
-                { id: 'ops-section-todo', label: t('arrange.tiles.todo') },
+                ...(manager ? [{ id: 'ops-section-todo', label: t('arrange.tiles.todo') }] : []),
                 { id: 'ops-section-timeline', label: t('arrange.tiles.timeline') },
                 { id: 'ops-section-missed-handovers', label: t('arrange.tiles.missed') },
                 { id: 'ops-section-attention', label: t('arrange.tiles.attention') },
-                { id: 'ops-section-next-up', label: t('arrange.tiles.nextUp') },
-                { id: 'ops-section-reminders', label: t('arrange.tiles.reminders') },
+                ...(handovers ? [{ id: 'ops-section-next-up', label: t('arrange.tiles.nextUp') }] : []),
+                ...(manager ? [{ id: 'ops-section-reminders', label: t('arrange.tiles.reminders') }] : []),
                 { id: 'ops-section-on-rent', label: t('arrange.tiles.onRent') },
               ]}>
-                <div id="ops-section-todo">
-                  <OperationsTodo items={todoItems} />
-                </div>
+                {manager && (
+                  <div id="ops-section-todo">
+                    <OperationsTodo items={todoItems} />
+                  </div>
+                )}
                 {missedHandovers.length > 0 && (
                   <div id="ops-section-missed-handovers">
                     <OperationsMissedHandovers rows={missedHandovers} companyTimezone={timelineData.companyTimezone} />
@@ -532,10 +515,11 @@ export default async function OperationsPage({
                     </div>
                   </div>
                 )}
+                {handovers && (
                 <div id="ops-section-next-up">
                   <OperationsNextUp
                     pickups={nextPickups}
-                    returns={upcomingReturns.slice(0, 3)}
+                    returns={nextReturns}
                     companyTimezone={timelineData.companyTimezone}
                     preArrivalReminders={invoiceReminders.filter(r => r.type === 'pre_arrival')}
                     returnPrepReminders={invoiceReminders.filter(r => r.type === 'return_prep')}
@@ -543,10 +527,13 @@ export default async function OperationsPage({
                     today={timelineData.today}
                   />
                 </div>
+                )}
 
-                <div id="ops-section-reminders">
-                  <OperationsInvoiceReminders reminders={invoiceReminders} whatsappTemplates={whatsappTemplates} />
-                </div>
+                {manager && (
+                  <div id="ops-section-reminders">
+                    <OperationsInvoiceReminders reminders={invoiceReminders} whatsappTemplates={whatsappTemplates} />
+                  </div>
+                )}
 
 
 
@@ -559,9 +546,10 @@ export default async function OperationsPage({
                     vehicles={timelineData.vehicles}
                     bookings={timelineData.bookings}
                     vehicleBlocks={timelineData.vehicleBlocks}
-                    requests={timelineData.requests}
+                    requests={manager ? timelineData.requests : []}
                     companyTimezone={timelineData.companyTimezone}
                     today={timelineData.today}
+                    readOnly={!manager}
                   />
                 </div>
               </OpsTileOrder>

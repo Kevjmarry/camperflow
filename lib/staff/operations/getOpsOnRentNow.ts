@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { staffBookings, staffOpsBookings } from '@/lib/supabase/staffBookings'
 import { getDemoToday } from '@/lib/helpers/demoDate'
 import { opsProfile } from './opsLookups'
 
@@ -34,8 +35,7 @@ export async function getOpsOnRentNow(): Promise<OpsOnRentRow[]> {
 
   const now = await getDemoToday(companyId)
 
-  const { data: onRent, error: onRentError } = await supabase
-    .from('ops_bookings')
+  const { data: onRent, error: onRentError } = await staffOpsBookings(supabase)
     .select('id, booking_number, customer_name, vehicle_name, vehicle_id, return_at, is_overdue')
     .eq('company_id', companyId)
     .eq('operational_status', 'on_rent')
@@ -52,8 +52,7 @@ export async function getOpsOnRentNow(): Promise<OpsOnRentRow[]> {
   )
 
   const { data: upcoming } = vehicleIds.length
-    ? await supabase
-        .from('ops_bookings')
+    ? await staffOpsBookings(supabase)
         .select('id, vehicle_id, pickup_at')
         .eq('company_id', companyId)
         .in('operational_status', ['confirmed', 'blocked'])
@@ -70,8 +69,7 @@ export async function getOpsOnRentNow(): Promise<OpsOnRentRow[]> {
   }
 
   // Phones for the WhatsApp link (ops_bookings has none). Scoped by company_id on top of RLS.
-  const { data: phones } = await supabase
-    .from('bookings')
+  const { data: phones } = await staffBookings(supabase)
     .select('id, customer_phone')
     .eq('company_id', companyId)
     .in('id', onRent.map((b) => b.id))

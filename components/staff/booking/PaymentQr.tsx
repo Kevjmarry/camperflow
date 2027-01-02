@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import QRCode from 'qrcode'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { staffBookings } from '@/lib/supabase/staffBookings'
 import { formatMoney } from '@/lib/booking/pricing'
 import { formatIban, paymentQrPayload } from '@/lib/payments/qr'
 import { hint } from '@/lib/ui/hint'
@@ -76,12 +77,13 @@ export function DepositQrButton({ bookingId }: { bookingId: string }) {
   useEffect(() => {
     let alive = true
     void (async () => {
-      const { data: b } = await supabase.from('bookings').select('company_id, booking_number').eq('id', bookingId).maybeSingle()
+      // 248: bookings and payments are managers only; staff_bookings and booking_deposit_request
+      // answer for managers and handover staff.
+      const { data: b } = await staffBookings(supabase).select('company_id, booking_number').eq('id', bookingId).maybeSingle()
       if (!b) return
       const companyId = b.company_id as string
       const [{ data: pays }, { data: s }] = await Promise.all([
-        supabase.from('booking_payments').select('id, number, amount, paid_amount, currency, method, status, kind')
-          .eq('booking_id', bookingId).eq('company_id', companyId).eq('kind', 'deposit').order('created_at'),
+        supabase.rpc('booking_deposit_request', { p_booking_id: bookingId }),
         supabase.from('company_settings').select('payment_iban, payment_bic, payment_account_name, name').eq('id', companyId).maybeSingle(),
       ])
       const payment = ((pays ?? []) as Record<string, unknown>[])

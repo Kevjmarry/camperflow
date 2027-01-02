@@ -7,7 +7,7 @@ import type { ChecklistInstanceType, ChecklistItemType, SyncError } from './type
 import type { EquipmentState } from './EquipmentChecklistSection';
 import { parseSyncError, isLockError, getReturnAuditDisplayLabel } from './helpers';
 import { noDepositNeeded } from '@/lib/checklists/freeStayDeposit';
-import { HANDOVER_STAGE_TYPES } from '@/lib/checklists/handoverStage';
+import { staffBookings } from '@/lib/supabase/staffBookings';
 
 interface UseReturnCompletionProps {
   supabase: SupabaseClient<any>;
@@ -91,7 +91,7 @@ export function useReturnCompletion({
     // it first: no return on a booking that isn't live.
     if (instance.booking_id) {
       const companyId = (instance.bookings as { company_id?: string } | null)?.company_id ?? null;
-      let q = supabase.from('bookings').select('status').eq('id', instance.booking_id);
+      let q = staffBookings(supabase).select('status').eq('id', instance.booking_id);
       if (companyId) q = q.eq('company_id', companyId);
       const { data: live } = await q.maybeSingle();
       const liveStatus = (live as { status?: string } | null)?.status;
@@ -148,41 +148,14 @@ export function useReturnCompletion({
     if (instance.checklist_type === 'return' && instance.booking_id) {
       // The booking leaves "on rent". Retried once; if it still fails, stay on the page and say so
       // (the checklist itself is already completed), instead of leaving the booking on rent unseen.
+      // 248: staff_booking_advance closes the booking (managers and handover staff, with a return
+      // checklist on it): from on rent, or from confirmed when its handover is done (238: the
+      // handover's on-rent write may have failed). It returns the booking's status afterwards.
       const closeBooking = () => supabase
-        .from('bookings')
-        .update({ status: 'completed' })
-        .eq('id', instance.booking_id!)
-        .eq('status', 'on_rent')
-        .select('id');
-      let { data: closed, error: bookingError } = await closeBooking();
-      if (bookingError) ({ data: closed, error: bookingError } = await closeBooking());
-      // 238: no row changed = the booking was not on rent (e.g. the handover's on_rent write
-      // failed). If it is still 'confirmed' with its handover done, close it directly.
-      if (!bookingError && (closed ?? []).length === 0) {
-        const companyId = (instance.bookings as { company_id?: string } | null)?.company_id ?? null;
-        let sq = supabase.from('bookings').select('status').eq('id', instance.booking_id);
-        if (companyId) sq = sq.eq('company_id', companyId);
-        const { data: cur } = await sq.maybeSingle();
-        const curStatus = (cur as { status?: string } | null)?.status;
-        if (curStatus === 'confirmed') {
-          let hq = supabase.from('checklist_instances').select('id', { count: 'exact', head: true })
-            .eq('booking_id', instance.booking_id).in('checklist_type', [...HANDOVER_STAGE_TYPES]).eq('status', 'completed');
-          if (companyId) hq = hq.eq('company_id', companyId);
-          const { count: handoverDone } = await hq;
-          if ((handoverDone ?? 0) > 0) {
-            let uq = supabase.from('bookings').update({ status: 'completed' })
-              .eq('id', instance.booking_id).eq('status', 'confirmed');
-            if (companyId) uq = uq.eq('company_id', companyId);
-            const { data: fixed, error: fixError } = await uq.select('id');
-            if (fixError) bookingError = fixError;
-            else if ((fixed ?? []).length === 0) curStatusProblem = true;
-          } else {
-            curStatusProblem = true;
-          }
-        } else if (curStatus !== 'completed') {
-          curStatusProblem = true;
-        }
-      }
+        .rpc('staff_booking_advance', { p_booking_id: instance.booking_id!, p_to: 'completed' });
+      let { data: statusAfter, error: bookingError } = await closeBooking();
+      if (bookingError) ({ data: statusAfter, error: bookingError } = await closeBooking());
+      if (!bookingError && statusAfter !== 'completed') curStatusProblem = true;
       if (curStatusProblem) {
         setReturnCompleting(false);
         setReturnBlockedError(t('returnStatusNotUpdated'));

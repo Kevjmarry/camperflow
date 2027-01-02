@@ -60,7 +60,8 @@ test('rules: one tour per page (locale ignored); starts by itself only when on a
   expect(tourFor('/en/staff/customers/0b8c6c9e-1d2f-4e3a-9b4c-5d6e7f8a9b0c')).toBeNull();
   expect(tourFor('/en/staff/vehicles/0b8c6c9e-1d2f-4e3a-9b4c-5d6e7f8a9b0c')?.id).toBe('vehicle');
   expect(tourFor('/en/staff/vehicles/0b8c6c9e-1d2f-4e3a-9b4c-5d6e7f8a9b0c/edit')).toBeNull();
-  expect(tourFor('/en/staff/availability')?.id).toBe('availability');
+  expect(tourFor('/en/staff/time-off')?.id).toBe('availability');
+  expect(tourFor('/en/staff/availability')).toBeNull();
   expect(tourFor('/en/staff/team')?.id).toBe('team');
   expect(tourFor('/en/staff/addons')?.id).toBe('addons');
   expect(tourFor('/en/staff/settings/notifications')?.id).toBe('notifications');

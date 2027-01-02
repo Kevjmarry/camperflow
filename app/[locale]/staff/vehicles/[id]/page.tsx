@@ -13,7 +13,8 @@ import { createClient } from "@/lib/supabase/client";
 import BackLink from "@/components/staff/BackLink";
 import EditComplianceModal, { type ComplianceRow } from "@/components/vehicles/EditComplianceModal";
 import AddComplianceModal, { type ComplianceType } from "@/components/vehicles/AddComplianceModal";
-import { hint } from '@/lib/ui/hint'
+import IssueOwner from "@/components/staff/jobs/IssueOwner";
+import FixProblem, { canFixProblem } from "@/components/staff/jobs/FixProblem";
 
 interface Vehicle {
   id: string;
@@ -172,7 +173,6 @@ export default function VehicleDetailPage({
   const router = useRouter();
   const supabase = createClient();
   const t = useTranslations("vehicleDetail");
-  const tHint = useTranslations('hints');
   const tSlug = useTranslations("vehicleDetail.compliance.systemTypes");
   const tCal = useTranslations("vehicleDetail.vehicleCalendar");
 
@@ -191,9 +191,9 @@ export default function VehicleDetailPage({
   const [vehicleChecklists, setVehicleChecklists] = useState<VehicleChecklist[]>([]);
   const [checklistsLoading, setChecklistsLoading] = useState(false);
 
-  const [vehicleIssues, setVehicleIssues] = useState<{ id: string; title: string | null; description: string | null; blocking: boolean; createdAt: string | null; checklistInstanceId: string | null }[]>([]);
+  const [vehicleIssues, setVehicleIssues] = useState<{ id: string; title: string | null; description: string | null; blocking: boolean; createdAt: string | null; checklistInstanceId: string | null; ownerId: string | null }[]>([]);
   const [issuesLoading, setIssuesLoading] = useState(false);
-  const [resolvingIssueId, setResolvingIssueId] = useState<string | null>(null);
+  const [fixMe, setFixMe] = useState<{ profile_id: string; manager: boolean; mechanic: boolean } | null>(null);
 
   const [editingRow, setEditingRow] = useState<ComplianceRow | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -250,13 +250,15 @@ export default function VehicleDetailPage({
 
         const { data: profile } = await supabase
           .from("staff_profiles")
-          .select("role, can_manage, company_id")
+          .select("role, can_manage, company_id, profile_id, can_mechanical")
           .eq("auth_user_id", user.id)
           .maybeSingle();
 
         setCanManage(
           profile ? profile.role === "admin" || profile.can_manage === true : false
         );
+        // 249: who may mark a problem fixed (the person on it, a mechanic or a manager).
+        setFixMe(profile ? { profile_id: profile.profile_id, manager: profile.role === "admin" || profile.can_manage === true, mechanic: profile.can_mechanical === true } : null);
         setCompanyId(profile?.company_id ?? null);
 
         const [{ data: vehicleData, error: vehicleError }, { data: calSource }] =
@@ -337,7 +339,7 @@ export default function VehicleDetailPage({
       try {
         const { data: issues } = await supabase
           .from('vehicle_issues')
-          .select('id, created_at, source_checklist_instance_id, source_checklist_item_id, blocking, title, description')
+          .select('id, created_at, source_checklist_instance_id, source_checklist_item_id, blocking, title, description, assigned_profile_id')
           .eq('vehicle_id', vehicle.id)
           .eq('resolved', false);
         if (!issues || issues.length === 0) { setVehicleIssues([]); return; }
@@ -390,6 +392,7 @@ export default function VehicleDetailPage({
           blocking: (i as any).blocking === true,
           createdAt: i.created_at ?? null,
           checklistInstanceId: byIssue.get(i.id)?.checklistInstanceId ?? null,
+          ownerId: i.assigned_profile_id ?? null,
         })));
       } finally {
         setIssuesLoading(false);
@@ -544,20 +547,6 @@ export default function VehicleDetailPage({
       next.sort((a, b) => a.compliance_types.sort_order - b.compliance_types.sort_order);
       return next;
     });
-  };
-
-  const handleResolveIssue = async (issueId: string) => {
-    setResolvingIssueId(issueId);
-    try {
-      const { error } = await supabase
-        .from("vehicle_issues")
-        .update({ resolved: true })
-        .eq("id", issueId);
-      if (error) throw new Error(error.message);
-      setVehicleIssues((prev) => prev.filter((i) => i.id !== issueId));
-    } finally {
-      setResolvingIssueId(null);
-    }
   };
 
   const trackedTypeIds = new Set(compliance.map((r) => r.compliance_type_id));
@@ -859,8 +848,154 @@ export default function VehicleDetailPage({
                 );
                 return cs === "expired" || cs === "expiring";
               }).length}
-              onIssueAdded={(issue) => setVehicleIssues((prev) => [{ ...issue, checklistInstanceId: null }, ...prev])}
+              onIssueAdded={(issue) => setVehicleIssues((prev) => [{ ...issue, checklistInstanceId: null, ownerId: null }, ...prev])}
             />
+
+            {/* Cowork staff plan (Kevin 2027-01-01): problems first, then the van's jobs, then the rest. */}
+            {/* Open Vehicle Issues */}
+            <div id="issues" className="surface" style={{ padding: "var(--space-6)" }}>
+              <div style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", marginBottom: "var(--space-4)" }}>
+                {t("issues.title")}
+              </div>
+              {issuesLoading ? (
+                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>{t("issues.loading")}</div>
+              ) : vehicleIssues.length === 0 ? (
+                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>{t("issues.empty")}</div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+                  {vehicleIssues.map((issue) => {
+                    return (
+                      <div
+                        key={issue.id}
+                        data-testid="vehicle-issue"
+                        data-issue-id={issue.id}
+                        style={{
+                          padding: "var(--space-4)",
+                          background: issue.blocking ? "rgb(var(--error) / 0.06)" : "rgb(var(--warning) / 0.06)",
+                          border: `1px solid ${issue.blocking ? "rgb(var(--error) / 0.25)" : "rgb(var(--warning) / 0.25)"}`,
+                          borderRadius: "var(--radius)",
+                          display: "flex",
+                          alignItems: "flex-start",
+                          justifyContent: "space-between",
+                          gap: "var(--space-3)",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)", flex: 1 }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
+                            <span style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))" }}>
+                              {issue.title || t("issues.fallbackTitle")}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: "11px",
+                                fontWeight: 600,
+                                padding: "2px 8px",
+                                borderRadius: "var(--radius)",
+                                background: issue.blocking ? "rgb(var(--error) / 0.15)" : "rgb(var(--warning) / 0.15)",
+                                color: issue.blocking ? "rgb(var(--error))" : "rgb(var(--warning))",
+                              }}
+                            >
+                              {issue.blocking ? t("issues.blocking") : t("issues.attention")}
+                            </span>
+                          </div>
+                          {issue.description && (
+                            <div style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{issue.description}</div>
+                          )}
+                          {issue.createdAt && (
+                            <div style={{ fontSize: "12px", color: "rgb(var(--muted))" }}>
+                              {t("issues.reported", { date: new Date(issue.createdAt).toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" }) })}
+                            </div>
+                          )}
+                          {issue.checklistInstanceId && (
+                            <Link href={`/${locale}/staff/checklists/${issue.checklistInstanceId}`} style={{ fontSize: "11px", color: "rgb(var(--brand))" }}>
+                              {t("issues.viewChecklist")}
+                            </Link>
+                          )}
+                          {/* 245: who is fixing it and when; mechanics take it, managers give it out. */}
+                          <IssueOwner issueId={issue.id} locale={locale} />
+                        </div>
+                        {/* 249: Fixed asks for an optional note; only the person on it, a mechanic or a manager sees it. */}
+                        {canFixProblem(fixMe, issue.ownerId) && (
+                          <FixProblem issueId={issue.id} small testId="vehicle-issue-fixed"
+                            onDone={() => setVehicleIssues((prev) => prev.filter((i) => i.id !== issue.id))} />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Vehicle Checklists */}
+            <div className="surface" style={{ padding: "var(--space-6)" }}>
+              <div style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", marginBottom: "var(--space-4)" }}>
+                {t("checklists.title")}
+              </div>
+              {checklistsLoading ? (
+                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>
+                  {t("checklists.loading")}
+                </div>
+              ) : vehicleChecklists.length === 0 ? (
+                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>
+                  {t("checklists.empty")}
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+                  {vehicleChecklists.map((checklist) => (
+                    <div
+                      key={checklist.id}
+                      style={{
+                        padding: "var(--space-4)",
+                        background: "rgb(var(--border) / 0.3)",
+                        borderRadius: "var(--radius)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "var(--space-3)",
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))", marginBottom: "var(--space-1)" }}>
+                          {checklist.template_name || checklist.checklist_type}
+                        </div>
+                        <div>
+                          <span
+                            style={{
+                              display: "inline-block",
+                              padding: "2px 8px",
+                              borderRadius: "var(--radius)",
+                              fontSize: "12px",
+                              fontWeight: 500,
+                              background: checklist.status === "completed"
+                                ? "rgb(var(--success) / 0.12)"
+                                : checklist.status === "in_progress"
+                                ? "rgb(var(--warning) / 0.12)"
+                                : "rgb(var(--muted) / 0.15)",
+                              color: checklist.status === "completed"
+                                ? "rgb(var(--success))"
+                                : checklist.status === "in_progress"
+                                ? "rgb(var(--warning))"
+                                : "rgb(var(--muted))",
+                            }}
+                          >
+                            {getChecklistStatusLabel(checklist.status)}
+                          </span>
+                        </div>
+                      </div>
+                      <Link
+                        href={`/${locale}/staff/checklists/${checklist.id}?from=vehicle&vehicleId=${vehicle.id}`}
+                        className="btn btn-secondary"
+                        style={{ fontSize: "14px", padding: "var(--space-2) var(--space-4)", minHeight: "36px" }}
+                      >
+                        {getChecklistActionLabel(checklist.status)}
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* Usability PR 5: the van's specs fold away; daily work comes first. */}
             <details className="vehicle-specs" data-testid="vehicle-specs">
@@ -1137,151 +1272,6 @@ export default function VehicleDetailPage({
                       </div>
                     );
                   })}
-                </div>
-              )}
-            </div>
-
-            {/* Open Vehicle Issues */}
-            <div id="issues" className="surface" style={{ padding: "var(--space-6)" }}>
-              <div style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", marginBottom: "var(--space-4)" }}>
-                {t("issues.title")}
-              </div>
-              {issuesLoading ? (
-                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>{t("issues.loading")}</div>
-              ) : vehicleIssues.length === 0 ? (
-                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>{t("issues.empty")}</div>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                  {vehicleIssues.map((issue) => {
-                    const isResolving = resolvingIssueId === issue.id;
-                    return (
-                      <div
-                        key={issue.id}
-                        style={{
-                          padding: "var(--space-4)",
-                          background: issue.blocking ? "rgb(var(--error) / 0.06)" : "rgb(var(--warning) / 0.06)",
-                          border: `1px solid ${issue.blocking ? "rgb(var(--error) / 0.25)" : "rgb(var(--warning) / 0.25)"}`,
-                          borderRadius: "var(--radius)",
-                          display: "flex",
-                          alignItems: "flex-start",
-                          justifyContent: "space-between",
-                          gap: "var(--space-3)",
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)", flex: 1 }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
-                            <span style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))" }}>
-                              {issue.title || t("issues.fallbackTitle")}
-                            </span>
-                            <span
-                              style={{
-                                fontSize: "11px",
-                                fontWeight: 600,
-                                padding: "2px 8px",
-                                borderRadius: "var(--radius)",
-                                background: issue.blocking ? "rgb(var(--error) / 0.15)" : "rgb(var(--warning) / 0.15)",
-                                color: issue.blocking ? "rgb(var(--error))" : "rgb(var(--warning))",
-                              }}
-                            >
-                              {issue.blocking ? t("issues.blocking") : t("issues.attention")}
-                            </span>
-                          </div>
-                          {issue.description && (
-                            <div style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{issue.description}</div>
-                          )}
-                          {issue.createdAt && (
-                            <div style={{ fontSize: "12px", color: "rgb(var(--muted))" }}>
-                              {t("issues.reported", { date: new Date(issue.createdAt).toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" }) })}
-                            </div>
-                          )}
-                          {issue.checklistInstanceId && (
-                            <Link href={`/${locale}/staff/checklists/${issue.checklistInstanceId}`} style={{ fontSize: "11px", color: "rgb(var(--brand))" }}>
-                              {t("issues.viewChecklist")}
-                            </Link>
-                          )}
-                        </div>
-                        <button {...hint(tHint('issueResolved'))}
-                          className="btn btn-secondary"
-                          style={{ fontSize: "13px", padding: "4px 12px", flexShrink: 0, opacity: isResolving ? 0.6 : 1 }}
-                          disabled={isResolving}
-                          onClick={() => handleResolveIssue(issue.id)}
-                        >
-                          {isResolving ? t("issues.resolving") : t("issues.markResolved")}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Vehicle Checklists */}
-            <div className="surface" style={{ padding: "var(--space-6)" }}>
-              <div style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", marginBottom: "var(--space-4)" }}>
-                {t("checklists.title")}
-              </div>
-              {checklistsLoading ? (
-                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>
-                  {t("checklists.loading")}
-                </div>
-              ) : vehicleChecklists.length === 0 ? (
-                <div style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>
-                  {t("checklists.empty")}
-                </div>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                  {vehicleChecklists.map((checklist) => (
-                    <div
-                      key={checklist.id}
-                      style={{
-                        padding: "var(--space-4)",
-                        background: "rgb(var(--border) / 0.3)",
-                        borderRadius: "var(--radius)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "var(--space-3)",
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))", marginBottom: "var(--space-1)" }}>
-                          {checklist.template_name || checklist.checklist_type}
-                        </div>
-                        <div>
-                          <span
-                            style={{
-                              display: "inline-block",
-                              padding: "2px 8px",
-                              borderRadius: "var(--radius)",
-                              fontSize: "12px",
-                              fontWeight: 500,
-                              background: checklist.status === "completed"
-                                ? "rgb(var(--success) / 0.12)"
-                                : checklist.status === "in_progress"
-                                ? "rgb(var(--warning) / 0.12)"
-                                : "rgb(var(--muted) / 0.15)",
-                              color: checklist.status === "completed"
-                                ? "rgb(var(--success))"
-                                : checklist.status === "in_progress"
-                                ? "rgb(var(--warning))"
-                                : "rgb(var(--muted))",
-                            }}
-                          >
-                            {getChecklistStatusLabel(checklist.status)}
-                          </span>
-                        </div>
-                      </div>
-                      <Link
-                        href={`/${locale}/staff/checklists/${checklist.id}?from=vehicle&vehicleId=${vehicle.id}`}
-                        className="btn btn-secondary"
-                        style={{ fontSize: "14px", padding: "var(--space-2) var(--space-4)", minHeight: "36px" }}
-                      >
-                        {getChecklistActionLabel(checklist.status)}
-                      </Link>
-                    </div>
-                  ))}
                 </div>
               )}
             </div>

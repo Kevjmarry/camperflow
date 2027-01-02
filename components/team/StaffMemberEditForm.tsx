@@ -13,6 +13,7 @@ interface StaffFormData {
   can_mechanical: boolean;
   can_override_prices: boolean;
   is_trainee?: boolean;
+  can_handover?: boolean;
   photo_url: string;
   phone: string;
   email: string;
@@ -182,6 +183,19 @@ export default function StaffMemberEditForm({
               style={{ cursor: "pointer" }}
             />
             {t("fields.isTrainee")}
+          </label>
+        )}
+        {canEditPricePermission && (
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "14px", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              data-testid="staff-can-handover"
+              checked={formData.role === "admin" || formData.can_manage || formData.can_handover !== false}
+              disabled={formData.role === "admin" || formData.can_manage}
+              onChange={(e) => setFormData({ ...formData, can_handover: e.target.checked })}
+              style={{ cursor: "pointer" }}
+            />
+            {t("fields.canHandover")}
           </label>
         )}
       </div>

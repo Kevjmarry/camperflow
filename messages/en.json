@@ -170,9 +170,10 @@
     "overLimitChip": "Over plan limit",
     "loginEmailHint": "Signed up with a shared address?",
     "changeLoginEmail": "Change my login email",
-    "availabilityHint": "Time off and availability of the team:",
-    "availabilityLink": "Team availability",
-    "supportBadge": "CamperFlow support"
+    "availabilityHint": "Everyone's jobs and problems:",
+    "availabilityLink": "Team jobs",
+    "supportBadge": "CamperFlow support",
+    "handoverNotice": "“Can do handovers and returns”: only people with this tick see guest names, phone numbers and licence details, and can finish handovers and returns. It starts off for everyone who is not a manager. Open a team member and tick it for the people who do handovers."
   },
   "vehicleDetail": {
     "notFound": {
@@ -328,12 +329,12 @@
       "title": "Problems",
       "loading": "Loading…",
       "empty": "No open problems",
-      "fallbackTitle": "Checklist flag",
+      "fallbackTitle": "Problem from a checklist",
       "blocking": "Blocking",
       "attention": "Attention",
       "reported": "Reported {date}",
       "viewChecklist": "View checklist →",
-      "markResolved": "Mark resolved",
+      "markResolved": "Fixed",
       "resolving": "Resolving…"
     },
     "vehicleCalendar": {
@@ -640,7 +641,11 @@
       "checklistsShort": "Condition",
       "groupDaily": "Daily",
       "groupSetup": "Set-up",
-      "vouchers": "Vouchers"
+      "vouchers": "Vouchers",
+      "today": "Today",
+      "problems": "Problems",
+      "timeOff": "Time off",
+      "pay": "My pay"
     },
     "operations": {
       "missedHandovers": {
@@ -748,12 +753,12 @@
       },
       "status": {
         "blockedVehicle": "Blocked vehicle",
-        "blockingChecklistIssue": "Blocking checklist issue",
+        "blockingChecklistIssue": "Blocking checklist problem",
         "expiredCompliance": "Expired vehicle compliance",
-        "openVehicleIssue": "Open vehicle issue",
+        "openVehicleIssue": "Open van problem",
         "readyForPickup": "Ready for pickup",
-        "urgentIssue": "Urgent issue",
-        "attentionIssue": "Attention issue",
+        "urgentIssue": "Urgent problem",
+        "attentionIssue": "Problem to check",
         "handoverComplete": "Handover complete",
         "prepNeeded": "Prep required"
       },
@@ -803,15 +808,15 @@
       "attentionChip": {
         "blocked": "Blocked",
         "operationalHold": "Operational hold",
-        "checklistIssue": "Checklist issue",
+        "checklistIssue": "Checklist problem",
         "expiredCompliance": "Expired vehicle compliance",
         "warningCompliance": "Vehicle compliance due soon",
-        "vehicleIssue": "Vehicle issue",
-        "urgentIssue": "Urgent issue",
-        "attentionIssue": "Attention issue",
+        "vehicleIssue": "Van problem",
+        "urgentIssue": "Urgent problem",
+        "attentionIssue": "Problem to check",
         "expiredPrefix": "Expired",
         "expiringPrefix": "Due soon:",
-        "checklistFlag": "Checklist flag",
+        "checklistFlag": "Problem from a checklist",
         "expiredCount": "{n, plural, one {# expired document} other {# expired documents}}",
         "expiringCount": "{n, plural, one {# document due soon} other {# documents due soon}}"
       },
@@ -980,7 +985,11 @@
           "deposit": "Request the deposit",
           "checkin": "Check the online check-in",
           "invoice": "Tax invoice to send: {number}",
-          "refund": "Deposit to refund: {number}"
+          "refund": "Deposit to refund: {number}",
+          "deposit_back": "Return finished, deposit still held: {number}",
+          "guest_reports": "{count, plural, one {# guest report to answer} other {# guest reports to answer}}",
+          "time_off": "{count, plural, one {# time off request to approve} other {# time off requests to approve}}",
+          "problems": "{count, plural, one {# van problem with nobody on it} other {# van problems with nobody on them}}"
         }
       },
       "today": {
@@ -1000,7 +1009,8 @@
           "return": "Return",
           "clean": "Cleaning",
           "report": "Guest message",
-          "mech": "Mechanical check"
+          "mech": "Mechanical check",
+          "fix": "Van problem"
         },
         "report": {
           "problem": "Problem",
@@ -1019,7 +1029,19 @@
         "plannedDay": "Planned for {day}",
         "jobsClean": "{count, plural, one {# van to clean} other {# vans to clean}}",
         "jobsMech": "{count, plural, one {# mechanical check} other {# mechanical checks}}",
-        "jobsOpen": "{count, plural, one {# with nobody on it} other {# with nobody on them}}"
+        "jobsOpen": "{count, plural, one {# with nobody on it} other {# with nobody on them}}",
+        "blocking": "can't go out",
+        "openProblem": "Open problem",
+        "needTimeOff": "{count, plural, one {# time off to approve} other {# time off requests to approve}}",
+        "needProblems": "{count, plural, one {# van problem stops a van, nobody on it} other {# van problems stop vans, nobody on them}}",
+        "mineTitle": "Mine:",
+        "mineJobs": "{count, plural, =0 {no jobs in the next 7 days} one {# job in the next 7 days} other {# jobs in the next 7 days}}",
+        "mineProblems": "{count, plural, one {# problem to fix} other {# problems to fix}}",
+        "mineTimeOff": "Time off",
+        "mineTimeOffPending": "Time off ({count} waiting)",
+        "minePay": "My pay",
+        "continueReturn": "Continue return",
+        "seeOpenJobs": "See jobs you can take"
       }
     },
     "checklistsPage": {
@@ -1068,7 +1090,7 @@
         "vehicle": "Vehicle",
         "dates": "Dates",
         "status": "Status",
-        "issue": "Issue",
+        "issue": "Problem",
         "severity": "Severity",
         "pickup": "Pickup",
         "pickupIn": "Pickup in",
@@ -1083,7 +1105,7 @@
         "inProgress": "In Progress",
         "completed": "Completed",
         "vehicleChecklists": "Vehicle Checklists",
-        "openIssues": "Open Issues ({count})"
+        "openIssues": "Open problems ({count})"
       },
       "empty": {
         "bookingChecklists": "No booking checklists found.",
@@ -1738,7 +1760,8 @@
       "notes": "Notes",
       "active": "Active",
       "canOverridePrices": "Can change prices on bookings",
-      "isTrainee": "Trainee (joins any cleaning, on top of the places)"
+      "isTrainee": "Trainee (joins any cleaning, on top of the places)",
+      "canHandover": "Can do handovers and returns"
     },
     "errors": {
       "profileNotFound": "User profile not found",
@@ -1800,7 +1823,7 @@
       "view": "View"
     },
     "blockingReason": {
-      "openIssue": "Open issue",
+      "openIssue": "Open problem",
       "expiredCompliance": "Expired vehicle compliance",
       "checklistIncomplete": "Checklist incomplete",
       "expiredComplianceWithName": "Expired: {name}"
@@ -3123,7 +3146,59 @@
     "returnDoneStartCleaning": "Start cleaning",
     "bookingNotActive": "This booking is cancelled or a draft, so this checklist can't be completed. Check the booking first.",
     "handoverStatusNotUpdated": "The handover is saved, but the booking could not be set to on rent. Open the booking and check its status.",
-    "returnStatusNotUpdated": "The return is saved, but the booking could not be closed. Open the booking and check its status."
+    "returnStatusNotUpdated": "The return is saved, but the booking could not be closed. Open the booking and check its status.",
+    "steps": {
+      "title": "Checklist steps",
+      "van": "Check the van",
+      "contract": "Contract and drivers",
+      "deposit": "Deposit",
+      "keys": "Keys and documents",
+      "condition": "Condition and photos",
+      "keysBack": "Keys and documents",
+      "depositDecision": "Deposit decision"
+    },
+    "next": {
+      "handover": {
+        "vehicle": "enter km, fuel and AdBlue",
+        "photos": "add a photo",
+        "audit": "tick the van checks",
+        "contract": "sign the contract",
+        "id": "check the ID",
+        "deposit": "collect the deposit",
+        "documents": "hand over the documents",
+        "keys": "hand over the keys"
+      },
+      "return": {
+        "audit": "tick the van checks",
+        "equipment": "check the equipment",
+        "extras": "check the extras",
+        "keys": "take the keys back",
+        "documents": "take the documents back",
+        "deposit": "choose what happens with the deposit"
+      }
+    },
+    "finishBarNext": "Next: {what} · {count} left",
+    "handoverDoneTitle": "Handover finished",
+    "handoverDoneNext": "The van is on rent. Return is due {date}.",
+    "handoverDoneNextNoDate": "The van is on rent.",
+    "backToToday": "Back to Today",
+    "returnDoneDepositOffice": "A manager sends the deposit back to the guest.",
+    "returnDoneDepositKept": "A manager decides how much of the deposit is kept.",
+    "backToJobs": "Back to My jobs",
+    "job": {
+      "doneCleaning": "Cleaning finished",
+      "doneMechanical": "Mechanical check finished",
+      "backToToday": "Back to Today",
+      "openPay": "My pay",
+      "openJobs": "Open My jobs",
+      "pay": {
+        "counts": "It counts for your pay.",
+        "noTick": "You ticked nothing on this job, so it doesn't count for your pay. Ask your manager if that's wrong.",
+        "notYours": "This job wasn't yours, so it's not on your pay. Ask your manager if that's wrong."
+      },
+      "notYours": "This job isn't yours yet. Work on it only counts for your pay once you take it in My jobs.",
+      "notYoursAssign": "This job hasn't been given to you. Ask your manager to give it to you, or it won't count for your pay."
+    }
   },
   "bookingsImport": {
     "backToBookings": "Back to bookings",
@@ -4669,6 +4744,22 @@
       "job_to_assign": {
         "name": "Job to give out",
         "description": "When a van goes out on rent and its cleaning or repair job needs someone, and again 24 hours before the next handover if still nobody is on it."
+      },
+      "time_off_decided": {
+        "name": "Time off approved or declined",
+        "description": "To the person, when a manager answers their time off request."
+      },
+      "time_off_cancelled": {
+        "name": "Approved time off cancelled",
+        "description": "When someone cancels time off that a manager had approved."
+      },
+      "pay_recorded": {
+        "name": "Payment recorded",
+        "description": "To the person, when a payment to them is recorded under Staff pay."
+      },
+      "manager_needed": {
+        "name": "Staff ask a manager",
+        "description": "When handover staff are stuck: a driver needs approval or the contract template is missing."
       }
     },
     "guest": {
@@ -4889,7 +4980,32 @@
       "body": "{job} for {vehicle} needs someone. Assign it on My jobs."
     },
     "jobTypeCleaning": "Cleaning",
-    "jobTypeMechanical": "Repair check"
+    "jobTypeMechanical": "Mechanical check",
+    "jobTypeProblem": "Van problem ({title})",
+    "timeOffApproved": {
+      "title": "Time off approved",
+      "body": "{dates}: you're off."
+    },
+    "timeOffDeclined": {
+      "title": "Time off declined",
+      "body": "{dates}. Tap to see why."
+    },
+    "timeOffCancelled": {
+      "title": "Time off cancelled",
+      "body": "{guest} cancelled their time off · {dates}."
+    },
+    "payRecorded": {
+      "title": "Payment recorded",
+      "body": "{amount} paid to you on {date}."
+    },
+    "managerNeededDriver": {
+      "title": "A handover needs you",
+      "body": "{guest} needs a driver approved for booking {booking}."
+    },
+    "managerNeededContract": {
+      "title": "A handover needs you",
+      "body": "{guest} can't sign the contract for booking {booking}: there is no contract template."
+    }
   },
   "guestCheckin": {
     "whatsapp": {
@@ -6275,7 +6391,7 @@
       "occupancy": "Occupancy",
       "payments": "Payments",
       "vouchers": "Vouchers",
-      "pay": "Cleaning pay"
+      "pay": "Staff pay"
     }
   },
   "webmasterLink": {
@@ -6734,7 +6850,14 @@
     "refundDeposit": "Refund deposit",
     "confirmRefund": "Confirm refund",
     "voucherLeft": "Left on this voucher: {amount}",
-    "voucherKeptOnCancel": "The voucher's invoice was already sent, so the voucher was not given back. Release it here if the guest should keep the value."
+    "voucherKeptOnCancel": "The voucher's invoice was already sent, so the voucher was not given back. Release it here if the guest should keep the value.",
+    "refundDueMoney": "to refund",
+    "markRefundDueMoney": "Money to refund",
+    "markRefundedMoney": "Record refund",
+    "keepDeposit": "Keep the whole deposit",
+    "keepDepositConfirm": "Keep the whole deposit of {amount}? Nothing goes back to the guest and the deposit is closed.",
+    "keepDepositDone": "Deposit closed: kept in full.",
+    "depositKept": "deposit kept in full ({amount})"
   },
   "paymentSettings": {
     "title": "Guest payments",
@@ -7282,7 +7405,7 @@
     "title": "My jobs",
     "intro": "Block the days or hours you can't work. Your manager sees them in the team calendar.",
     "form": {
-      "title": "Block time",
+      "title": "Add time off",
       "from": "From",
       "to": "To (optional)",
       "part": "When",
@@ -7351,9 +7474,22 @@
       },
       "approvalOn": "On",
       "approvalOff": "Off",
-      "approvalChange": "Change it on the Team page"
+      "approvalChange": "Change it on the Team page",
+      "approvalOffLeftover": "{n, plural, one {# request was sent while approval was on and still needs your answer.} other {# requests were sent while approval was on and still need your answer.}}",
+      "declineConfirm": "Decline {name}'s time off? They are told."
     },
-    "notNeeded": "Admins and managers don't need availability: only cleaners, mechanics and other staff block their time off. Here you see the team calendar and approve their requests. If you also clean or fix vans, tick Cleaning or Mechanical for yourself on the Team page."
+    "notNeeded": "Admins and managers don't need time off here: only cleaners, mechanics and other staff block their time. You approve their requests on the Team page. If you also clean or fix vans, tick Cleaning or Mechanical for yourself on the Team page.",
+    "tabs": {
+      "label": "Jobs",
+      "mine": "Mine",
+      "team": "Team"
+    },
+    "moreLabel": "Your other pages",
+    "linkTimeOff": "Time off",
+    "linkPay": "My pay",
+    "teamHint": "How jobs are given out, who works when and time off to approve are on the Team page.",
+    "teamLink": "Open Team",
+    "timeOffTitle": "Time off"
   },
   "bookingFreeStay": {
     "title": "Special arrangement (friends, family & staff)",
@@ -8762,7 +8898,27 @@
       "continueHandover": "Continue handover",
       "contract": "Sign the contract",
       "return": "Start return",
-      "continueReturn": "Continue return"
+      "continueReturn": "Continue return",
+      "refund": "Refund deposit",
+      "refundGuest": "Refund the guest"
+    },
+    "depositBack": {
+      "name": "Deposit back",
+      "done": "The deposit was given back.",
+      "todo": "The van is back. The deposit is still held: give it back or record what is kept.",
+      "later": "Given back after the return.",
+      "kept": "The deposit was kept in full."
+    },
+    "cancelled": {
+      "name": "Cancelled",
+      "done": "This booking is cancelled."
+    },
+    "refundGuest": {
+      "name": "Refund the guest",
+      "none": "No payments are recorded, so there is nothing to refund.",
+      "done": "The refunds are recorded. Nothing more to do.",
+      "todo": "Money is marked to refund. Record the refund in Payments.",
+      "open": "The guest paid money. Payments shows the suggested refund: mark what goes back there, or keep it under your cancellation terms."
     }
   },
   "support": {
@@ -9104,7 +9260,7 @@
     "intro": "Cleanings and mechanical jobs from the van’s return until its next handover. Pick when you will do it: the earliest time wins, and the others are asked to accept it.",
     "loading": "Loading jobs…",
     "typeCleaning": "Cleaning",
-    "typeMechanical": "Mechanical job",
+    "typeMechanical": "Mechanical check",
     "window": "{from} → before {until}",
     "windowOpen": "From {from} (no next handover yet)",
     "places": "{taken} of {places} places taken",
@@ -9187,7 +9343,105 @@
     "assignDone": "Assigned. They have been told.",
     "assignedTag": "set by manager",
     "windowTime": "{from}–{to}",
-    "cantDo": "Can't do it"
+    "cantDo": "Can't do it",
+    "teamTitle": "Team jobs",
+    "teamIntro": "Everyone's cleanings, repair checks and van problems. Give them out here; who works when is on the Team page.",
+    "rangeLabel": "Show",
+    "range": {
+      "today": "Today",
+      "week": "Week",
+      "month": "Month",
+      "all": "All"
+    },
+    "bookedMonth": "{count, plural, =0 {Nothing booked for you this month yet.} one {# job booked for you this month.} other {# jobs booked for you this month.}}",
+    "typeProblem": "Van problem",
+    "problemsTitle": "Van problems",
+    "teamJobsTitle": "Cleanings and repair checks",
+    "filterUnassigned": "Only with nobody on them",
+    "filterTypeLabel": "Type",
+    "filterType": {
+      "all": "All types",
+      "cleaning": "Cleanings",
+      "mechanical": "Mechanical checks",
+      "problem": "Van problems"
+    },
+    "problem": {
+      "someone": "someone",
+      "owner": "{name} is fixing it · {time}",
+      "ownerYou": "You are fixing it · {time}",
+      "nobody": "Nobody is fixing this yet",
+      "whenLabel": "When",
+      "take": "I'll fix it",
+      "move": "Change time",
+      "givePerson": "Give to…",
+      "give": "Give",
+      "cantDo": "Can't do it",
+      "unassign": "Take off",
+      "saved": "Saved.",
+      "dropped": "Nobody is on it now.",
+      "untitled": "Problem",
+      "blocking": "can't go out",
+      "fixed": "Fixed",
+      "errors": {
+        "not_allowed": "Only mechanics and managers can take this.",
+        "not_found": "This problem or person wasn't found.",
+        "resolved": "This problem is already fixed.",
+        "taken": "Someone else is already fixing this.",
+        "cannot_fix": "This person has no Mechanical tick.",
+        "bad_time": "Pick a time from today on.",
+        "failed": "That didn't work. Try again."
+      }
+    },
+    "week": {
+      "title": "Who works when",
+      "prev": "Previous week",
+      "next": "Next week",
+      "nobody": "Nobody cleans or fixes vans yet.",
+      "person": "Person",
+      "off": {
+        "off": "Off",
+        "part": "Part day off",
+        "pending": "Off (asked)"
+      },
+      "legend": {
+        "cleaning": "Cleaning",
+        "mechanical": "Mechanical check",
+        "problem": "Van problem"
+      }
+    },
+    "problemsPage": {
+      "title": "Problems",
+      "intro": "Open van problems. Take one you can fix, or see who is on it.",
+      "empty": "No open problems.",
+      "group": {
+        "mine": "Mine",
+        "nobody": "Nobody on it yet",
+        "others": "Someone is on it"
+      }
+    },
+    "openChecklist": "Open checklist",
+    "continueChecklist": "Continue checklist",
+    "dropConfirm": "Drop out of this job? Your place opens for someone else.",
+    "cantDoConfirm": "Tell your manager you can't do this job? It goes back to be given to someone else.",
+    "fix": {
+      "button": "Fixed",
+      "noteLabel": "What did you do? (optional)",
+      "notePlaceholder": "e.g. changed the fuse",
+      "confirm": "Mark fixed",
+      "cancel": "Cancel",
+      "latelyTitle": "Fixed in the last {days} days",
+      "fixedBy": "Fixed by {name} · {date}",
+      "fixedOn": "Fixed · {date}",
+      "note": "Note: {note}",
+      "reopen": "Not fixed after all",
+      "errors": {
+        "not_staff": "That didn't work. Try again.",
+        "note_too_long": "The note is too long (500 characters at most).",
+        "not_found": "This problem wasn't found.",
+        "not_allowed": "Only the person on it, a mechanic or a manager can mark this fixed.",
+        "failed": "That didn't work. Try again."
+      }
+    }
   },
   "jobPay": {
     "periodLabel": "Period",
@@ -9202,7 +9456,7 @@
     "from": "From",
     "to": "To",
     "seasonNote": "Season = 1 April to 31 October.",
-    "myTitle": "My earnings",
+    "myTitle": "My pay",
     "myHelp": "A job counts once its checklist is finished and you ticked at least one item on it.",
     "jobs": "Jobs",
     "owed": "Owed",
@@ -9213,9 +9467,9 @@
     "rateMissing": "no rate was set when it was done (current rate used)",
     "type": {
       "cleaning": "Cleaning",
-      "mechanical": "Mechanical job"
+      "mechanical": "Mechanical check"
     },
-    "reportTitle": "Cleaning pay",
+    "reportTitle": "Staff pay",
     "reportHelp": "Counted jobs per person, what they are owed, what was paid and what is still to pay. Set each person's rate on their Team profile. \"Mark paid\" only records the payment; CamperFlow never moves money.",
     "reportEmpty": "Nobody has a pay rate or counted jobs yet. Set rates on the Team profiles of your cleaners and mechanics.",
     "col": {
@@ -9247,6 +9501,23 @@
     "ratesHelp": "Only managers and this person see these amounts. A finished job keeps the rate it was counted with.",
     "perCleaning": "Per cleaning",
     "perMechanical": "Per mechanical job",
-    "ratesSaved": "Rates saved."
+    "ratesSaved": "Rates saved.",
+    "myPageTitle": "My pay",
+    "myNone": "Nothing here yet. Your pay shows here once your manager sets your pay per job and you finish jobs.",
+    "markPaidConfirm": "Record {amount} as paid to {name}? They see it on My pay.",
+    "myPayoutsTitle": "Payments to you",
+    "myPayoutsNone": "No payments recorded yet."
+  },
+  "askManager": {
+    "button": "Ask a manager",
+    "why": {
+      "driver": "A driver needs a manager's approval before you can hand over.",
+      "contract": "There is no contract to sign: a manager has to add a contract template."
+    },
+    "result": {
+      "sent": "Your managers have been told. Wait here or call them.",
+      "nobody": "No new message went out: you already asked today, or no manager has notifications switched on. Call your manager.",
+      "failed": "That didn't work. Call your manager."
+    }
   }
 }

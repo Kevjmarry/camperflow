@@ -170,9 +170,10 @@
     "overLimitChip": "Nad limitom plánu",
     "loginEmailHint": "Registrovali ste sa so zdieľanou adresou?",
     "changeLoginEmail": "Zmeniť môj prihlasovací e-mail",
-    "availabilityHint": "Voľno a dostupnosť tímu:",
-    "availabilityLink": "Dostupnosť tímu",
-    "supportBadge": "Podpora CamperFlow"
+    "availabilityHint": "Práce a problémy celého tímu:",
+    "availabilityLink": "Práce tímu",
+    "supportBadge": "Podpora CamperFlow",
+    "handoverNotice": "„Môže robiť odovzdania a vrátenia“: mená hostí, telefónne čísla a údaje z vodičského preukazu vidia a odovzdania a vrátenia dokončia len ľudia s týmto zaškrtnutím. Pre všetkých, ktorí nie sú manažéri, je na začiatku vypnuté. Otvorte člena tímu a zaškrtnite ho tým, ktorí robia odovzdania."
   },
   "vehicleDetail": {
     "notFound": {
@@ -328,12 +329,12 @@
       "title": "Problémy",
       "loading": "Načítavanie…",
       "empty": "Žiadne otvorené problémy",
-      "fallbackTitle": "Označenie z kontrolného zoznamu",
+      "fallbackTitle": "Problém z kontrolného zoznamu",
       "blocking": "Blokujúce",
       "attention": "Vyžaduje pozornosť",
       "reported": "Nahlásené {date}",
       "viewChecklist": "Zobraziť kontrolný zoznam →",
-      "markResolved": "Označiť ako vyriešené",
+      "markResolved": "Opravené",
       "resolving": "Riešenie…"
     },
     "vehicleCalendar": {
@@ -640,7 +641,11 @@
       "checklistsShort": "Stav",
       "groupDaily": "Každý deň",
       "groupSetup": "Nastavenie",
-      "vouchers": "Poukážky"
+      "vouchers": "Poukážky",
+      "today": "Dnes",
+      "problems": "Problémy",
+      "timeOff": "Voľno",
+      "pay": "Moja výplata"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",
@@ -804,7 +809,7 @@
         "attentionIssue": "Problém vyžadujúci pozornosť",
         "expiredPrefix": "Vypršané:",
         "expiringPrefix": "Čoskoro vyprší:",
-        "checklistFlag": "Príznak checklistu",
+        "checklistFlag": "Problém z kontrolného zoznamu",
         "expiredCount": "{n, plural, one {# neplatný doklad} few {# neplatné doklady} other {# neplatných dokladov}}",
         "expiringCount": "{n, plural, one {# doklad čoskoro vyprší} few {# doklady čoskoro vypršia} other {# dokladov čoskoro vyprší}}"
       },
@@ -980,7 +985,11 @@
           "deposit": "Vyžiadať zálohu (kauciu)",
           "checkin": "Skontrolovať online check-in",
           "invoice": "Poslať daňovú faktúru: {number}",
-          "refund": "Vrátiť kauciu: {number}"
+          "refund": "Vrátiť kauciu: {number}",
+          "deposit_back": "Vrátenie dokončené, kaucia stále zadržaná: {number}",
+          "guest_reports": "{count, plural, one {# hlásenie hosťa na vybavenie} few {# hlásenia hostí na vybavenie} other {# hlásení hostí na vybavenie}}",
+          "time_off": "{count, plural, one {# žiadosť o voľno na schválenie} few {# žiadosti o voľno na schválenie} other {# žiadostí o voľno na schválenie}}",
+          "problems": "{count, plural, one {# problém vozidla, ktorý nikto nerieši} few {# problémy vozidiel, ktoré nikto nerieši} other {# problémov vozidiel, ktoré nikto nerieši}}"
         }
       },
       "today": {
@@ -1000,7 +1009,8 @@
           "return": "Vrátenie",
           "clean": "Upratovanie",
           "report": "Správa od hosťa",
-          "mech": "Technická kontrola"
+          "mech": "Technická kontrola",
+          "fix": "Problém auta"
         },
         "report": {
           "problem": "Problém",
@@ -1019,7 +1029,19 @@
         "plannedDay": "Naplánované na {day}",
         "jobsClean": "{count, plural, one {# auto na upratanie} few {# autá na upratanie} other {# áut na upratanie}}",
         "jobsMech": "{count, plural, one {# technická kontrola} few {# technické kontroly} other {# technických kontrol}}",
-        "jobsOpen": "{count} bez priradenej osoby"
+        "jobsOpen": "{count} bez priradenej osoby",
+        "blocking": "nemôže vyjsť",
+        "openProblem": "Otvoriť problém",
+        "needTimeOff": "{count, plural, one {# voľno na schválenie} few {# voľná na schválenie} other {# voľien na schválenie}}",
+        "needProblems": "{count, plural, one {# problém blokuje auto a nikto ho nerieši} few {# problémy blokujú autá a nikto ich nerieši} other {# problémov blokuje autá a nikto ich nerieši}}",
+        "mineTitle": "Moje:",
+        "mineJobs": "{count, plural, =0 {žiadna práca v najbližších 7 dňoch} one {# práca v najbližších 7 dňoch} few {# práce v najbližších 7 dňoch} other {# prác v najbližších 7 dňoch}}",
+        "mineProblems": "{count, plural, one {# problém na opravu} few {# problémy na opravu} other {# problémov na opravu}}",
+        "mineTimeOff": "Voľno",
+        "mineTimeOffPending": "Voľno ({count} čaká)",
+        "minePay": "Moja výplata",
+        "continueReturn": "Pokračovať vo vrátení",
+        "seeOpenJobs": "Pozrieť úlohy, ktoré si môžete vziať"
       }
     },
     "checklistsPage": {
@@ -1738,7 +1760,8 @@
       "notes": "Poznámky",
       "active": "Aktívny",
       "canOverridePrices": "Môže meniť ceny na rezerváciách",
-      "isTrainee": "Zaškoľovaný (pridá sa k akémukoľvek upratovaniu, nad rámec miest)"
+      "isTrainee": "Zaškoľovaný (pridá sa k akémukoľvek upratovaniu, nad rámec miest)",
+      "canHandover": "Môže robiť odovzdania a vrátenia"
     },
     "errors": {
       "profileNotFound": "Profil používateľa sa nenašiel",
@@ -3123,7 +3146,59 @@
     "returnDoneStartCleaning": "Začať upratovanie",
     "bookingNotActive": "Táto rezervácia je zrušená alebo je koncept, preto tento checklist nemožno dokončiť. Najprv skontrolujte rezerváciu.",
     "handoverStatusNotUpdated": "Odovzdanie je uložené, ale rezerváciu sa nepodarilo nastaviť na prenajatú. Otvorte rezerváciu a skontrolujte jej stav.",
-    "returnStatusNotUpdated": "Vrátenie je uložené, ale rezerváciu sa nepodarilo uzavrieť. Otvorte rezerváciu a skontrolujte jej stav."
+    "returnStatusNotUpdated": "Vrátenie je uložené, ale rezerváciu sa nepodarilo uzavrieť. Otvorte rezerváciu a skontrolujte jej stav.",
+    "steps": {
+      "title": "Kroky kontrolného zoznamu",
+      "van": "Kontrola vozidla",
+      "contract": "Zmluva a vodiči",
+      "deposit": "Kaucia",
+      "keys": "Kľúče a doklady",
+      "condition": "Stav a fotky",
+      "keysBack": "Kľúče a doklady",
+      "depositDecision": "Rozhodnutie o kaucii"
+    },
+    "next": {
+      "handover": {
+        "vehicle": "zadajte km, palivo a AdBlue",
+        "photos": "pridajte fotku",
+        "audit": "odškrtnite kontroly vozidla",
+        "contract": "podpíšte zmluvu",
+        "id": "skontrolujte doklad totožnosti",
+        "deposit": "vyberte kauciu",
+        "documents": "odovzdajte doklady",
+        "keys": "odovzdajte kľúče"
+      },
+      "return": {
+        "audit": "odškrtnite kontroly vozidla",
+        "equipment": "skontrolujte výbavu",
+        "extras": "skontrolujte doplnky",
+        "keys": "prevezmite kľúče",
+        "documents": "prevezmite doklady",
+        "deposit": "vyberte, čo sa stane s kauciou"
+      }
+    },
+    "finishBarNext": "Ďalej: {what} · zostáva {count}",
+    "handoverDoneTitle": "Odovzdanie dokončené",
+    "handoverDoneNext": "Vozidlo je v prenájme. Vrátenie je {date}.",
+    "handoverDoneNextNoDate": "Vozidlo je v prenájme.",
+    "backToToday": "Späť na Dnes",
+    "returnDoneDepositOffice": "Kauciu vráti hosťovi manažér.",
+    "returnDoneDepositKept": "Manažér rozhodne, koľko z kaucie sa ponechá.",
+    "backToJobs": "Späť na Moje úlohy",
+    "job": {
+      "doneCleaning": "Upratovanie dokončené",
+      "doneMechanical": "Mechanická kontrola dokončená",
+      "backToToday": "Späť na Dnes",
+      "openPay": "Moja výplata",
+      "openJobs": "Otvoriť Moje úlohy",
+      "pay": {
+        "counts": "Počíta sa do vašej výplaty.",
+        "noTick": "Na tejto úlohe ste nič neodškrtli, preto sa nepočíta do vašej výplaty. Ak je to chyba, povedzte to manažérovi.",
+        "notYours": "Táto úloha nebola vaša, preto nie je vo vašej výplate. Ak je to chyba, povedzte to manažérovi."
+      },
+      "notYours": "Táto úloha ešte nie je vaša. Do výplaty sa počíta, až keď si ju vezmete v Mojich úlohách.",
+      "notYoursAssign": "Táto úloha vám nebola pridelená. Požiadajte manažéra, aby vám ju pridelil, inak sa nepočíta do vašej výplaty."
+    }
   },
   "bookingsImport": {
     "backToBookings": "Späť na rezervácie",
@@ -4669,6 +4744,22 @@
       "job_to_assign": {
         "name": "Úloha na rozdelenie",
         "description": "Keď auto odíde do prenájmu a jeho upratovanie alebo oprava potrebuje niekoho, a znova 24 hodín pred ďalším odovzdaním, ak na nej stále nikto nie je."
+      },
+      "time_off_decided": {
+        "name": "Voľno schválené alebo zamietnuté",
+        "description": "Pre daného človeka, keď manažér odpovie na jeho žiadosť o voľno."
+      },
+      "time_off_cancelled": {
+        "name": "Schválené voľno zrušené",
+        "description": "Keď niekto zruší voľno, ktoré manažér schválil."
+      },
+      "pay_recorded": {
+        "name": "Platba zaznamenaná",
+        "description": "Pre daného človeka, keď sa mu v časti Výplaty zaznamená platba."
+      },
+      "manager_needed": {
+        "name": "Personál žiada manažéra",
+        "description": "Keď personál pri odovzdaní nevie pokračovať: vodič potrebuje schválenie alebo chýba šablóna zmluvy."
       }
     },
     "guest": {
@@ -4889,7 +4980,32 @@
       "body": "{job} pre {vehicle} potrebuje niekoho. Priraďte ju v Moje úlohy."
     },
     "jobTypeCleaning": "Upratovanie",
-    "jobTypeMechanical": "Technická kontrola"
+    "jobTypeMechanical": "Mechanická kontrola",
+    "jobTypeProblem": "Problém auta ({title})",
+    "timeOffApproved": {
+      "title": "Voľno schválené",
+      "body": "{dates}: máte voľno."
+    },
+    "timeOffDeclined": {
+      "title": "Voľno zamietnuté",
+      "body": "{dates}. Ťuknite a pozrite si dôvod."
+    },
+    "timeOffCancelled": {
+      "title": "Voľno zrušené",
+      "body": "{guest} zrušil(a) svoje voľno · {dates}."
+    },
+    "payRecorded": {
+      "title": "Platba zaznamenaná",
+      "body": "{amount} vám bolo vyplatených {date}."
+    },
+    "managerNeededDriver": {
+      "title": "Odovzdanie vás potrebuje",
+      "body": "{guest} potrebuje schváliť vodiča pri rezervácii {booking}."
+    },
+    "managerNeededContract": {
+      "title": "Odovzdanie vás potrebuje",
+      "body": "{guest} nemôže podpísať zmluvu pri rezervácii {booking}: chýba šablóna zmluvy."
+    }
   },
   "guestCheckin": {
     "whatsapp": {
@@ -6275,7 +6391,7 @@
       "occupancy": "Obsadenosť",
       "payments": "Platby",
       "vouchers": "Poukážky",
-      "pay": "Odmeny za upratovanie"
+      "pay": "Odmeny personálu"
     }
   },
   "webmasterLink": {
@@ -6734,7 +6850,14 @@
     "refundDeposit": "Vrátiť kauciu",
     "confirmRefund": "Potvrdiť vrátenie",
     "voucherLeft": "Zostatok na poukaze: {amount}",
-    "voucherKeptOnCancel": "Faktúra k poukážke už bola odoslaná, poukážka sa preto nevrátila. Uvoľnite ju tu, ak má hosť hodnotu ponechať."
+    "voucherKeptOnCancel": "Faktúra k poukážke už bola odoslaná, poukážka sa preto nevrátila. Uvoľnite ju tu, ak má hosť hodnotu ponechať.",
+    "refundDueMoney": "na vrátenie",
+    "markRefundDueMoney": "Peniaze na vrátenie",
+    "markRefundedMoney": "Zapísať vrátenie",
+    "keepDeposit": "Ponechať si celú kauciu",
+    "keepDepositConfirm": "Ponechať si celú kauciu {amount}? Hosťovi sa nič nevráti a kaucia sa uzavrie.",
+    "keepDepositDone": "Kaucia uzavretá: ponechaná celá.",
+    "depositKept": "kaucia ponechaná celá ({amount})"
   },
   "paymentSettings": {
     "title": "Platby hostí",
@@ -7282,7 +7405,7 @@
     "title": "Moje úlohy",
     "intro": "Zablokujte dni alebo hodiny, keď nemôžete pracovať. Váš manažér ich uvidí v tímovom kalendári.",
     "form": {
-      "title": "Zablokovať čas",
+      "title": "Pridať voľno",
       "from": "Od",
       "to": "Do (nepovinné)",
       "part": "Kedy",
@@ -7351,9 +7474,22 @@
       },
       "approvalOn": "Zapnuté",
       "approvalOff": "Vypnuté",
-      "approvalChange": "Zmeniť na stránke Tím"
+      "approvalChange": "Zmeniť na stránke Tím",
+      "approvalOffLeftover": "{n, plural, one {# žiadosť prišla, keď bolo schvaľovanie zapnuté, a stále čaká na odpoveď.} few {# žiadosti prišli, keď bolo schvaľovanie zapnuté, a stále čakajú na odpoveď.} other {# žiadostí prišlo, keď bolo schvaľovanie zapnuté, a stále čakajú na odpoveď.}}",
+      "declineConfirm": "Zamietnuť voľno pre {name}? Dozvie sa to."
     },
-    "notNeeded": "Administrátori a manažéri dostupnosť nepotrebujú: voľno si blokujú len upratovači, mechanici a ostatní zamestnanci. Tu vidíte kalendár tímu a schvaľujete ich žiadosti. Ak aj upratujete alebo opravujete dodávky, na stránke Tím si zaškrtnite Upratovanie alebo Mechanik."
+    "notNeeded": "Administrátori a manažéri tu voľno nepotrebujú: čas si blokujú len upratovači, mechanici a ostatní zamestnanci. Ich žiadosti schvaľujete na stránke Tím. Ak aj upratujete alebo opravujete autá, zaškrtnite si na stránke Tím Upratovanie alebo Mechanika.",
+    "tabs": {
+      "label": "Práce",
+      "mine": "Moje",
+      "team": "Tím"
+    },
+    "moreLabel": "Vaše ďalšie stránky",
+    "linkTimeOff": "Voľno",
+    "linkPay": "Moja výplata",
+    "teamHint": "Ako sa rozdeľujú práce, kto kedy pracuje a voľno na schválenie nájdete na stránke Tím.",
+    "teamLink": "Otvoriť Tím",
+    "timeOffTitle": "Voľno"
   },
   "bookingFreeStay": {
     "title": "Osobitná dohoda (priatelia, rodina a zamestnanci)",
@@ -8762,7 +8898,27 @@
       "continueHandover": "Pokračovať v odovzdaní",
       "contract": "Podpísať zmluvu",
       "return": "Začať vrátenie",
-      "continueReturn": "Pokračovať vo vrátení"
+      "continueReturn": "Pokračovať vo vrátení",
+      "refund": "Vrátiť kauciu",
+      "refundGuest": "Vrátiť peniaze hosťovi"
+    },
+    "depositBack": {
+      "name": "Vrátenie kaucie",
+      "done": "Kaucia bola vrátená.",
+      "todo": "Vozidlo je späť. Kaucia je stále zadržaná: vráťte ju alebo zapíšte, koľko sa ponecháva.",
+      "later": "Vracia sa po vrátení vozidla.",
+      "kept": "Kaucia bola ponechaná celá."
+    },
+    "cancelled": {
+      "name": "Zrušené",
+      "done": "Táto rezervácia je zrušená."
+    },
+    "refundGuest": {
+      "name": "Vrátiť peniaze hosťovi",
+      "none": "Nie sú zaznamenané žiadne platby, takže nie je čo vracať.",
+      "done": "Vrátenia sú zaznamenané. Nič ďalšie netreba.",
+      "todo": "Peniaze sú označené na vrátenie. Vrátenie zapíšte v Platbách.",
+      "open": "Hosť zaplatil peniaze. V Platbách je navrhnutá suma na vrátenie: označte tam, čo sa vracia, alebo si ju ponechajte podľa storno podmienok."
     }
   },
   "support": {
@@ -9104,7 +9260,7 @@
     "intro": "Upratovania a mechanické úlohy od vrátenia vozidla do jeho ďalšieho odovzdania. Vyberte, kedy to urobíte: najskorší čas vyhráva a ostatní ho môžu prijať.",
     "loading": "Načítavam úlohy…",
     "typeCleaning": "Upratovanie",
-    "typeMechanical": "Mechanická úloha",
+    "typeMechanical": "Mechanická kontrola",
     "window": "{from} → pred {until}",
     "windowOpen": "Od {from} (zatiaľ bez ďalšieho odovzdania)",
     "places": "Obsadené {taken} z {places} miest",
@@ -9187,7 +9343,105 @@
     "assignDone": "Priradené. Dostal(a) správu.",
     "assignedTag": "určil vedúci",
     "windowTime": "{from}–{to}",
-    "cantDo": "Nemôžem"
+    "cantDo": "Nemôžem",
+    "teamTitle": "Práce tímu",
+    "teamIntro": "Upratovania, kontroly a problémy áut celého tímu. Tu ich rozdeľte; kto kedy pracuje, nájdete na stránke Tím.",
+    "rangeLabel": "Zobraziť",
+    "range": {
+      "today": "Dnes",
+      "week": "Týždeň",
+      "month": "Mesiac",
+      "all": "Všetko"
+    },
+    "bookedMonth": "{count, plural, =0 {Tento mesiac zatiaľ nemáte nič naplánované.} one {Tento mesiac máte # prácu.} few {Tento mesiac máte # práce.} other {Tento mesiac máte # prác.}}",
+    "typeProblem": "Problém auta",
+    "problemsTitle": "Problémy áut",
+    "teamJobsTitle": "Upratovania a kontroly",
+    "filterUnassigned": "Len tie bez nikoho",
+    "filterTypeLabel": "Druh",
+    "filterType": {
+      "all": "Všetky druhy",
+      "cleaning": "Upratovania",
+      "mechanical": "Mechanické kontroly",
+      "problem": "Problémy áut"
+    },
+    "problem": {
+      "someone": "niekto",
+      "owner": "Opravuje {name} · {time}",
+      "ownerYou": "Opravujete vy · {time}",
+      "nobody": "Zatiaľ to nikto neopravuje",
+      "whenLabel": "Kedy",
+      "take": "Opravím to",
+      "move": "Zmeniť čas",
+      "givePerson": "Dať…",
+      "give": "Dať",
+      "cantDo": "Nemôžem",
+      "unassign": "Zrušiť",
+      "saved": "Uložené.",
+      "dropped": "Teraz na tom nikto nie je.",
+      "untitled": "Problém",
+      "blocking": "nemôže vyjsť",
+      "fixed": "Opravené",
+      "errors": {
+        "not_allowed": "Toto môžu prevziať len mechanici a manažéri.",
+        "not_found": "Problém alebo osoba sa nenašli.",
+        "resolved": "Tento problém je už opravený.",
+        "taken": "Toto už opravuje niekto iný.",
+        "cannot_fix": "Táto osoba nemá zaškrtnuté Mechanik.",
+        "bad_time": "Vyberte čas od dneška.",
+        "failed": "Nepodarilo sa. Skúste znova."
+      }
+    },
+    "week": {
+      "title": "Kto kedy pracuje",
+      "prev": "Predchádzajúci týždeň",
+      "next": "Ďalší týždeň",
+      "nobody": "Zatiaľ nikto neupratuje ani neopravuje autá.",
+      "person": "Osoba",
+      "off": {
+        "off": "Voľno",
+        "part": "Časť dňa voľno",
+        "pending": "Voľno (žiadosť)"
+      },
+      "legend": {
+        "cleaning": "Upratovanie",
+        "mechanical": "Mechanická kontrola",
+        "problem": "Problém auta"
+      }
+    },
+    "problemsPage": {
+      "title": "Problémy",
+      "intro": "Otvorené problémy áut. Vezmite si, čo viete opraviť, alebo pozrite, kto na tom robí.",
+      "empty": "Žiadne otvorené problémy.",
+      "group": {
+        "mine": "Moje",
+        "nobody": "Zatiaľ nikto",
+        "others": "Niekto na tom robí"
+      }
+    },
+    "openChecklist": "Otvoriť kontrolný zoznam",
+    "continueChecklist": "Pokračovať v zozname",
+    "dropConfirm": "Odstúpiť z tejto úlohy? Vaše miesto sa uvoľní pre niekoho iného.",
+    "cantDoConfirm": "Oznámiť manažérovi, že túto úlohu nemôžete urobiť? Vráti sa na pridelenie niekomu inému.",
+    "fix": {
+      "button": "Opravené",
+      "noteLabel": "Čo ste urobili? (nepovinné)",
+      "notePlaceholder": "napr. vymenená poistka",
+      "confirm": "Označiť ako opravené",
+      "cancel": "Zrušiť",
+      "latelyTitle": "Opravené za posledných {days} dní",
+      "fixedBy": "Opravil(a) {name} · {date}",
+      "fixedOn": "Opravené · {date}",
+      "note": "Poznámka: {note}",
+      "reopen": "Predsa nie je opravené",
+      "errors": {
+        "not_staff": "Nepodarilo sa. Skúste znova.",
+        "note_too_long": "Poznámka je príliš dlhá (najviac 500 znakov).",
+        "not_found": "Tento problém sa nenašiel.",
+        "not_allowed": "Ako opravené to môže označiť len ten, kto to rieši, mechanik alebo manažér.",
+        "failed": "Nepodarilo sa. Skúste znova."
+      }
+    }
   },
   "jobPay": {
     "periodLabel": "Obdobie",
@@ -9202,7 +9456,7 @@
     "from": "Od",
     "to": "Do",
     "seasonNote": "Sezóna = 1. apríl až 31. október.",
-    "myTitle": "Moje zárobky",
+    "myTitle": "Moja výplata",
     "myHelp": "Práca sa započíta, keď je jej kontrolný zoznam dokončený a odškrtli ste v ňom aspoň jednu položku.",
     "jobs": "Práce",
     "owed": "Na vyplatenie",
@@ -9213,9 +9467,9 @@
     "rateMissing": "pri dokončení nebola nastavená sadzba (použitá aktuálna)",
     "type": {
       "cleaning": "Upratovanie",
-      "mechanical": "Technická práca"
+      "mechanical": "Mechanická kontrola"
     },
-    "reportTitle": "Odmeny za upratovanie",
+    "reportTitle": "Odmeny personálu",
     "reportHelp": "Započítané práce podľa osoby, čo im patrí, čo bolo vyplatené a čo zostáva. Sadzbu nastavíte v profile osoby v Tíme. „Označiť ako vyplatené\" platbu len zaznamená; CamperFlow nikdy neposiela peniaze.",
     "reportEmpty": "Zatiaľ nikto nemá sadzbu ani započítané práce. Nastavte sadzby v profiloch upratovačov a mechanikov v Tíme.",
     "col": {
@@ -9247,6 +9501,23 @@
     "ratesHelp": "Tieto sumy vidia len manažéri a táto osoba. Dokončená práca si ponechá sadzbu, s ktorou bola započítaná.",
     "perCleaning": "Za upratovanie",
     "perMechanical": "Za technickú prácu",
-    "ratesSaved": "Sadzby uložené."
+    "ratesSaved": "Sadzby uložené.",
+    "myPageTitle": "Moja výplata",
+    "myNone": "Zatiaľ tu nič nie je. Výplata sa tu zobrazí, keď vám manažér nastaví sadzbu za prácu a dokončíte práce.",
+    "markPaidConfirm": "Zaznamenať {amount} ako vyplatené pre {name}? Uvidí to v časti Moja výplata.",
+    "myPayoutsTitle": "Platby pre vás",
+    "myPayoutsNone": "Zatiaľ žiadne zaznamenané platby."
+  },
+  "askManager": {
+    "button": "Požiadať manažéra",
+    "why": {
+      "driver": "Pred odovzdaním musí vodiča schváliť manažér.",
+      "contract": "Nie je čo podpísať: manažér musí pridať šablónu zmluvy."
+    },
+    "result": {
+      "sent": "Manažéri dostali správu. Počkajte tu alebo im zavolajte.",
+      "nobody": "Nová správa neodišla: dnes ste už žiadali, alebo žiadny manažér nemá zapnuté oznámenia. Zavolajte manažérovi.",
+      "failed": "Nepodarilo sa. Zavolajte manažérovi."
+    }
   }
 }

@@ -7,6 +7,7 @@ import type { ChecklistInstanceType, ChecklistItemType, SyncError } from './type
 import { parseSyncError, isLockError, getPickupAuditDisplayLabel } from './helpers';
 import { noDepositNeeded } from '@/lib/checklists/freeStayDeposit';
 import { isHandoverStage } from '@/lib/checklists/handoverStage';
+import { staffBookings } from '@/lib/supabase/staffBookings';
 
 interface UseHandoverCompletionProps {
   supabase: SupabaseClient<any>;
@@ -77,7 +78,7 @@ export function useHandoverCompletion({
     // had the checklist open or offline. Re-read it first: no handover on a booking that isn't live.
     if (instance.booking_id) {
       const companyId = (instance.bookings as { company_id?: string } | null)?.company_id ?? null;
-      let q = supabase.from('bookings').select('status').eq('id', instance.booking_id);
+      let q = staffBookings(supabase).select('status').eq('id', instance.booking_id);
       if (companyId) q = q.eq('company_id', companyId);
       const { data: live } = await q.maybeSingle();
       const liveStatus = (live as { status?: string } | null)?.status;
@@ -133,20 +134,14 @@ export function useHandoverCompletion({
         .filter(([, v]) => v)
         .map(([k]) => k);
 
-      const { data: movedRows, error: statusSyncError } = await supabase
-        .from('bookings')
-        .update({ status: 'on_rent' })
-        .eq('id', instance.booking_id)
-        .eq('status', 'confirmed')
-        .select('id');
+      // 248: staff_booking_advance puts a confirmed booking on rent (managers and handover staff,
+      // with a handover checklist on it) and returns the booking's status afterwards.
+      const { data: statusAfter, error: statusSyncError } = await supabase
+        .rpc('staff_booking_advance', { p_booking_id: instance.booking_id, p_to: 'on_rent' });
 
-      // 238: no row changed and no error = the booking was not 'confirmed'. Fine when it is
-      // already on rent; otherwise say so here instead of moving on as if all went well.
-      let notOnRent = false;
-      if (!statusSyncError && (movedRows ?? []).length === 0) {
-        const { data: now2 } = await supabase.from('bookings').select('status').eq('id', instance.booking_id).maybeSingle();
-        notOnRent = (now2 as { status?: string } | null)?.status !== 'on_rent';
-      }
+      // 238: fine when it is on rent now (moved or already); otherwise say so here instead of
+      // moving on as if all went well.
+      const notOnRent = !statusSyncError && statusAfter !== 'on_rent';
 
       if (statusSyncError || notOnRent) {
         // Checklist is already saved. 238: stay on this page and say so (the booking page also

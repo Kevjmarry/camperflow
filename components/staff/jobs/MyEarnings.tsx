@@ -16,7 +16,8 @@ const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', ga
 const tile: React.CSSProperties = { border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', padding: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }
 const muted: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: 13 }
 
-export default function MyEarnings() {
+// showEmpty (My pay page): a line instead of nothing for someone with no pay yet.
+export default function MyEarnings({ showEmpty = false }: { showEmpty?: boolean } = {}) {
   const t = useTranslations('jobPay')
   const lang = useLocale()
   const tz = useTheme().company?.company_timezone || undefined
@@ -33,6 +34,19 @@ export default function MyEarnings() {
     return () => window.clearTimeout(id)
   }, [tz])
   const [data, setData] = useState<JobPayAnswer | null>(null)
+  // Staff step plans B: the payments recorded to me (date, amount, note), newest first.
+  const companyId = useTheme().company?.id
+  const [payouts, setPayouts] = useState<{ id: string; amount: number; paid_on: string; note: string | null }[]>([])
+  const myId = data?.rows.find((r) => r.mine)?.profile_id ?? null
+  useEffect(() => {
+    if (!companyId || !myId) return
+    let off = false
+    supabase.from('staff_payouts').select('id, amount, paid_on, note').eq('company_id', companyId).eq('profile_id', myId)
+      .order('paid_on', { ascending: false }).limit(24).then(({ data: rows }) => {
+        if (!off) setPayouts(((rows ?? []) as { id: string; amount: number; paid_on: string; note: string | null }[]).map((r) => ({ ...r, amount: Number(r.amount) })))
+      })
+    return () => { off = true }
+  }, [supabase, companyId, myId])
 
   useEffect(() => {
     let off = false
@@ -45,9 +59,10 @@ export default function MyEarnings() {
   }, [supabase, range.from, range.to])
 
   const mine = data?.rows.find((r) => r.mine)
-  if (!data || !mine) return null
-  const hasPay = mine.per_cleaning != null || mine.per_mechanical != null || mine.cleanings + mine.mechanical > 0 || mine.balance !== 0 || data.jobs.length > 0
-  if (!hasPay) return null
+  const hasPay = !!mine && (mine.per_cleaning != null || mine.per_mechanical != null || mine.cleanings + mine.mechanical > 0 || mine.balance !== 0 || (data?.jobs.length ?? 0) > 0)
+  if (!data || !mine || !hasPay) {
+    return showEmpty && data ? <p data-testid="my-earnings-none" style={muted}>{t('myNone')}</p> : null
+  }
   const money = (n: number) => payMoney(Number(n), data.currency, lang)
 
   return (
@@ -73,6 +88,18 @@ export default function MyEarnings() {
         </ul>
       ) : (
         <p style={muted}>{t('noJobs')}</p>
+      )}
+      <h3 style={{ margin: 0, fontSize: 16 }}>{t('myPayoutsTitle')}</h3>
+      {payouts.length > 0 ? (
+        <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }} data-testid="my-earnings-payouts">
+          {payouts.map((p) => (
+            <li key={p.id} data-testid="my-earnings-payout">
+              {new Date(`${p.paid_on}T00:00:00Z`).toLocaleDateString(lang, { timeZone: 'UTC' })} · {money(p.amount)}{p.note ? ` · ${p.note}` : ''}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p style={muted} data-testid="my-earnings-payouts-none">{t('myPayoutsNone')}</p>
       )}
     </section>
   )

@@ -215,6 +215,17 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   const act = (p: Pay, action: string, extra: Record<string, unknown> = {}, okKey = 'saved') =>
     call(`/api/staff/payments/${p.id}`, { action, ...extra }, t(okKey))
 
+  // 249: keep_deposit() closes a deposit that is kept in full (update_payment refuses a refund of 0).
+  const keepDeposit = async (p: Pay) => {
+    if (!(await askConfirm(t('keepDepositConfirm', { amount: money(p.paid_amount, p.currency) }), { danger: true }))) return
+    setBusy(true); setMsg(null)
+    try {
+      const { data, error } = await supabase.rpc('keep_deposit', { p_payment_id: p.id })
+      if (error || !(data as { ok?: boolean } | null)?.ok) { setMsg({ kind: 'error', text: errText('failed') }); return }
+      setMsg({ kind: 'ok', text: t('keepDepositDone') }); setOpen(null); setVersion((v) => v + 1)
+    } finally { setBusy(false) }
+  }
+
   const uploadInvoice = async (p: Pay, file: File, send: boolean) => {
     setBusy(true); setMsg(null)
     try {
@@ -295,9 +306,11 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
               {p.due_date ? ` · ${t('due', { date: p.due_date })}` : ''}
               {p.kind !== 'deposit' && p.invoice_status === 'to_send' ? ` · ${t('invoiceToSend')}` : ''}
               {p.invoice_status === 'sent' ? ` · ${t('invoiceSent')}` : ''}
-              {p.refund_status === 'to_refund' ? ` · ${t('refundDue')}` : ''}
+              {p.refund_status === 'to_refund' ? ` · ${t(p.kind === 'deposit' ? 'refundDue' : 'refundDueMoney')}` : ''}
               {p.refund_status === 'refunded'
-                ? p.refunded_amount != null && p.refunded_amount < p.paid_amount
+                ? p.kind === 'deposit' && p.refunded_amount === 0
+                  ? ` · ${t('depositKept', { amount: money(p.paid_amount, p.currency) })}`
+                  : p.refunded_amount != null && p.refunded_amount < p.paid_amount
                   ? ` · ${t('partlyRefunded', { refunded: money(p.refunded_amount, p.currency), paid: money(p.paid_amount, p.currency), kept: money(Math.round((p.paid_amount - p.refunded_amount) * 100) / 100, p.currency) })}`
                   : ` · ${t('refunded')}`
                 : ''}
@@ -415,7 +428,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                 ) : canManage && p.paid_amount > 0 && p.refund_status !== 'refunded' && (p.kind === 'deposit' || p.refund_status === 'to_refund') ? (
                   // Audit 2026-12-27: a card payment made twice (230) waits for a refund too. A deposit is refunded in one step.
                   <button type="button" className="btn btn-primary" disabled={busy} onClick={() => startForm(p, 'refund')}
-                    data-testid="payment-refunded" {...hint(th('refunded'))}>{p.kind === 'deposit' ? t('refundDeposit') : t('markRefunded')}</button>
+                    data-testid="payment-refunded" {...hint(th('refunded'))}>{p.kind === 'deposit' ? t('refundDeposit') : t('markRefundedMoney')}</button>
                 ) : null}
                 {(() => {
                   const more: React.ReactNode[] = []
@@ -441,10 +454,14 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                   if (canManage && p.kind === 'deposit' && p.paid_amount > 0 && !p.refund_status) more.push(
                     <button key="due" type="button" className="btn" disabled={busy} onClick={() => void act(p, 'refund_due', {}, 'saved')}
                       data-testid="payment-refund-due" {...hint(th('refundDue'))}>{t('markRefundDue')}</button>)
+                  // 249: a deposit kept in full (damage, cleaning) is closed without a refund, so it stops waiting.
+                  if (canManage && p.kind === 'deposit' && p.status === 'paid' && p.refund_status !== 'refunded') more.push(
+                    <button key="keep" type="button" className="btn" disabled={busy} onClick={() => void keepDeposit(p)}
+                      data-testid="payment-keep-deposit">{t('keepDeposit')}</button>)
                   // 238: a cancelled booking's paid rental money can be refunded too.
                   if (canManage && cancelledBooking && p.kind !== 'deposit' && p.kind !== 'voucher' && p.status !== 'cancelled' && p.paid_amount > 0 && !p.refund_status) more.push(
                     <button key="due-cancel" type="button" className="btn" disabled={busy} onClick={() => void act(p, 'refund_due', {}, 'saved')}
-                      data-testid="payment-refund-due" {...hint(th('refundDue'))}>{t('markRefundDue')}</button>)
+                      data-testid="payment-refund-due" {...hint(th('refundDue'))}>{t('markRefundDueMoney')}</button>)
                   if (!more.length) return null
                   const isMore = moreOpen.has(p.id)
                   return (

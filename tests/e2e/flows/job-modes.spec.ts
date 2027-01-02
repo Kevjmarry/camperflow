@@ -151,14 +151,17 @@ test('first come: an earlier time bumps nobody; the new person joins at the plan
   await clearJob();
 });
 
-test('Jobs page: a manager sees how jobs are given out and can change it', async ({ page }) => {
+test('Team page: a manager sees how jobs are given out and can change it', async ({ page }) => {
   test.skip(!me.manager, 'managers only');
   await setJobMode(db, 'assign');
   await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch {} });
-  await page.goto(`/${LOCALE}/staff/availability`);
-  const mode = page.getByTestId('jobs-mode');
+  // Everyone's jobs are on My jobs -> Team; the setting is on the Team page (Cowork staff plan, 2027-01-01).
+  await page.goto(`/${LOCALE}/staff/availability?tab=team`);
+  await expect(page.getByTestId('jobs-open')).toContainText('Cleanings and repair checks', { timeout: 60_000 });
+  await expect(page.getByTestId('jobs-mode')).toHaveCount(0);
+  await page.goto(`/${LOCALE}/staff/team`);
+  const mode = page.getByTestId('team-settings').getByTestId('jobs-mode');
   await expect(mode).toHaveAttribute('data-mode', 'assign', { timeout: 60_000 });
-  await expect(page.getByTestId('jobs-open')).toContainText('Jobs to give out');
   await expect(async () => {
     await page.getByTestId('jobs-mode-select').selectOption('first_come');
     await expect(page.getByTestId('jobs-mode-msg')).toHaveText('Saved.', { timeout: 5_000 });

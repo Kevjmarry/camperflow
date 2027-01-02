@@ -9,6 +9,8 @@ import { getOpsCompletedBookings } from '@/lib/staff/operations/getOpsCompletedB
 import { getOpsBlockedVehicles } from '@/lib/staff/operations/getOpsBlockedVehicles'
 import { getOpsOnRentNow } from '@/lib/staff/operations/getOpsOnRentNow'
 import { getOpsBookingTimeline } from '@/lib/staff/operations/getOpsBookingTimeline'
+import { opsViewer } from '@/lib/staff/operations/opsLookups'
+import { hideGuests } from '@/lib/staff/operations/hideGuests'
 
 // Speed (Kevin 2026-12-25): the 8 loaders share one sign-in check, company, date and time zone.
 export async function GET() {
@@ -22,11 +24,14 @@ async function snapshot() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
+  // Worker data limits (247): the same rules as the Operations page. Invoice reminders (money,
+  // guest phones) only for managers; guest names and phones hidden for everyone else.
+  const { manager } = await opsViewer()
   const settled = await Promise.allSettled([
     getOpsPickupsToday(),
     getOpsUpcomingPickups(),
     getOpsUpcomingReturns(),
-    getOpsInvoiceReminders(),
+    manager ? getOpsInvoiceReminders() : Promise.resolve([]),
     getOpsCompletedBookings(),
     getOpsBlockedVehicles(),
     getOpsOnRentNow(),
@@ -51,7 +56,10 @@ async function snapshot() {
     blockedVehicles,
     onRentNow,
     timelineData,
-  ] = settled.map((r) => (r as PromiseFulfilledResult<unknown>).value)
+  ] = settled.map((r) => {
+    const value = (r as PromiseFulfilledResult<unknown>).value
+    return manager ? value : hideGuests(value)
+  })
 
   return NextResponse.json(
     { pickups, upcomingPickups, upcomingReturns, invoiceReminders, completed, blockedVehicles, onRentNow, timelineData },

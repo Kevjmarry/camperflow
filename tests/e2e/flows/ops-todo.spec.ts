@@ -62,7 +62,11 @@ test('a sent, unchecked check-in is on the To do list and opens the renter detai
   // Urgent lines (late payments, unsigned contracts) come before the rest.
   const kinds = await todo.locator('[data-testid^="ops-todo-"]').evaluateAll((els) =>
     els.map((e) => e.getAttribute('data-testid')!.replace('ops-todo-', '')).filter((k) => k !== 'empty'));
-  const order = ['late', 'contract', 'requests', 'balance_held', 'first', 'balance', 'deposit', 'checkin', 'invoice', 'refund'];
+  const order = ['late', 'contract', 'requests', 'balance_held', 'first', 'balance', 'deposit', 'checkin', 'invoice', 'deposit_back', 'refund', 'guest_reports', 'problems', 'time_off'];
+  // Staff step plans (2027-01-01): the count lines open their own page.
+  for (const [kind, path] of [['guest_reports', 'requests'], ['problems', 'problems'], ['time_off', 'team']] as const) {
+    for (const l of await todo.getByTestId(`ops-todo-${kind}`).all()) await expect(l).toHaveAttribute('href', `/${LOCALE}/staff/${path}`);
+  }
   const ranks = kinds.map((k) => order.indexOf(k));
   expect(ranks.every((r) => r >= 0)).toBe(true);
   expect([...ranks].sort((a, b) => a - b)).toEqual(ranks);

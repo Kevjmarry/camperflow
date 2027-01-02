@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { TIME_OFF_COLS, dayState, hhmm, monthDays, needsAvailability, type TimeOff } from '@/lib/staff/availability'
 import { Legend, STATE_COLORS } from './shared'
 import { hint } from '@/lib/ui/hint'
+import { useConfirm } from '@/components/ui/useConfirm'
 
 // Staff availability (177), managers only: the company rule (time off needs approval, set on the Team page), the blocks
 // waiting for approval (approve / decline with a reason) and the team calendar (people × days),
@@ -19,7 +20,9 @@ type Job = 'all' | 'cleaning' | 'mechanical'
 const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-4)', border: '1px solid rgb(var(--border))', borderRadius: '12px', minWidth: 0 }
 const muted: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: 14 }
 
-export default function TeamAvailability({ companyId, locale }: { companyId: string; locale: string }) {
+// ruleAbove (Team page, Cowork staff plan 2027-01-01): the time-off switch sits right above, so no second
+// read-only copy of the rule here (it went stale after a switch); the leftover note stays.
+export default function TeamAvailability({ companyId, locale, ruleAbove = false }: { companyId: string; locale: string; ruleAbove?: boolean }) {
   const t = useTranslations('staffAvailability')
   const tHint = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
@@ -37,6 +40,7 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
   }, [])
   const [reasons, setReasons] = useState<Record<string, string>>({})
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [confirmDialog, askConfirm] = useConfirm()
   const [loaded, setLoaded] = useState(false)
 
   const load = useCallback(async () => {
@@ -65,6 +69,11 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
   useEffect(() => { load() }, [load])
 
   const decide = async (id: string, approve: boolean) => {
+    // Staff step plans B: declining tells the person no, so ask first (approving is the usual answer).
+    if (!approve) {
+      const b = blocks.find((x) => x.id === id)
+      if (!(await askConfirm(t('team.declineConfirm', { name: b ? nameOf(b.profile_id) : '' }), { danger: true }))) return
+    }
     setBusyId(id)
     const { data } = await supabase.rpc('decide_time_off', { p_id: id, p_approve: approve, p_reason: approve ? null : (reasons[id]?.trim() || null) })
     setBusyId(null)
@@ -86,18 +95,27 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
 
   return (
     <div data-testid="avail-team-section" data-loaded={loaded ? 'true' : 'false'} className="surface page-surface" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      {confirmDialog}
       <div>
         <h2 style={{ margin: 0, fontSize: 19 }}>{t('team.title')}</h2>
         <p style={muted}>{t('team.intro')}</p>
       </div>
 
       {/* Company rule (settings audit fix 9): shown here, set on the Team page. */}
+      {ruleAbove ? (approval === false && pending.length > 0 && (
+        <p data-testid="avail-approval-leftover" style={muted}>{t('team.approvalOffLeftover', { n: pending.length })}</p>
+      )) : (
       <section id="availability-approval" data-testid="avail-approval-state" data-on={approval === null ? undefined : approval ? 'true' : 'false'} style={card}>
         <p style={{ margin: 0, fontSize: 14 }}>
           <strong>{t('team.approval')}:</strong> {approval === null ? '…' : approval ? t('team.approvalOn') : t('team.approvalOff')}{' · '}
           <a href={`/${locale}/staff/team#time-off-approval`} data-testid="avail-approval-team-link">{t('team.approvalChange')}</a>
         </p>
+        {/* Approval is off but some asked while it was on (Cowork 2027-01-01): those still wait for an answer. */}
+        {approval === false && pending.length > 0 && (
+          <p data-testid="avail-approval-leftover" style={{ ...muted, marginTop: 6 }}>{t('team.approvalOffLeftover', { n: pending.length })}</p>
+        )}
       </section>
+      )}
 
       {/* Waiting for approval */}
       <section data-testid="avail-pending" data-count={pending.length} style={card}>

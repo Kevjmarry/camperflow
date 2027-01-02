@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
+import { staffBookings, staffOpsBookings } from '@/lib/supabase/staffBookings'
 import { opsProfile, opsTimezoneRow } from '@/lib/staff/operations/opsLookups'
 import { getDemoToday } from '@/lib/helpers/demoDate'
 
@@ -20,6 +21,8 @@ export interface OpsTodayReturn {
   returnAt: string
   overdue: boolean
   checklistId: string | null
+  /** The return checklist is already started (staff step plans, 2027-01-01: "Continue return"). */
+  started: boolean
 }
 
 /** One of the signed-in person's own jobs (cleaning or mechanical) due today or earlier. */
@@ -59,15 +62,46 @@ export interface OpsTodayReport {
   createdAt: string
 }
 
+/** 245: a van problem given to me (or taken by me), planned today or earlier and not fixed. */
+export interface OpsTodayProblem {
+  id: string
+  vehicleId: string
+  vehicleName: string
+  title: string | null
+  blocking: boolean
+  plannedAt: string
+  today: boolean
+}
+
+/** Managers: things waiting for a manager's decision (Kevin 2027-01-01). */
+export interface OpsTodayNeedYou {
+  timeOff: number
+  /** Van problems that stop the van going out, with nobody fixing them. */
+  problems: number
+}
+
+/** A manager who also cleans or fixes vans (Kevin 2027-01-01): their own work in one line. */
+export interface OpsTodayMine {
+  /** Own jobs planned from today for the next 7 days. */
+  jobs: number
+  /** Own open van problems, any date. */
+  problems: number
+  /** Own time off still waiting for approval. */
+  timeOffPending: number
+}
 export interface OpsToday {
   returns: OpsTodayReturn[]
   jobs: OpsTodayJobs
   reports: OpsTodayReport[]
+  problems: OpsTodayProblem[]
+  needYou: OpsTodayNeedYou
+  mine: OpsTodayMine | null
 }
 
 const JOB_DAYS = 14
 const DAY = 86_400_000
 const NO_JOBS: OpsTodayJobs = { manager: false, cleaning: 0, mechanical: 0, unassigned: 0, urgent: false, mine: [] }
+const NO_NEED: OpsTodayNeedYou = { timeOff: 0, problems: 0 }
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null)
 
@@ -76,14 +110,14 @@ export async function getOpsToday(): Promise<OpsToday> {
   const { data: { user } } = await supabase.auth.getUser()
   const profile = user ? await opsProfile(supabase, user.id) : null
   const companyId = profile?.company_id
-  if (!companyId) return { returns: [], jobs: NO_JOBS, reports: [] }
+  if (!companyId) return { returns: [], jobs: NO_JOBS, reports: [], problems: [], needYou: NO_NEED, mine: null }
 
   const nowMs = (await getDemoToday(companyId)).getTime()
   const nowIso = new Date(nowMs).toISOString()
   const jobsSince = new Date(nowMs - JOB_DAYS * DAY).toISOString()
 
   const [returnsRes, boardRes, reportsRes, tzRow] = await Promise.all([
-    supabase.from('ops_bookings')
+    staffOpsBookings(supabase)
       .select('id, booking_number, customer_name, vehicle_name, return_at, ops_flag')
       .eq('company_id', companyId)
       .eq('operational_status', 'on_rent')
@@ -94,7 +128,7 @@ export async function getOpsToday(): Promise<OpsToday> {
     // 14 days (older, never-ticked jobs are no job for today) up to the ones due back tomorrow.
     supabase.rpc('list_job_board', { p_from: jobsSince, p_to: new Date(nowMs + DAY).toISOString() }),
     supabase.from('guest_reports')
-      .select('id, kind, details, booking_id, created_at, bookings(booking_number, customer_name, customer_phone, vehicles(name))')
+      .select('id, kind, details, booking_id, created_at')
       .eq('company_id', companyId)
       .eq('status', 'open')
       .order('created_at', { ascending: false })
@@ -112,8 +146,10 @@ export async function getOpsToday(): Promise<OpsToday> {
     : { data: [], error: null }
   if (rlError) throw rlError
   const listOf = new Map<string, string>()
+  const startedOf = new Set<string>()
   for (const ci of (returnLists ?? []) as { id: string; booking_id: string; status: string }[]) {
     if (!listOf.has(ci.booking_id) || ci.status !== 'completed') listOf.set(ci.booking_id, ci.id)
+    if (ci.status === 'in_progress') startedOf.add(ci.booking_id)
   }
 
   const returns: OpsTodayReturn[] = returnRows.map((r) => ({
@@ -124,14 +160,22 @@ export async function getOpsToday(): Promise<OpsToday> {
     returnAt: r.return_at,
     overdue: r.ops_flag === 'overdue_return',
     checklistId: listOf.get(r.id) ?? null,
+    started: startedOf.has(r.id),
   }))
 
   const jobs = await todayJobs(supabase, companyId, boardRes, nowMs, nowIso, jobsSince, tzRow.data?.company_timezone || 'UTC')
 
-  type ReportRow = { id: string; kind: OpsTodayReport['kind']; details: { urgency?: string } | null; booking_id: string; created_at: string; bookings: unknown }
-  const reports: OpsTodayReport[] = ((reportsRes.data ?? []) as ReportRow[])
+  type ReportRow = { id: string; kind: OpsTodayReport['kind']; details: { urgency?: string } | null; booking_id: string; created_at: string }
+  // 248: the booking comes from staff_bookings (no guest name or phone for staff without handovers).
+  const reportRows = (reportsRes.data ?? []) as ReportRow[]
+  const reportBookingIds = [...new Set(reportRows.map((r) => r.booking_id).filter(Boolean))]
+  const { data: reportBookings } = reportBookingIds.length
+    ? await staffBookings(supabase).select('id, booking_number, customer_name, customer_phone, vehicles(name)').in('id', reportBookingIds)
+    : { data: [] }
+  const reportBooking = new Map<string, unknown>(((reportBookings ?? []) as { id: string }[]).map((b) => [b.id, b]))
+  const reports: OpsTodayReport[] = reportRows
     .map((r) => {
-      const b = one(r.bookings as { booking_number: string | null; customer_name: string | null; customer_phone: string | null; vehicles: { name: string } | { name: string }[] | null } | null)
+      const b = one(reportBooking.get(r.booking_id) as { booking_number: string | null; customer_name: string | null; customer_phone: string | null; vehicles: { name: string } | { name: string }[] | null } | null)
       return {
         id: r.id,
         kind: r.kind,
@@ -146,7 +190,71 @@ export async function getOpsToday(): Promise<OpsToday> {
     })
     .sort((a, b) => Number(b.needsHelp) - Number(a.needsHelp))
 
-  return { returns, jobs, reports }
+  const tz = tzRow.data?.company_timezone || 'UTC'
+  const manager = profile?.role === 'admin' || profile?.can_manage === true
+  const trade = !!profile && (profile.can_clean === true || profile.can_mechanical === true || profile.is_trainee === true)
+  const [problems, needYou, mine] = await Promise.all([
+    myProblems(supabase, companyId, profile?.profile_id ?? null, nowMs, tz),
+    manager ? needsManager(supabase, companyId) : Promise.resolve(NO_NEED),
+    manager && trade && profile ? mineSummary(supabase, companyId, profile.profile_id, nowMs, tz) : Promise.resolve(null),
+  ])
+
+  return { returns, jobs, reports, problems, needYou, mine }
+}
+
+/** The "Mine" line for a manager with a trade: own jobs this coming week, own problems, own time off waiting. */
+async function mineSummary(supabase: SupabaseClient, companyId: string, profileId: string, nowMs: number, tz: string): Promise<OpsTodayMine | null> {
+  // From the start of today in the company's zone (a job planned this morning still counts).
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(nowMs))
+  const from = new Date(Date.parse(`${today}T00:00:00Z`) - 14 * 3_600_000).toISOString() // covers every zone's midnight
+  const to = new Date(nowMs + 7 * DAY).toISOString()
+  const [claims, issues, timeOff] = await Promise.all([
+    supabase.from('job_claims').select('planned_at').eq('company_id', companyId).eq('profile_id', profileId)
+      .in('status', ['active', 'needs_reply']).gte('planned_at', from).lte('planned_at', to).limit(200),
+    supabase.from('vehicle_issues').select('id', { count: 'exact', head: true })
+      .eq('company_id', companyId).eq('resolved', false).eq('assigned_profile_id', profileId),
+    supabase.from('staff_unavailability').select('id', { count: 'exact', head: true })
+      .eq('company_id', companyId).eq('profile_id', profileId).eq('status', 'pending'),
+  ])
+  if (claims.error || issues.error || timeOff.error) {
+    console.error('getOpsToday mine', claims.error?.message ?? issues.error?.message ?? timeOff.error?.message)
+    return null
+  }
+  const dayOf = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso))
+  const jobs = ((claims.data ?? []) as { planned_at: string }[]).filter((c) => dayOf(c.planned_at) >= today).length
+  return { jobs, problems: issues.count ?? 0, timeOffPending: timeOff.count ?? 0 }
+}
+
+/** 245: my own van problems planned for today or before (a failed lookup shows none). */
+async function myProblems(supabase: SupabaseClient, companyId: string, profileId: string | null, nowMs: number, tz: string): Promise<OpsTodayProblem[]> {
+  if (!profileId) return []
+  const dayOf = (iso: string | number) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso))
+  const todayDay = dayOf(nowMs)
+  const { data, error } = await supabase.from('vehicle_issues')
+    .select('id, vehicle_id, title, blocking, planned_at, vehicles(name)')
+    .eq('company_id', companyId).eq('resolved', false).eq('assigned_profile_id', profileId)
+    .order('planned_at', { ascending: true }).limit(20)
+  if (error) { console.error('getOpsToday problems', error.message); return [] }
+  type Row = { id: string; vehicle_id: string; title: string | null; blocking: boolean; planned_at: string | null; vehicles: unknown }
+  return ((data ?? []) as Row[])
+    .filter((r) => r.planned_at && dayOf(r.planned_at) <= todayDay)
+    .map((r) => ({
+      id: r.id, vehicleId: r.vehicle_id, title: r.title, blocking: r.blocking,
+      vehicleName: one(r.vehicles as { name: string } | { name: string }[] | null)?.name ?? '',
+      plannedAt: r.planned_at as string, today: dayOf(r.planned_at as string) === todayDay,
+    }))
+}
+
+/** Managers: time off waiting for approval, and blocking van problems nobody is fixing. */
+async function needsManager(supabase: SupabaseClient, companyId: string): Promise<OpsTodayNeedYou> {
+  const [timeOff, problems] = await Promise.all([
+    supabase.from('staff_unavailability').select('id', { count: 'exact', head: true }).eq('company_id', companyId).eq('status', 'pending'),
+    supabase.from('vehicle_issues').select('id', { count: 'exact', head: true })
+      .eq('company_id', companyId).eq('resolved', false).eq('blocking', true).is('assigned_profile_id', null),
+  ])
+  if (timeOff.error) console.error('getOpsToday time off', timeOff.error.message)
+  if (problems.error) console.error('getOpsToday problems count', problems.error.message)
+  return { timeOff: timeOff.count ?? 0, problems: problems.count ?? 0 }
 }
 
 type BoardJob = {
@@ -171,7 +279,7 @@ async function todayJobs(
 
   // The bookings behind the jobs (same company): is the rental over, and on which van.
   const bookingIds = [...new Set(all.map((j) => j.booking_id))]
-  const { data: bks, error: bkError } = await supabase.from('bookings')
+  const { data: bks, error: bkError } = await staffBookings(supabase)
     .select('id, vehicle_id, status').eq('company_id', companyId).in('id', bookingIds)
   if (bkError) { console.error('getOpsToday job bookings', bkError.message); return { ...NO_JOBS, manager } }
   const bookingOf = new Map(((bks ?? []) as { id: string; vehicle_id: string | null; status: string }[]).map((b) => [b.id, b]))
@@ -180,7 +288,7 @@ async function todayJobs(
   const vans = [...new Set([...bookingOf.values()].map((b) => b.vehicle_id).filter((v): v is string => !!v))]
   let later: { id: string; vehicle_id: string; pickup_at: string }[] = []
   if (vans.length) {
-    const { data, error } = await supabase.from('bookings')
+    const { data, error } = await staffBookings(supabase)
       .select('id, vehicle_id, pickup_at')
       .eq('company_id', companyId)
       .in('vehicle_id', vans)
@@ -239,7 +347,7 @@ async function olderOwnJobs(
   if (!rows.length) return
   const [{ data: lists }, { data: bks }] = await Promise.all([
     supabase.from('checklist_instances').select('id, status').eq('company_id', companyId).in('id', rows.map((r) => r.checklist_instance_id)),
-    supabase.from('bookings').select('id, booking_number, return_at, vehicles(name)').eq('company_id', companyId).in('id', rows.map((r) => r.booking_id)),
+    staffBookings(supabase).select('id, booking_number, return_at, vehicles(name)').eq('company_id', companyId).in('id', rows.map((r) => r.booking_id)),
   ])
   const statusOf = new Map(((lists ?? []) as { id: string; status: string }[]).map((l) => [l.id, l.status]))
   const bookingOf = new Map(((bks ?? []) as unknown as { id: string; booking_number: string | null; return_at: string | null; vehicles: { name: string } | { name: string }[] | null }[]).map((b) => [b.id, b]))

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { staffOpsBookings } from '@/lib/supabase/staffBookings'
 import { HANDOVER_STAGE_TYPES } from '@/lib/checklists/handoverStage'
 import { getCompanyClock, isPickupDayOver } from '@/lib/checklists/missedHandover'
 
@@ -35,8 +36,7 @@ export async function getOpsMissedHandovers(): Promise<OpsMissedHandover[]> {
 
   const clock = await getCompanyClock(supabase, companyId)
 
-  const { data, error } = await supabase
-    .from('ops_bookings')
+  const { data, error } = await staffOpsBookings(supabase)
     .select('id, booking_number, customer_name, vehicle_name, pickup_at, return_at')
     .eq('company_id', companyId)
     .in('booking_status', ['confirmed', 'on_rent'])
