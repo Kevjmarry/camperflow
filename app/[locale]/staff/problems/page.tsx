@@ -11,6 +11,7 @@ import { useTheme } from '@/contexts/ThemeContext'
 import IssueOwner, { loadIssueOwnerShared, type IssueOwnerShared } from '@/components/staff/jobs/IssueOwner'
 import FixProblem, { canFixProblem } from '@/components/staff/jobs/FixProblem'
 import type { Problem } from '@/components/staff/jobs/JobBoard'
+import WorkshopJobs from '@/components/staff/jobs/WorkshopJobs'
 
 // Problems (Cowork staff plan, Kevin 2027-01-01): every open van problem in one list, mine first,
 // then the ones nobody is fixing, then the rest. Each row says who is fixing it and when; mechanics
@@ -142,6 +143,8 @@ export default function ProblemsPage() {
             ))}
           </section>
         )}
+        {/* Workshop jobs (252): own and customers' vehicles; only when the company switched it on. */}
+        {problems && companyId && <WorkshopJobs companyId={companyId} locale={locale} shared={shared} />}
       </div>
     </PageContainer>
   )
