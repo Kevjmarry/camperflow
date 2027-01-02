@@ -5,6 +5,7 @@ import { appNow, appNowMs } from '@/lib/time/appNow'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import type { OpsOnRentRow } from '@/lib/staff/operations/getOpsOnRentNow'
 import { whatsappLink } from '@/lib/customers/whatsapp'
 import WhatsAppLink from '@/components/WhatsAppLink'
@@ -67,6 +68,7 @@ const RELATIVE_MAX_DAYS = 30
 export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
   const { locale } = useParams<{ locale: string }>()
   const t = useTranslations('staff.operations.onRentNow')
+  const th = useTranslations('hints')
   const tOps = useTranslations('staff.operations')
 
   // Both states start empty/false so SSR and the first hydration pass produce
@@ -275,6 +277,7 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
                   <Link
                     href={`/${locale}/staff/bookings/${r.id}`}
                     className="on-rent-view-inline"
+                    {...hint(th('opsViewBooking'))}
                   >
                     {t('view')}
                   </Link>
@@ -357,6 +360,7 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
                 <Link
                   href={`/${locale}/staff/bookings/${r.id}`}
                   className="on-rent-col-view"
+                  {...hint(th('opsViewBooking'))}
                   style={{ fontSize: '13px', color: 'rgb(var(--brand))', textDecoration: 'none', flexShrink: 0 }}
                 >
                   {t('view')}

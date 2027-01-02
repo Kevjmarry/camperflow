@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import type { OpsInvoiceReminder } from '@/lib/staff/operations/getOpsInvoiceReminders'
 import type { OpsWhatsAppTemplates } from '@/lib/staff/operations/getOpsWhatsAppTemplates'
 import { replaceTemplatePlaceholders } from '@/lib/whatsapp/replaceTemplatePlaceholders'
@@ -27,6 +28,7 @@ function formatDate(iso: string, locale: string): string {
 export default function OperationsInvoiceReminders({ reminders, whatsappTemplates }: Props) {
   const { locale } = useParams<{ locale: string }>()
   const t = useTranslations('staff.operations.reminders')
+  const th = useTranslations('hints')
   const [mounted, setMounted] = useState(false)
   const [visible, setVisible] = useState<OpsInvoiceReminder[]>(reminders)
   const [handling, setHandling] = useState<Set<string>>(new Set())
@@ -203,6 +205,7 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                 {/* 45 px touch tap area around the 13 px tick box; the box looks and sits the same */}
                 <label
                   data-testid="reminder-check-target"
+                  {...(isCheckable ? hint(th('opsReminderDone')) : {})}
                   style={{ padding: '16px', margin: '-16px', display: 'inline-flex', flexShrink: 0, cursor: isCheckable && !isLoading ? 'pointer' : 'default', pointerEvents: isCheckable ? 'auto' : 'none' }}
                 >
                 <input
@@ -261,7 +264,7 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                   })()}
                   {r.type === 'review_request' && !whatsappTemplates.google_review_url && (
                     // Settings audit fix 7: a link to where the review link is set (Guest messages review card).
-                    <Link href={`/${locale}/staff/settings/messages#msg-wa_review_request`} data-testid="ops-no-review-link"
+                    <Link href={`/${locale}/staff/settings/messages#msg-wa_review_request`} data-testid="ops-no-review-link" {...hint(th('opsReviewLink'))}
                       style={{ fontSize: '12px', color: 'rgb(var(--warning, 161 98 7))', flexShrink: 0, textDecoration: 'underline' }}>
                       {t('noReviewLink')}
                     </Link>
@@ -279,6 +282,7 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                   <Link
                     href={bookingHref}
                     className="ops-reminder-view"
+                    {...hint(th('opsViewBooking'))}
                     style={{ fontSize: '13px', color: 'rgb(var(--brand))', textDecoration: 'none', flexShrink: 0 }}
                   >
                     {t('view')}
@@ -306,6 +310,7 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                 key={r.id}
                 href={bookingHref}
                 className="ops-reminder-row ops-reminder-row-link"
+                {...hint(th('opsViewBooking'))}
                 data-booking={r.bookingNumber}
                 data-type={r.type}
                 style={rowStyle}

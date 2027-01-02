@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import type { OpsTodoItem } from '@/lib/staff/operations/getOpsTodo'
 import { OPS_TODO_COUNT_KINDS } from '@/lib/staff/operations/opsTodoKinds'
 
@@ -14,6 +15,7 @@ const URGENT = new Set(['late', 'contract'])
 export default function OperationsTodo({ items }: { items: OpsTodoItem[] }) {
   const { locale } = useParams<{ locale: string }>()
   const t = useTranslations('staff.operations.todo')
+  const th = useTranslations('hints')
 
   const when = (it: OpsTodoItem) => {
     if (it.kind === 'late') return t('daysLate', { count: it.daysLate ?? 0 })
@@ -44,7 +46,7 @@ export default function OperationsTodo({ items }: { items: OpsTodoItem[] }) {
             const who = [it.bookingNumber, it.customerName].filter(Boolean).join(' · ')
             return (
               <li key={it.key}>
-                <Link href={href} data-testid={`ops-todo-${it.kind}`} data-booking={it.bookingId ?? ''}
+                <Link href={href} data-testid={`ops-todo-${it.kind}`} data-booking={it.bookingId ?? ''} {...hint(th('opsTodoRow'))}
                   style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2) var(--space-4)', flexWrap: 'wrap',
                     padding: '8px var(--space-3)', background: 'rgb(var(--surface))', borderRadius: 'var(--radius)', textDecoration: 'none',
                     border: urgent ? '1.5px solid rgb(var(--danger))' : '1px solid rgb(var(--border))', minWidth: 0 }}>

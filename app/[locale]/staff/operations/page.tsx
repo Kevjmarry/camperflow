@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import OpsTileOrder from '@/components/staff/operations/OpsTileOrder'
+import { hint } from '@/lib/ui/hint'
 import PageContainer from '@/components/PageContainer'
 import OperationsInvoiceReminders from '@/components/staff/operations/OperationsInvoiceReminders'
 import OperationsNextUp from '@/components/staff/operations/OperationsNextUp'
@@ -38,7 +39,7 @@ const ALPINE_DEMO_COMPANY_ID = 'aa8c5a35-8c06-4dee-8c13-7b3523f549d2'
 
 // ── StatusChip ────────────────────────────────────────────────────────────────
 
-function StatusChip({ label, severity, href }: { label: string; severity: 'critical' | 'warning'; href?: string }) {
+function StatusChip({ label, severity, href, hintText }: { label: string; severity: 'critical' | 'warning'; href?: string; hintText?: string }) {
   const style: React.CSSProperties =
     severity === 'critical'
       ? {
@@ -72,7 +73,7 @@ function StatusChip({ label, severity, href }: { label: string; severity: 'criti
   )
   if (href) {
     return (
-      <Link href={href} style={{ textDecoration: 'none' }}>
+      <Link href={href} {...(hintText ? hint(hintText) : {})} style={{ textDecoration: 'none' }}>
         {inner}
       </Link>
     )
@@ -90,6 +91,7 @@ export default async function OperationsPage({
 }) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'staff.operations' })
+  const th = await getTranslations({ locale, namespace: 'hints' })
   // Managers get the whole page; cleaners and mechanics a short one: no To do (money, contracts),
   // no guest reminders (they hold the guest's portal link), no Check dates (prices), no booking or
   // block buttons on the calendar, and no guest names or phones.
@@ -460,7 +462,7 @@ export default async function OperationsPage({
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                       {urgentItems.map((item) => {
                         const name = item.vehicleId ? (
-                          <Link href={`/${locale}/staff/vehicles/${item.vehicleId}`} style={{ fontSize: '13px', fontWeight: 500, color: 'rgb(var(--text))', textDecoration: 'none', overflowWrap: 'anywhere' }}>
+                          <Link href={`/${locale}/staff/vehicles/${item.vehicleId}`} {...hint(th('opsVan'))} style={{ fontSize: '13px', fontWeight: 500, color: 'rgb(var(--text))', textDecoration: 'none', overflowWrap: 'anywhere' }}>
                             {item.line1}
                           </Link>
                         ) : (
@@ -469,7 +471,7 @@ export default async function OperationsPage({
                         const summary = (
                           <div className="ops-attention-chips" style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', minWidth: 0 }}>
                             {item.summary.map((chip, i) => (
-                              <StatusChip key={`${chip.label}-${i}`} label={chip.label} severity={chip.severity} href={chip.href} />
+                              <StatusChip key={`${chip.label}-${i}`} label={chip.label} severity={chip.severity} href={chip.href} hintText={th('opsAttentionTag')} />
                             ))}
                           </div>
                         )
@@ -502,7 +504,7 @@ export default async function OperationsPage({
                                 <div data-testid="ops-attention-all" style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', alignItems: 'center', marginTop: '6px' }}>
                                   {item.vehicleId && <span style={{ flexBasis: '100%' }}>{name}</span>}
                                   {item.chips.map((chip, i) => (
-                                    <StatusChip key={`${chip.label}-${i}`} label={chip.label} severity={chip.severity} href={chip.href} />
+                                    <StatusChip key={`${chip.label}-${i}`} label={chip.label} severity={chip.severity} href={chip.href} hintText={th('opsAttentionTag')} />
                                   ))}
                                 </div>
                               </details>

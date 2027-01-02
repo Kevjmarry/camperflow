@@ -464,6 +464,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                   )}
                   <Link
                     href={`/${locale}/staff/bookings/${pickup.id}`}
+                    {...hint(th('opsViewBooking'))}
                     style={{ fontSize: '13px', color: 'rgb(var(--brand))', textDecoration: 'none', marginTop: 'var(--space-1)' }}
                   >
                     {t('view')} →
@@ -551,6 +552,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                   )}
                   <Link
                     href={`/${locale}/staff/bookings/${ret.id}`}
+                    {...hint(th('opsViewBooking'))}
                     style={{ fontSize: '13px', color: 'rgb(var(--brand))', textDecoration: 'none', marginTop: 'var(--space-1)' }}
                   >
                     {t('view')} →
@@ -655,6 +657,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         )}
                         <Link
                           href={`/${locale}/staff/bookings/${p.id}`}
+                          {...hint(th('opsViewBooking'))}
                           style={{ fontSize: '12px', color: 'rgb(var(--brand))', textDecoration: 'none', marginLeft: 'auto' }}
                         >
                           {t('view')} →
@@ -746,6 +749,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         )}
                         <Link
                           href={`/${locale}/staff/bookings/${rtn.id}`}
+                          {...hint(th('opsViewBooking'))}
                           style={{ fontSize: '12px', color: 'rgb(var(--brand))', textDecoration: 'none', marginLeft: 'auto' }}
                         >
                           {t('view')} →
