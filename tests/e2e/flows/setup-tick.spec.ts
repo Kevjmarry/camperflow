@@ -130,7 +130,8 @@ test('a manager without the tick keeps the daily pages, loses the set-up pages, 
       const mine = await db.from('staff_profiles').select('email').eq('profile_id', me.profile_id).single();
       const mail = await own.from('staff_profiles').update({ email: 'e2e-253-refused@example.invalid' }).eq('profile_id', me.profile_id).select('profile_id');
       if (!mail.error) await db.from('staff_profiles').update({ email: mine.data!.email }).eq('profile_id', me.profile_id).eq('company_id', DEMO_COMPANY_ID);
-      expect(mail.error?.code ?? 'no error', 'changing the e-mail of someone with set-up rights').toBe('42501');
+      // Refused by the 253 guard (42501), or not reachable at all for this login (0 rows).
+      expect(['42501', 'no rows']).toContain(mail.error?.code ?? ((mail.data ?? []).length ? 'changed' : 'no rows'));
     }
 
     // The Team form has three roles, and only someone with set-up rights can pick Admin.

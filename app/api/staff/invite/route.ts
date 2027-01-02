@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
     // Verify the target profile exists and belongs to the same company
     const { data: targetProfile, error: targetError } = await supabase
       .from('staff_profiles')
-      .select('company_id, auth_user_id, email')
+      .select('company_id, auth_user_id, email, role, can_manage, can_setup')
       .eq('profile_id', profile_id)
       .single()
 
@@ -92,6 +92,16 @@ export async function POST(request: NextRequest) {
         { error: 'Profile belongs to a different company' },
         { status: 403 }
       )
+    }
+
+    // 253: a profile with set-up rights and no stored email would get its login from the email in
+    // this request, so only someone who has set-up rights too may invite it.
+    if (!(typeof targetProfile.email === 'string' && targetProfile.email.trim())
+        && (targetProfile.role === 'admin' || (targetProfile.can_manage === true && targetProfile.can_setup !== false))) {
+      const { data: callerCanSetup } = await supabase.rpc('current_staff_can_setup')
+      if (callerCanSetup !== true) {
+        return NextResponse.json({ error: 'Insufficient permissions to send invitations' }, { status: 403 })
+      }
     }
 
     // Use the service role client for admin operations

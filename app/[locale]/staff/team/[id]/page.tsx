@@ -600,7 +600,7 @@ export default function StaffMemberPage() {
                   </h1>
                   <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap", marginTop: 4 }}>
                     <p style={{ color: "rgb(var(--muted))", fontSize: "14px" }}>
-                      {t('roleLabel')} {member.role}
+                      {t('roleLabel')} {member.role === "admin" ? t('roles.admin') : member.can_manage ? t('roles.manager') : t('roles.staff')}
                     </p>
                     <span style={{
                       fontSize: "12px",

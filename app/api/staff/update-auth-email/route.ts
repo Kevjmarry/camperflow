@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
 
     const { data: targetProfile, error: targetError } = await supabase
       .from('staff_profiles')
-      .select('company_id, auth_user_id, role')
+      .select('company_id, auth_user_id, role, can_manage, can_setup')
       .eq('profile_id', profile_id)
       .single()
 
@@ -58,6 +58,13 @@ export async function POST(request: NextRequest) {
     // so only an admin may change an admin's email. Managers can change other staff's.
     if (targetProfile.role === 'admin' && callerProfile.role !== 'admin' && targetProfile.auth_user_id !== user.id) {
       return NextResponse.json({ error: 'admin_only' }, { status: 403 })
+    }
+    // 253: the same for anyone with set-up rights (an admin, or a manager with the set-up tick):
+    // only someone who has set-up rights too may change their login email.
+    if ((targetProfile.role === 'admin' || (targetProfile.can_manage === true && targetProfile.can_setup !== false))
+        && targetProfile.auth_user_id !== user.id) {
+      const { data: callerCanSetup } = await supabase.rpc('current_staff_can_setup')
+      if (callerCanSetup !== true) return NextResponse.json({ error: 'admin_only' }, { status: 403 })
     }
 
     if (!targetProfile.auth_user_id) {

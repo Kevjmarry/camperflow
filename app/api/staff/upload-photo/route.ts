@@ -17,11 +17,12 @@ export async function POST(request: NextRequest) {
 
     const { data: profile, error: profileError } = await supabase
       .from('staff_profiles')
-      .select('role, company_id')
+      .select('role, can_manage, company_id')
       .eq('auth_user_id', user.id).eq('active', true) /* switched-off staff can't use this (audit 2026-12-27) */
       .single();
 
-    if (profileError || !profile || profile.role !== 'admin') {
+    // Managers too (253: a Manager is role 'staff' + can_manage; before, every manager was an admin).
+    if (profileError || !profile || (profile.role !== 'admin' && profile.can_manage !== true)) {
       return NextResponse.json({ error: 'Unauthorized: Admin access required' }, { status: 403 });
     }
 
