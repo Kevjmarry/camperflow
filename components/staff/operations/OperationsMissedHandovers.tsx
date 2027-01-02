@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import type { OpsMissedHandover } from '@/lib/staff/operations/getOpsMissedHandovers'
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 export default function OperationsMissedHandovers({ rows, companyTimezone }: Props) {
   const { locale } = useParams<{ locale: string }>()
   const t = useTranslations('staff.operations.missedHandovers')
+  const th = useTranslations('hints')
 
   if (rows.length === 0) return null
 
@@ -69,6 +71,7 @@ export default function OperationsMissedHandovers({ rows, companyTimezone }: Pro
               }
               className="btn btn-primary"
               data-testid={`missed-handover-catch-up-${r.id}`}
+              {...hint(th(r.checklistInstanceId ? 'opsCatchUp' : 'opsViewBooking'))}
               style={{ whiteSpace: 'nowrap' }}
             >
               {r.checklistInstanceId ? t('catchUp') : t('openBooking')}

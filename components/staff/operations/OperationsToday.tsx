@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import WhatsAppLink from '@/components/WhatsAppLink'
+import { hint } from '@/lib/ui/hint'
 import { whatsappLink } from '@/lib/customers/whatsapp'
 import type { OpsPickup } from '@/lib/staff/operations/getOpsPickupsToday'
 import type { OpsToday } from '@/lib/staff/operations/getOpsToday'
@@ -41,6 +42,7 @@ export default async function OperationsToday({
   companyTimezone: string
 }) {
   const t = await getTranslations({ locale, namespace: 'staff.operations.today' })
+  const th = await getTranslations({ locale, namespace: 'hints' })
   const time = (iso: string) => new Intl.DateTimeFormat(locale, { timeZone: companyTimezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso))
   const day = (iso: string) => new Intl.DateTimeFormat(locale, { timeZone: companyTimezone, day: 'numeric', month: 'short' }).format(new Date(iso))
   const base = `/${locale}/staff`
@@ -111,7 +113,7 @@ export default async function OperationsToday({
         <p data-testid="ops-today-empty" style={{ margin: 0, color: 'rgb(var(--muted))' }}>
           {t('empty')}
           {/* Staff step plans (2027-01-01): a worker with an empty day is pointed at the jobs they can take. */}
-          {!manager && <> <Link href={`${base}/availability`} data-testid="ops-today-open-jobs" style={{ fontWeight: 600, color: 'rgb(var(--brand))' }}>{t('seeOpenJobs')} ›</Link></>}
+          {!manager && <> <Link href={`${base}/availability`} data-testid="ops-today-open-jobs" {...hint(th('opsOpenJobs'))} style={{ fontWeight: 600, color: 'rgb(var(--brand))' }}>{t('seeOpenJobs')} ›</Link></>}
         </p>
       ) : (
         <div>
@@ -127,7 +129,7 @@ export default async function OperationsToday({
               </div>
               <div className="ops-today-act">
                 {r.wa && <WhatsAppLink href={r.wa} size="sm" testId="ops-today-whatsapp">WhatsApp</WhatsAppLink>}
-                <Link href={r.href} className="btn btn-primary" data-testid="ops-today-go" style={{ textDecoration: 'none', minHeight: 40 }}>{r.action}</Link>
+                <Link href={r.href} className="btn btn-primary" data-testid="ops-today-go" {...hint(th('opsGo'))} style={{ textDecoration: 'none', minHeight: 40 }}>{r.action}</Link>
               </div>
             </div>
           ))}
@@ -137,12 +139,12 @@ export default async function OperationsToday({
       {(requests > 0 || officeJobs > 0 || jobCount > 0 || needYou > 0) && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-3)' }}>
           {requests > 0 && (
-            <Link href={`${base}/requests`} data-testid="ops-today-requests" style={{ fontWeight: 600, color: 'rgb(var(--brand))' }}>
+            <Link href={`${base}/requests`} data-testid="ops-today-requests" {...hint(th('opsRequests'))} style={{ fontWeight: 600, color: 'rgb(var(--brand))' }}>
               {t('requests', { count: requests })} ›
             </Link>
           )}
           {jobCount > 0 && (
-            <Link href={`${base}/availability?tab=team`} data-testid="ops-today-jobs" data-clean={jobs.cleaning} data-mech={jobs.mechanical}
+            <Link href={`${base}/availability?tab=team`} data-testid="ops-today-jobs" {...hint(th('opsTeamJobs'))} data-clean={jobs.cleaning} data-mech={jobs.mechanical}
               data-open={jobs.unassigned} data-urgent={jobs.urgent ? 'true' : 'false'}
               style={{ fontWeight: 600, color: jobs.urgent ? 'rgb(var(--danger))' : 'rgb(var(--brand))' }}>
               {[
@@ -153,7 +155,7 @@ export default async function OperationsToday({
             </Link>
           )}
           {needYou > 0 && (
-            <Link href={today.needYou.problems ? `${base}/problems` : `${base}/team`} data-testid="ops-today-need-you" data-time-off={today.needYou.timeOff} data-problems={today.needYou.problems}
+            <Link href={today.needYou.problems ? `${base}/problems` : `${base}/team`} data-testid="ops-today-need-you" {...hint(th('opsNeedYou'))} data-time-off={today.needYou.timeOff} data-problems={today.needYou.problems}
               style={{ fontWeight: 600, color: today.needYou.problems ? 'rgb(var(--danger))' : 'rgb(var(--brand))' }}>
               {[
                 today.needYou.timeOff ? t('needTimeOff', { count: today.needYou.timeOff }) : '',
@@ -162,7 +164,7 @@ export default async function OperationsToday({
             </Link>
           )}
           {officeJobs > 0 && (
-            <a href="#ops-section-todo" data-testid="ops-today-office" style={{ fontWeight: 600, color: 'rgb(var(--brand))' }}>
+            <a href="#ops-section-todo" data-testid="ops-today-office" {...hint(th('opsOffice'))} style={{ fontWeight: 600, color: 'rgb(var(--brand))' }}>
               {t('officeJobs', { count: officeJobs })} ›
             </a>
           )}
@@ -174,25 +176,25 @@ export default async function OperationsToday({
         <div data-testid="ops-today-mine" data-jobs={today.mine.jobs} data-problems={today.mine.problems} data-time-off={today.mine.timeOffPending}
           style={{ display: 'flex', gap: 'var(--space-2) var(--space-4)', flexWrap: 'wrap', alignItems: 'baseline', fontSize: '14px', borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-3)' }}>
           <strong style={{ color: 'rgb(var(--text))' }}>{t('mineTitle')}</strong>
-          <Link href={`${base}/availability?tab=mine`} data-testid="ops-today-mine-jobs" style={{ color: 'rgb(var(--brand))', fontWeight: 600 }}>
+          <Link href={`${base}/availability?tab=mine`} data-testid="ops-today-mine-jobs" {...hint(th('opsMineJobs'))} style={{ color: 'rgb(var(--brand))', fontWeight: 600 }}>
             {t('mineJobs', { count: today.mine.jobs })} ›
           </Link>
           {today.mine.problems > 0 && (
-            <Link href={`${base}/problems`} data-testid="ops-today-mine-problems" style={{ color: 'rgb(var(--brand))', fontWeight: 600 }}>
+            <Link href={`${base}/problems`} data-testid="ops-today-mine-problems" {...hint(th('opsMineProblems'))} style={{ color: 'rgb(var(--brand))', fontWeight: 600 }}>
               {t('mineProblems', { count: today.mine.problems })} ›
             </Link>
           )}
-          <Link href={`${base}/time-off`} data-testid="ops-today-mine-time-off" style={{ color: 'rgb(var(--brand))' }}>
+          <Link href={`${base}/time-off`} data-testid="ops-today-mine-time-off" {...hint(th('opsMineTimeOff'))} style={{ color: 'rgb(var(--brand))' }}>
             {today.mine.timeOffPending > 0 ? t('mineTimeOffPending', { count: today.mine.timeOffPending }) : t('mineTimeOff')} ›
           </Link>
-          <Link href={`${base}/pay`} data-testid="ops-today-mine-pay" style={{ color: 'rgb(var(--brand))' }}>{t('minePay')} ›</Link>
+          <Link href={`${base}/pay`} data-testid="ops-today-mine-pay" {...hint(th('opsMinePay'))} style={{ color: 'rgb(var(--brand))' }}>{t('minePay')} ›</Link>
         </div>
       )}
 
       <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap', fontSize: '14px' }}>
-        {handovers && <a href="#ops-section-next-up" data-testid="ops-today-tomorrow" style={{ color: 'rgb(var(--brand))' }}>{t('tomorrow', { count: tomorrow })} ›</a>}
-        <a href="#ops-section-on-rent" data-testid="ops-today-on-rent" style={{ color: 'rgb(var(--brand))' }}>{t('onRent', { count: onRent })} ›</a>
-        <a href="#ops-section-timeline" data-testid="ops-today-calendar" style={{ color: 'rgb(var(--brand))' }}>{t('calendar')} ›</a>
+        {handovers && <a href="#ops-section-next-up" data-testid="ops-today-tomorrow" {...hint(th('opsTomorrow'))} style={{ color: 'rgb(var(--brand))' }}>{t('tomorrow', { count: tomorrow })} ›</a>}
+        <a href="#ops-section-on-rent" data-testid="ops-today-on-rent" {...hint(th('opsOnRent'))} style={{ color: 'rgb(var(--brand))' }}>{t('onRent', { count: onRent })} ›</a>
+        <a href="#ops-section-timeline" data-testid="ops-today-calendar" {...hint(th('opsCalendar'))} style={{ color: 'rgb(var(--brand))' }}>{t('calendar')} ›</a>
       </div>
     </section>
   )
