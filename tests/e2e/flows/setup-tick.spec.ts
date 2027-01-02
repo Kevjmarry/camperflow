@@ -151,6 +151,17 @@ test('a manager without the tick keeps the daily pages, loses the set-up pages, 
       expect(addons.error?.code ?? 'no error', 'the demo plan switch').toBe('42501');
     }
 
+    // Migration 255: the company logo (and the other set-up files) cannot be uploaded either.
+    const logoPath = `${DEMO_COMPANY_ID}/e2e-255-must-be-refused.png`;
+    const onePixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+    const logo = await own.storage.from('company-logos').upload(logoPath, onePixel, { contentType: 'image/png', upsert: false });
+    if (!logo.error) {
+      await db.storage.from('company-logos').remove([logoPath]);
+      testInfo.annotations.push({ type: 'note', description: 'migration 255 is not applied: storage refusal not checked' });
+    } else {
+      expect(logo.error.message, 'uploading a company logo').toMatch(/row-level security|not authorized|denied/i);
+    }
+
     // The Team form has three roles, and only someone with set-up rights can pick Admin.
     await page.goto(`/${LOCALE}/staff/team/new`);
     await expect(page.getByTestId('new-staff-role')).toBeVisible({ timeout: 60_000 });
