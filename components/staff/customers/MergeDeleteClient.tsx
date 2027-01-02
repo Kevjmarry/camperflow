@@ -75,7 +75,7 @@ export default function MergeDeleteClient({ locale, companyId, customerId, name,
         <ul data-testid="customer-merge-options" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
           {matches.map((o) => (
             <li key={o.id}>
-              <button type="button" className="btn btn-secondary" data-testid={`customer-merge-pick-${o.id}`} onClick={() => setInto(o)}
+              <button type="button" className="btn btn-secondary" data-testid={`customer-merge-pick-${o.id}`} {...hint(tHint('cuMergePick'))} onClick={() => setInto(o)}
                 style={{ width: '100%', textAlign: 'left', justifyContent: 'flex-start', fontSize: 14 }}>
                 <strong>{clean(o.full_name) || '—'}</strong>
                 <span style={{ color: 'rgb(var(--muted))', marginLeft: 8, overflowWrap: 'anywhere' }}>{[o.email, o.phone].filter(Boolean).join(' · ')}</span>

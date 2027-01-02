@@ -105,7 +105,7 @@ export default function CancellationScaleSettings({ companyId, isAdmin }: { comp
               </label>
             )}
             <button type="button" className="btn btn-secondary" disabled={disabled} aria-label={t('remove')} style={{ minHeight: 44 }}
-              onClick={() => { setRows((rs) => rs.filter((_, j) => j !== i)); setMsg(null) }} data-testid="cancel-remove">✕</button>
+              onClick={() => { setRows((rs) => rs.filter((_, j) => j !== i)); setMsg(null) }} data-testid="cancel-remove" {...hint(tHint('stCancelRowRemove'))}>✕</button>
           </div>
         ))}
         {isAdmin && (

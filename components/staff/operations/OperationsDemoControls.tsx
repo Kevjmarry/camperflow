@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 
 type DryRunResult = {
   dryRun: true
@@ -41,6 +42,7 @@ const TOUR: { title: string; hint: string; href?: string; section?: string }[] =
 
 export default function OperationsDemoControls() {
   const locale = useLocale()
+  const th = useTranslations('hints')
   const [tourOpen, setTourOpen] = useState(false)
   const tourRef = useRef<HTMLDivElement>(null)
   const [screenshotMode, setScreenshotMode] = useState(false)
@@ -266,6 +268,7 @@ export default function OperationsDemoControls() {
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
               <button
                 onClick={handleReset}
+                {...hint(th('opDemoReset'))}
                 disabled={resetting || confirming}
                 title="Reset demo data"
                 style={{
@@ -341,6 +344,7 @@ export default function OperationsDemoControls() {
                       </span>
                       <button
                         onClick={handleConfirm}
+                        {...hint(th('opDemoRestore'))}
                         disabled={confirming}
                         style={{
                           fontSize: '12px',
@@ -364,6 +368,7 @@ export default function OperationsDemoControls() {
                       </span>
                       <button
                         onClick={handleConfirm}
+                        {...hint(th('opDemoRestore'))}
                         disabled={confirming}
                         style={{
                           fontSize: '12px',

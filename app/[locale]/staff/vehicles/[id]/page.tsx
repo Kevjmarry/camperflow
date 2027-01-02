@@ -5,6 +5,7 @@ import { use, useEffect, useState } from "react";
 import { appNow } from '@/lib/time/appNow'
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { hint } from '@/lib/ui/hint'
 import { useTranslations } from "next-intl";
 import VehicleIcalExport from "@/components/staff/VehicleIcalExport";
 import VehicleAttention from "@/components/staff/VehicleAttention";
@@ -173,6 +174,7 @@ export default function VehicleDetailPage({
   const router = useRouter();
   const supabase = createClient();
   const t = useTranslations("vehicleDetail");
+  const th = useTranslations('hints');
   const tSlug = useTranslations("vehicleDetail.compliance.systemTypes");
   const tCal = useTranslations("vehicleDetail.vehicleCalendar");
 
@@ -908,7 +910,7 @@ export default function VehicleDetailPage({
                             </div>
                           )}
                           {issue.checklistInstanceId && (
-                            <Link href={`/${locale}/staff/checklists/${issue.checklistInstanceId}`} style={{ fontSize: "11px", color: "rgb(var(--brand))" }}>
+                            <Link {...hint(th('vnIssueChecklist'))} href={`/${locale}/staff/checklists/${issue.checklistInstanceId}`} style={{ fontSize: "11px", color: "rgb(var(--brand))" }}>
                               {t("issues.viewChecklist")}
                             </Link>
                           )}
@@ -985,7 +987,7 @@ export default function VehicleDetailPage({
                         </div>
                       </div>
                       <Link
-                        href={`/${locale}/staff/checklists/${checklist.id}?from=vehicle&vehicleId=${vehicle.id}`}
+                        href={`/${locale}/staff/checklists/${checklist.id}?from=vehicle&vehicleId=${vehicle.id}`} {...hint(th('vnChecklistOpen'))}
                         className="btn btn-secondary"
                         style={{ fontSize: "14px", padding: "var(--space-2) var(--space-4)", minHeight: "36px" }}
                       >
@@ -999,7 +1001,7 @@ export default function VehicleDetailPage({
 
             {/* Usability PR 5: the van's specs fold away; daily work comes first. */}
             <details className="vehicle-specs" data-testid="vehicle-specs">
-              <summary data-testid="vehicle-specs-summary" style={{ cursor: "pointer", fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", padding: "var(--space-2) 0" }}>
+              <summary data-testid="vehicle-specs-summary" {...hint(th('vnSpecsFold'))} style={{ cursor: "pointer", fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", padding: "var(--space-2) 0" }}>
                 {t("specsFold")}
               </summary>
               <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)", marginTop: "var(--space-3)" }}>
@@ -1131,7 +1133,7 @@ export default function VehicleDetailPage({
                   <button
                     className="btn btn-secondary"
                     style={{ fontSize: "13px", padding: "6px 14px" }}
-                    onClick={() => setShowAddModal(true)}
+                    onClick={() => setShowAddModal(true)} {...hint(th('vnComplianceAdd'))}
                   >
                     {t("compliance.addButton")}
                   </button>
@@ -1263,7 +1265,7 @@ export default function VehicleDetailPage({
                             <button
                               className="btn btn-secondary"
                               style={{ fontSize: "12px", padding: "4px 10px" }}
-                              onClick={() => setEditingRow(row)}
+                              onClick={() => setEditingRow(row)} {...hint(th('vnComplianceEdit'))}
                             >
                               {t("compliance.table.editButton")}
                             </button>

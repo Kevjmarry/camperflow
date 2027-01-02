@@ -7,6 +7,7 @@ import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import PageContainer from '@/components/PageContainer';
+import { hint } from '@/lib/ui/hint';
 import { isHandoverStage } from '@/lib/checklists/handoverStage';
 
 // Vehicle condition (was "Checklists", Kevin 2026-12-07; redesign Kevin #6 2026-12-08): one card per
@@ -48,6 +49,7 @@ export default function VehicleConditionPage() {
   const params = useParams();
   const locale = params.locale as string;
   const t = useTranslations('staff.checklistsPage');
+  const th = useTranslations('hints');
 
   const [loading, setLoading] = useState(true);
   const [canManage, setCanManage] = useState(false);
@@ -297,7 +299,7 @@ export default function VehicleConditionPage() {
                 )}
               </div>
               {canManage && (
-                <Link href={`/${locale}/staff/checklists/templates`} className="btn btn-secondary" data-testid="condition-templates">
+                <Link href={`/${locale}/staff/checklists/templates`} className="btn btn-secondary" data-testid="condition-templates" {...hint(th('clTemplates'))}>
                   {t('condition.templates')}
                 </Link>
               )}
@@ -308,13 +310,13 @@ export default function VehicleConditionPage() {
                 <h2 style={{ fontSize: '18px', fontWeight: 600, margin: 0 }}>{t('condition.todoNow')}</h2>
                 {nothingNow && <p data-testid="condition-todo-now-empty" style={{ ...small, margin: 0, color: 'rgb(var(--success))' }}>{t('condition.todoNowEmpty')}</p>}
                 {nowChecks.map((k) => (
-                  <Link key={k.id} href={checkHref(k.id)} style={rowLink} data-testid={`condition-now-check-${k.id}`}>
+                  <Link key={k.id} href={checkHref(k.id)} style={rowLink} data-testid={`condition-now-check-${k.id}`} {...hint(th('clCheckOpen'))}>
                     <span><strong>{k.van}</strong> · {typeLabel(k)}{k.booking_number ? <span style={small}> · {k.booking_number}</span> : null}</span>
                     <span style={small}>{fmt(k.due_at)} · {statusLabel(k.status)}</span>
                   </Link>
                 ))}
                 {nowIssues.map((i) => (
-                  <Link key={i.id} href={i.href ?? issueHref(i.checklist_instance_id)} style={rowLink} data-testid={`condition-now-issue-${i.id}`}>
+                  <Link key={i.id} href={i.href ?? issueHref(i.checklist_instance_id)} style={rowLink} data-testid={`condition-now-issue-${i.id}`} {...hint(th('clIssueOpen'))}>
                     <span style={{ display: 'flex', gap: 6, alignItems: 'baseline', minWidth: 0 }}>
                       {i.severity && (
                         <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: `rgb(${SEV_COLOR[i.severity]})` }}>{t(`severity.${i.severity}`)}</span>
@@ -341,7 +343,7 @@ export default function VehicleConditionPage() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)', alignItems: 'baseline' }}>
                       <div>
                         {c.id === NO_VEHICLE ? <strong>{c.name}</strong> : (
-                          <Link href={`/${locale}/staff/vehicles/${c.id}`} style={{ fontWeight: 600, color: 'rgb(var(--text))', textDecoration: 'none' }}>{c.name}</Link>
+                          <Link href={`/${locale}/staff/vehicles/${c.id}`} {...hint(th('opsVan'))} style={{ fontWeight: 600, color: 'rgb(var(--text))', textDecoration: 'none' }}>{c.name}</Link>
                         )}
                         {c.plate && <span style={{ ...small, marginLeft: 6 }}>{c.plate}</span>}
                       </div>
@@ -353,7 +355,7 @@ export default function VehicleConditionPage() {
                     {c.issues.length > 0 && (
                       <div data-testid="condition-issues">
                         {c.issues.map((i) => (
-                          <Link key={i.id} href={i.href ?? issueHref(i.checklist_instance_id)} style={rowLink} data-testid={`condition-issue-${i.id}`}>
+                          <Link key={i.id} href={i.href ?? issueHref(i.checklist_instance_id)} style={rowLink} data-testid={`condition-issue-${i.id}`} {...hint(th('clIssueOpen'))}>
                             <span style={{ display: 'flex', gap: 6, alignItems: 'baseline', minWidth: 0 }}>
                               {i.severity && (
                                 <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: `rgb(${SEV_COLOR[i.severity]})` }}>{t(`severity.${i.severity}`)}</span>
@@ -372,7 +374,7 @@ export default function VehicleConditionPage() {
                       <div data-testid="condition-todo">
                         <div style={{ ...small, fontWeight: 600, marginBottom: 2 }}>{t('condition.dueNow')}</div>
                         {c.todo.map((k) => (
-                          <Link key={k.id} href={checkHref(k.id)} style={rowLink} data-testid={`condition-check-${k.id}`}>
+                          <Link key={k.id} href={checkHref(k.id)} style={rowLink} data-testid={`condition-check-${k.id}`} {...hint(th('clCheckOpen'))}>
                             <span>{typeLabel(k)}{k.booking_number ? <span style={small}> · {k.booking_number}</span> : null}</span>
                             <span style={small}>{fmt(k.due_at)} · {statusLabel(k.status)}</span>
                           </Link>
@@ -389,7 +391,7 @@ export default function VehicleConditionPage() {
                           {t('condition.latest')} · {c.latest.booking_number ?? '—'}{c.latest.customer_name ? ` · ${c.latest.customer_name}` : ''}
                         </div>
                         {c.latest.checks.map((k) => (
-                          <Link key={k.id} href={checkHref(k.id)} style={rowLink} data-testid={`condition-done-${k.id}`}>
+                          <Link key={k.id} href={checkHref(k.id)} style={rowLink} data-testid={`condition-done-${k.id}`} {...hint(th('clCheckDone'))}>
                             <span>{typeLabel(k)}</span>
                             <span style={small}>{fmt(k.completed_at)}{k.completed_by ? ` · ${t('condition.by', { name: k.completed_by })}` : ''}</span>
                           </Link>
@@ -401,7 +403,7 @@ export default function VehicleConditionPage() {
                       <div data-testid={`condition-season-${c.id}`}>
                         <div style={{ ...small, fontWeight: 600, marginBottom: 2 }}>{t('condition.season')}</div>
                         {c.season.map((x) => (
-                          <Link key={x.key} data-testid={`condition-season-row-${x.key}`} data-status={x.status}
+                          <Link key={x.key} data-testid={`condition-season-row-${x.key}`} data-status={x.status} {...hint(th('clSeasonRow'))}
                             href={x.instance_id ? checkHref(x.instance_id) : `/${locale}/staff/vehicles/${x.vehicle_id}`} style={rowLink}>
                             <span>{seasonLabel(x)}</span>
                             <span style={{ ...small, color: x.status === 'completed' ? 'rgb(var(--success))' : 'rgb(var(--muted))' }}>
@@ -420,7 +422,7 @@ export default function VehicleConditionPage() {
                           <div key={g.booking_id} data-testid={`condition-history-${g.booking_id}`} style={{ marginTop: 'var(--space-2)' }}>
                             <div style={{ ...small, fontWeight: 600 }}>{g.booking_number ?? '—'}{g.customer_name ? ` · ${g.customer_name}` : ''} · {fmt(g.at)}</div>
                             {g.checks.map((k) => (
-                              <Link key={k.id} href={checkHref(k.id)} style={rowLink}>
+                              <Link key={k.id} href={checkHref(k.id)} style={rowLink} {...hint(th('clCheckDone'))}>
                                 <span>{typeLabel(k)}</span>
                                 <span style={small}>{fmt(k.completed_at)}{k.completed_by ? ` · ${t('condition.by', { name: k.completed_by })}` : ''}</span>
                               </Link>

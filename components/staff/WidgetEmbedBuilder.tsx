@@ -176,7 +176,7 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
             <button type="button" className="btn" style={small} data-testid="embed-copy-code" {...hint(tHint('embedCopyCode'))} onClick={() => copy('code', code)}>
               {copied === 'code' ? t('copied') : t('copy')}
             </button>
-            <a className="btn" style={small} href={mailto} data-testid="embed-email">{t('emailDeveloper')}</a>
+            <a className="btn" style={small} href={mailto} data-testid="embed-email" {...hint(tHint('stEmbedEmailDev'))}>{t('emailDeveloper')}</a>
           </div>
         )}
       </div>
@@ -187,11 +187,11 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
         <div style={{ ...row, marginBottom: 'var(--space-2)' }}>
           <label style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 2 }}>
             {t('datesFrom')}
-            <input type="date" className="input" value={from} disabled={!enabled} data-testid="embed-from" onChange={(e) => setFrom(e.target.value)} />
+            <input type="date" className="input" value={from} disabled={!enabled} data-testid="embed-from" data-date-range="embed" onChange={(e) => setFrom(e.target.value)} />
           </label>
           <label style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 2 }}>
             {t('datesTo')}
-            <input type="date" className="input" value={to} min={from || undefined} disabled={!enabled} data-testid="embed-to" onChange={(e) => setTo(e.target.value)} />
+            <input type="date" className="input" value={to} min={from || undefined} disabled={!enabled} data-testid="embed-to" data-date-range="embed" onChange={(e) => setTo(e.target.value)} />
           </label>
           <span className="helper-text" style={{ flex: '1 1 200px' }}>{t('datesHelp')}</span>
         </div>
@@ -204,7 +204,7 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
               <button type="button" className="btn" style={small} data-testid="embed-copy-link" {...hint(tHint('embedCopyLink'))} onClick={() => copy('link', link)}>
                 {copied === 'link' ? t('copied') : t('copy')}
               </button>
-              <a className="btn" style={small} href={link} target="_blank" rel="noopener noreferrer" data-testid="embed-open-link">{t('open')}</a>
+              <a className="btn" style={small} href={link} target="_blank" rel="noopener noreferrer" data-testid="embed-open-link" {...hint(tHint('stEmbedOpenLink'))}>{t('open')}</a>
             </>
           )}
         </div>

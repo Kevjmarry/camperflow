@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 // share one answer for 15 seconds. Only a signed-in answer is kept (a failed or empty one is asked
 // again); the profile is kept per user id, and any sign-in / sign-out / user change starts afresh.
 
-export type StaffMeRow = { profile_id: string | null; company_id: string | null; role: string | null; can_manage: boolean | null; can_mechanical?: boolean | null }
+export type StaffMeRow = { profile_id: string | null; company_id: string | null; role: string | null; can_manage: boolean | null; can_mechanical?: boolean | null; can_setup?: boolean | null }
 type UserResult = { data: { user: User | null }; error: unknown }
 type ProfileResult = { data: StaffMeRow | null; error: unknown }
 
@@ -45,12 +45,12 @@ export function getUserShared(): Promise<UserResult> {
   return answer
 }
 
-/** This user's staff profile (profile_id, company_id, role, can_manage, can_mechanical), shared; maybeSingle() result shape. */
+/** This user's staff profile (profile_id, company_id, role, can_manage, can_mechanical, can_setup), shared; maybeSingle() result shape. */
 export function getStaffProfileShared(userId: string): Promise<ProfileResult> {
   listen()
   if (profileShared && profileShared.userId === userId && Date.now() - profileShared.at < KEEP_MS) return profileShared.answer
   // Awaited once inside: a query builder runs again on every .then().
-  const answer = (async () => (await createClient().from('staff_profiles').select('profile_id, company_id, role, can_manage, can_mechanical')
+  const answer = (async () => (await createClient().from('staff_profiles').select('profile_id, company_id, role, can_manage, can_mechanical, can_setup')
     .eq('auth_user_id', userId).maybeSingle()) as unknown as ProfileResult)()
   const entry = { at: Date.now(), userId, answer }
   profileShared = entry

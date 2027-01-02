@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { appNowMs } from '@/lib/time/appNow'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import type { OpsReturn } from '@/lib/staff/operations/getOpsReturnsToday'
 
 interface Props {
@@ -53,6 +54,7 @@ function getUrgencyStyle(returnAt: string): React.CSSProperties {
 export default function OperationsReturns({ returns, quiet, companyTimezone }: Props) {
   const { locale } = useParams<{ locale: string }>()
   const t = useTranslations('staff.operations')
+  const th = useTranslations('hints')
 
   const countdownLabels = {
     today: t('countdown.today'),
@@ -166,6 +168,7 @@ export default function OperationsReturns({ returns, quiet, companyTimezone }: P
                 </span>
                 <Link
                   href={`/${locale}/staff/bookings/${r.id}`}
+                  {...hint(th('opsViewBooking'))}
                   style={{ fontSize: '13px', color: 'rgb(var(--brand))', textDecoration: 'none' }}
                 >
                   {t('returns.view')}

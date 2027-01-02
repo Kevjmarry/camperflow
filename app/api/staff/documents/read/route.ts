@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { IMPORT_LIMITS, extractText } from '@/lib/onboarding/extractText';
 import { extractSettings, importConfigured, mergeSources } from '@/lib/onboarding/extractSettings';
 import { DOCS_BUCKET, DOC_MAX_READ, WEBSITE_SUFFIX } from '@/lib/onboarding/documents';
+import { profileCanSetup } from '@/lib/staff/setupPaths';
 
 // "Your documents" (migration 168), setup step 1: reads the company's stored documents and answers
 // with suggested settings, each with the sentence it came from. Managers and admins only. The files
@@ -24,10 +25,10 @@ export async function POST(request: NextRequest) {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('company_id, role, can_manage, active')
+    .select('company_id, role, can_manage, can_setup, active')
     .eq('auth_user_id', user.id)
     .maybeSingle();
-  if (!profile || profile.active === false || (profile.role !== 'admin' && !profile.can_manage)) {
+  if (!profile || profile.active === false || !profileCanSetup(profile) /* 254: set-up rights */) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
   const companyId = profile.company_id as string;

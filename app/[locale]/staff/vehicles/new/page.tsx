@@ -4,6 +4,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
+import { hint } from '@/lib/ui/hint'
 import PageContainer from '@/components/PageContainer';
 import BackLink from '@/components/staff/BackLink';
 import { createClient } from '@/lib/supabase/client';
@@ -24,6 +25,7 @@ export default function NewVehiclePage() {
   const router = useRouter();
   const supabase = createClient();
   const t = useTranslations('staff.vehicles.new');
+  const th = useTranslations('hints');
 
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -290,7 +292,7 @@ export default function NewVehiclePage() {
           {overLimit && (
             <div style={{ padding: 'var(--space-4)', background: 'rgb(var(--warning) / 0.1)', border: '1px solid rgb(var(--warning) / 0.3)', borderRadius: 'var(--radius)', color: 'rgb(var(--warning))', fontSize: '14px' }}>
               {t('error.overLimit')}{' '}
-              <Link href={`/${locale}/staff/settings/billing`} style={{ color: 'inherit', textDecoration: 'underline' }}>{t('error.upgradePlan')}</Link>
+              <Link {...hint(th('vnUpgradePlan'))} href={`/${locale}/staff/settings/billing`} style={{ color: 'inherit', textDecoration: 'underline' }}>{t('error.upgradePlan')}</Link>
             </div>
           )}
 
@@ -298,7 +300,7 @@ export default function NewVehiclePage() {
             <div style={{ padding: 'var(--space-4)', background: 'rgb(var(--error) / 0.1)', border: '1px solid rgb(var(--error) / 0.3)', borderRadius: 'var(--radius)', color: 'rgb(var(--error))', fontSize: '14px' }}>
               {error}
               {limitReached && (
-                <> <Link href={`/${locale}/staff/settings/billing`} style={{ color: 'inherit', textDecoration: 'underline' }}>{t('error.upgradePlan')}</Link></>
+                <> <Link {...hint(th('vnUpgradePlan'))} href={`/${locale}/staff/settings/billing`} style={{ color: 'inherit', textDecoration: 'underline' }}>{t('error.upgradePlan')}</Link></>
               )}
             </div>
           )}

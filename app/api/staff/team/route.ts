@@ -84,6 +84,8 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (insertError) {
+      // 253: the database refuses an admin added by someone without set-up rights.
+      if (insertError.code === '42501') return NextResponse.json({ error: 'not_allowed' }, { status: 403 })
       return NextResponse.json({ error: insertError.message }, { status: 500 })
     }
 

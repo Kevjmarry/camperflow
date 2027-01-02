@@ -140,7 +140,7 @@ export default function BookingSites({ bookingId, companyId, canManage = false, 
           {saved.fee != null && saved.fee > 0 && <> · {t('fee', { fee: money(saved.fee) })}</>}
         </div>
         {!editing && sites.length > 0 && (
-          <button type="button" className="btn btn-secondary" data-testid="booking-sites-edit" onClick={() => setEditing(true)}>{t('change')}</button>
+          <button type="button" className="btn btn-secondary" data-testid="booking-sites-edit" {...hint(tHint('bkSitesChange'))} onClick={() => setEditing(true)}>{t('change')}</button>
         )}
       </div>
       {vanElsewhere && (

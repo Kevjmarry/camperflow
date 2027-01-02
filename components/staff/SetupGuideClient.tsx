@@ -93,7 +93,7 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
             <strong>{t(`steps.${l.key}.title`)}</strong>
             <p style={muted}>{t('lockedReason', { addon: t(`addons.${l.addon}.name`) })}</p>
           </div>
-          <Link href={`/${locale}/staff/settings/billing#your-plan-addons`} className="btn btn-secondary" data-testid={`guide-locked-open-${l.key}`} style={{ ...small, textDecoration: 'none' }}>{t('lockedOpen')}</Link>
+          <Link href={`/${locale}/staff/settings/billing#your-plan-addons`} className="btn btn-secondary" data-testid={`guide-locked-open-${l.key}`} {...hint(tHint('stPlanAddonsLink'))} style={{ ...small, textDecoration: 'none' }}>{t('lockedOpen')}</Link>
         </div>
       ))}
     </section>
@@ -117,8 +117,8 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
             <strong>{t(`steps.${s.key}.title`)}</strong>
             <div>{meta(s)}</div>
           </div>
-          <Link href={guideHref(s)} className="btn btn-primary" data-testid={`guide-open-${s.key}`} style={{ ...small, textDecoration: 'none' }}>{t('open')}</Link>
-          <button type="button" className="btn btn-secondary" disabled={busy} data-testid={`guide-unskip-${s.key}`} onClick={() => unskip(s.key)} style={small}>{t('backToList')}</button>
+          <Link href={guideHref(s)} className="btn btn-primary" data-testid={`guide-open-${s.key}`} {...hint(tHint('stSetupOpen'))} style={{ ...small, textDecoration: 'none' }}>{t('open')}</Link>
+          <button type="button" className="btn btn-secondary" disabled={busy} data-testid={`guide-unskip-${s.key}`} {...hint(tHint('stSetupUnskip'))} onClick={() => unskip(s.key)} style={small}>{t('backToList')}</button>
         </div>
       ))}
     </section>
@@ -170,7 +170,7 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
                 </>
               )}
               <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-                <Link href={guideHref(s)} className="btn btn-primary" data-testid={`guide-open-${s.key}`} style={{ ...small, textDecoration: 'none' }}>{t('open')}</Link>
+                <Link href={guideHref(s)} className="btn btn-primary" data-testid={`guide-open-${s.key}`} {...hint(tHint('stSetupOpen'))} style={{ ...small, textDecoration: 'none' }}>{t('open')}</Link>
                 {s.manual && (
                   <button {...hint(tHint('setupMarkDone'))} type="button" className="btn btn-secondary" disabled={busy} data-testid={`guide-done-${s.key}`} onClick={() => markDone(s.key)} style={small}>{t('markDone')}</button>
                 )}
@@ -194,9 +194,9 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
               <li key={s.key} data-testid={`guide-done-item-${s.key}`} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', fontSize: 14, flexWrap: 'wrap' }}>
                 <span aria-hidden style={{ color: 'rgb(var(--success))', fontWeight: 700 }}>✓</span>
                 <span style={{ flex: 1 }}>{t(`steps.${s.key}.title`)}</span>
-                <Link href={guideHref(s)} style={{ color: 'rgb(var(--brand))' }}>{t('change')}</Link>
+                <Link href={guideHref(s)} {...hint(tHint('stSetupOpen'))} style={{ color: 'rgb(var(--brand))' }}>{t('change')}</Link>
                 {(s.manual || (s.canMarkDone && !s.autoDone && state.done.includes(s.key))) && (
-                  <button type="button" disabled={busy} data-testid={`guide-undo-${s.key}`} onClick={() => undoDone(s.key)}
+                  <button type="button" disabled={busy} data-testid={`guide-undo-${s.key}`} {...hint(tHint('stSetupUndo'))} onClick={() => undoDone(s.key)}
                     style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'rgb(var(--muted))', fontSize: 13 }}>{t('undo')}</button>
                 )}
               </li>

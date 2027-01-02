@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import { createClient } from '@/lib/supabase/client'
 import { useCanManage } from '@/components/staff/useCanManage'
 
@@ -20,6 +21,7 @@ interface PayRow {
 
 export default function MoneyToDo({ today }: { today?: string }) {
   const t = useTranslations('reports.moneyToDo')
+  const th = useTranslations('hints')
   const locale = useLocale()
   const canManage = useCanManage()
   const supabase = useMemo(() => createClient(), [])
@@ -76,7 +78,7 @@ export default function MoneyToDo({ today }: { today?: string }) {
               <ul style={{ margin: 'var(--space-2) 0 0', paddingLeft: '1.2em', display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }}>
                 {list.slice(0, 50).map((i) => (
                   <li key={i.key}>
-                    <Link href={`/${locale}/staff/bookings/${i.bookingId}#booking-payments`} style={{ color: 'rgb(var(--brand))' }}>
+                    <Link href={`/${locale}/staff/bookings/${i.bookingId}#booking-payments`} {...hint(th('stMoneyBooking'))} style={{ color: 'rgb(var(--brand))' }}>
                       {i.bookingNumber ?? '—'}
                     </Link>
                     {i.customer ? ` · ${i.customer}` : ''}{i.payment ? ` · ${i.payment}` : ''}

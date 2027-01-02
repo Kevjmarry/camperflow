@@ -514,7 +514,7 @@ export default function PricingPage() {
                           </div>
                           {seasonForm.ranges.length > 1 && (
                             <div>
-                              <button type="button" className="btn btn-secondary" data-testid={`season-range-remove-${i}`}
+                              <button type="button" className="btn btn-secondary" data-testid={`season-range-remove-${i}`} {...hint(tHint('stSeasonRangeRemove'))}
                                 onClick={() => setSeasonForm({ ...seasonForm, ranges: seasonForm.ranges.filter((_, j) => j !== i) })}>
                                 {t("seasons.removeRange")}
                               </button>
@@ -557,7 +557,7 @@ export default function PricingPage() {
                 {/* Every season is a price column below; point to the Seasons tab while there are none. */}
                 <p data-testid="prices-seasons-hint" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>
                   {seasons.length === 0 ? t("prices.noSeasonsYet") : t("prices.seasonRows", { n: seasons.length })}{" "}
-                  <button type="button" data-testid="prices-open-seasons" onClick={() => openTab("seasons")}
+                  <button type="button" data-testid="prices-open-seasons" {...hint(tHint('stPricesOpenSeasons'))} onClick={() => openTab("seasons")}
                     style={{ background: "none", border: "none", padding: 0, color: "rgb(var(--primary))", cursor: "pointer", textDecoration: "underline", font: "inherit" }}>
                     {seasons.length === 0 ? t("prices.createSeason") : t("prices.editSeasons")}
                   </button>

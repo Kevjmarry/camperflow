@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import { useConfirm } from '@/components/ui/useConfirm'
 import { createClient } from '@/lib/supabase/client'
 import { appNowMs } from '@/lib/time/appNow'
@@ -50,6 +51,7 @@ const DAY = 86_400_000
 
 export default function JobBoard({ locale, view = 'mine' }: { locale: string; view?: JobView }) {
   const t = useTranslations('staffJobs')
+  const th = useTranslations('hints')
   // Times in the company's zone, like Operations (not the phone's).
   const tz = useTheme().company?.company_timezone || undefined
   const toLocalInput = (ms: number) => zonedInput(ms, tz)
@@ -277,7 +279,7 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
               <strong>{typeLabel(j)}</strong> · {van(j)} <span style={muted}>· {windowText(j)} · <span data-testid="jobs-people">{peopleText}</span></span>
             </span>
             {canAssign && (
-              <button type="button" className="btn" style={{ padding: '4px 12px', fontSize: 13 }} data-testid="jobs-assign-open" aria-expanded={isOpen}
+              <button type="button" className="btn" style={{ padding: '4px 12px', fontSize: 13 }} data-testid="jobs-assign-open" {...hint(th('tmAssignOpen'))} aria-expanded={isOpen}
                 onClick={() => setAssignOpen(isOpen ? null : j.instance_id)}>{t('assignButton')}</button>
             )}
           </div>
@@ -293,7 +295,7 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
             <input type="datetime-local" className="input" aria-label={t('whenLabel')} data-testid="jobs-when"
               min={min} max={max} value={value}
               onChange={(e) => setPicked((all) => ({ ...all, [j.instance_id]: e.target.value }))} style={{ maxWidth: 230 }} />
-            <button type="button" className="btn btn-primary" disabled={busy === j.instance_id} data-testid="jobs-claim"
+            <button type="button" className="btn btn-primary" disabled={busy === j.instance_id} data-testid="jobs-claim" {...hint(th('tmClaim'))}
               data-earlier={earlier ? 'true' : 'false'} onClick={() => claim(j)}>
               {earlier ? t('claimEarlier') : j.job_type === 'mechanical' ? t('claimMechanical') : t('claimCleaning')}
             </button>
@@ -323,7 +325,7 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
                 onChange={(e) => set({ from: e.target.value })} style={{ maxWidth: 210 }} />
               <input type="datetime-local" className="input" aria-label={t('assignTo')} data-testid="jobs-assign-to" value={to}
                 onChange={(e) => set({ to: e.target.value })} style={{ maxWidth: 210 }} />
-              <button type="button" className="btn" disabled={busy === j.instance_id} data-testid="jobs-assign" onClick={() => assign(j)}>{t('assignButton')}</button>
+              <button type="button" className="btn" disabled={busy === j.instance_id} data-testid="jobs-assign" {...hint(th('tmAssign'))} onClick={() => assign(j)}>{t('assignButton')}</button>
             </div>
           )
         })()}
@@ -348,8 +350,8 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
                 <span style={{ fontSize: 14 }}>{t('askText', { type: typeLabel(j), van: van(j), time: j.job_time ? fmt(j.job_time) : '–' })}</span>
                 {c.reply_by && <span style={muted}>{t('replyBy', { time: fmt(c.reply_by) })}</span>}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button type="button" className="btn btn-primary" disabled={busy === c.id} data-testid="jobs-accept" onClick={() => answer(c.id, true)}>{t('accept')}</button>
-                  <button type="button" className="btn" disabled={busy === c.id} data-testid="jobs-decline" onClick={() => answer(c.id, false)}>{t('decline')}</button>
+                  <button type="button" className="btn btn-primary" disabled={busy === c.id} data-testid="jobs-accept" {...hint(th('tmAskAccept'))} onClick={() => answer(c.id, true)}>{t('accept')}</button>
+                  <button type="button" className="btn" disabled={busy === c.id} data-testid="jobs-decline" {...hint(th('tmAskDecline'))} onClick={() => answer(c.id, false)}>{t('decline')}</button>
                 </div>
               </div>
             )
@@ -383,10 +385,10 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
               </span>
               <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {/* Staff step plans: the way into the job's checklist, also before its day. */}
-                <Link href={`/${locale}/staff/checklists/${j.instance_id}?from=jobs`} className="btn btn-primary" data-testid="jobs-open-checklist" style={{ textDecoration: 'none' }}>
+                <Link href={`/${locale}/staff/checklists/${j.instance_id}?from=jobs`} className="btn btn-primary" data-testid="jobs-open-checklist" {...hint(th('tmOpenChecklist'))} style={{ textDecoration: 'none' }}>
                   {t(j.started ? 'continueChecklist' : 'openChecklist')}
                 </Link>
-                <button type="button" className="btn" disabled={busy === c.id} data-testid="jobs-drop" onClick={() => drop(c.id, assignMode || !!extras[c.id]?.assigned)}>{assignMode || extras[c.id]?.assigned ? t('cantDo') : t('drop')}</button>
+                <button type="button" className="btn" disabled={busy === c.id} data-testid="jobs-drop" {...hint(th('tmDrop'))} onClick={() => drop(c.id, assignMode || !!extras[c.id]?.assigned)}>{assignMode || extras[c.id]?.assigned ? t('cantDo') : t('drop')}</button>
               </span>
             </div>
           )
@@ -400,7 +402,7 @@ export default function JobBoard({ locale, view = 'mine' }: { locale: string; vi
             <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {/* 249: Fixed asks for an optional note first (resolve_issue). */}
               <FixProblem issueId={p.id} testId="jobs-problem-fixed" onDone={load} />
-              <button type="button" className="btn" disabled={busy === p.id} data-testid="jobs-problem-drop" onClick={() => dropProblem(p.id)}>{t('cantDo')}</button>
+              <button type="button" className="btn" disabled={busy === p.id} data-testid="jobs-problem-drop" {...hint(th('tmIssueDrop'))} onClick={() => dropProblem(p.id)}>{t('cantDo')}</button>
             </span>
             {msg?.id === p.id && <span data-testid="jobs-msg" role="status" style={{ fontSize: 13, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--error))' }}>{msg.text}</span>}
           </div>

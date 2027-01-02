@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 
 type SaveErrorNoticeProps = {
   onRetry: () => void;
@@ -11,6 +12,7 @@ type SaveErrorNoticeProps = {
 /** Inline "Not saved — Retry" indicator for a failed checklist autosave. */
 export default function SaveErrorNotice({ onRetry, message }: SaveErrorNoticeProps) {
   const t = useTranslations('checklistDetail');
+  const th = useTranslations('hints');
   return (
     <div
       role="alert"
@@ -30,6 +32,7 @@ export default function SaveErrorNotice({ onRetry, message }: SaveErrorNoticePro
       <button
         type="button"
         onClick={onRetry}
+        {...hint(th('clSaveRetry'))}
         style={{
           padding: '2px 10px',
           fontSize: '13px',

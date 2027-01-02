@@ -131,11 +131,11 @@ export default function TimeOffPage() {
             <strong>{t('form.title')}</strong>
             <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
               <label style={{ ...label, flex: '1 1 140px' }}>{t('form.from')}
-                <input className="input" type="date" min={today} value={start} data-testid="avail-start"
+                <input className="input" type="date" min={today} value={start} data-testid="avail-start" data-date-range="time-off"
                   onChange={(e) => { setStart(e.target.value); if (end && end < e.target.value) setEnd('') }} />
               </label>
               <label style={{ ...label, flex: '1 1 140px' }}>{t('form.to')}
-                <input className="input" type="date" min={start || today} value={end} data-testid="avail-end" onChange={(e) => setEnd(e.target.value)} />
+                <input className="input" type="date" min={start || today} value={end} data-testid="avail-end" data-date-range="time-off" onChange={(e) => setEnd(e.target.value)} />
               </label>
               <label style={{ ...label, flex: '1 1 160px' }}>{t('form.part')}
                 <select className="input" value={part} data-testid="avail-part" onChange={(e) => setPart(e.target.value as TimeOffPart)}>

@@ -115,6 +115,21 @@ test('Operations: links say where they lead; holding one shows the hint and does
   await expect.poll(() => new URL(page.url()).hash).toBe('#ops-section-timeline');
 });
 
+// Hint sweep (Kevin 2027-01-02): the other staff pages got hints on their unclear links and buttons.
+// Each page shows at least one, and every hint is also the element's description for screen readers.
+for (const path of ['bookings', 'vehicles', 'customers', 'team', 'checklists', 'pricing#prices', 'company', 'guest-content']) {
+  test(`hints on /staff/${path}: present, and the same text for screen readers`, async ({ page }) => {
+    await page.goto(`/${LOCALE}/staff/${path}`);
+    await expect(page.locator('h1').first()).toBeVisible({ timeout: 60_000 });
+    await expect.poll(() => page.locator('[data-hint]').count(), { timeout: 30_000 }).toBeGreaterThan(0);
+    const pairs = await page.locator('[data-hint]').evaluateAll((els) => els.map((e) => [e.getAttribute('data-hint'), e.getAttribute('aria-description')]));
+    for (const [h, d] of pairs) {
+      expect((h ?? '').length).toBeGreaterThan(5);
+      expect(d).toBe(h);
+    }
+  });
+}
+
 test('the Tips menu switch turns button hints off and on again (saved per person)', async ({ page }, testInfo) => {
   await page.goto(`/${LOCALE}/staff/operations`);
   await page.addStyleTag({ content: 'vercel-live-feedback { display: none !important; }' });

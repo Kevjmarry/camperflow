@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { hint } from '@/lib/ui/hint'
 import { createClient } from "@/lib/supabase/client";
 import { CLOSED_LABEL, rangeTimes } from "@/lib/booking/closedDays";
 
@@ -21,6 +22,7 @@ export default function VehicleAttention({ vehicleId, companyId, canManage, prob
   onIssueAdded: (issue: AddedIssue) => void;
 }) {
   const t = useTranslations("vehicleDetail.attention");
+  const th = useTranslations('hints');
   const [mode, setMode] = useState<null | "problem" | "close">(null);
   const [title, setTitle] = useState("");
   const [details, setDetails] = useState("");
@@ -75,15 +77,15 @@ export default function VehicleAttention({ vehicleId, companyId, canManage, prob
       ) : (
         <ul style={{ margin: 0, paddingLeft: "1.2em", fontSize: 14 }}>
           {items.map((i) => (
-            <li key={i.key} data-testid={`vehicle-attention-${i.key}`}><a href={i.href} style={{ color: "rgb(var(--brand))" }}>{i.text}</a></li>
+            <li key={i.key} data-testid={`vehicle-attention-${i.key}`}><a {...hint(th(i.key === "problems" ? 'vnAttentionProblems' : 'vnAttentionDocuments'))} href={i.href} style={{ color: "rgb(var(--brand))" }}>{i.text}</a></li>
           ))}
         </ul>
       )}
       <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
-        <button type="button" className="btn btn-secondary" data-testid="vehicle-report-problem" aria-expanded={mode === "problem"}
+        <button type="button" className="btn btn-secondary" data-testid="vehicle-report-problem" {...hint(th('vnReportProblem'))} aria-expanded={mode === "problem"}
           onClick={() => { setMode(mode === "problem" ? null : "problem"); setMsg(null); }}>{t("reportProblem")}</button>
         {canManage && (
-          <button type="button" className="btn btn-secondary" data-testid="vehicle-close-dates" aria-expanded={mode === "close"}
+          <button type="button" className="btn btn-secondary" data-testid="vehicle-close-dates" {...hint(th('vnCloseDates'))} aria-expanded={mode === "close"}
             onClick={() => { setMode(mode === "close" ? null : "close"); setMsg(null); }}>{t("closeDates")}</button>
         )}
       </div>
@@ -110,11 +112,11 @@ export default function VehicleAttention({ vehicleId, companyId, canManage, prob
           onSubmit={(e) => { e.preventDefault(); void saveClosed(); }}>
           <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>
             {t("closeFrom")}
-            <input type="date" className="input" value={from} onChange={(e) => { setFrom(e.target.value); if (!to || to < e.target.value) setTo(e.target.value); }} required data-testid="vehicle-close-from" />
+            <input type="date" className="input" value={from} onChange={(e) => { setFrom(e.target.value); if (!to || to < e.target.value) setTo(e.target.value); }} required data-testid="vehicle-close-from" data-date-range="vehicle-close" />
           </label>
           <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 13 }}>
             {t("closeTo")}
-            <input type="date" className="input" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} required data-testid="vehicle-close-to" />
+            <input type="date" className="input" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} required data-testid="vehicle-close-to" data-date-range="vehicle-close" />
           </label>
           <button type="submit" className="btn btn-primary" disabled={busy || !from || !to || to < from} data-testid="vehicle-close-save">{t("save")}</button>
         </form>

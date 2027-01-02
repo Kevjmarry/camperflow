@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import PageContainer from '@/components/PageContainer'
 import BackLink from '@/components/staff/BackLink'
 import GuestMessageEditor, { type SettingRow } from '@/components/staff/GuestMessageEditor'
@@ -35,6 +36,7 @@ const CHANNELS: GuestMessageChannel[] = ['email', 'whatsapp', 'push']
 
 export default function GuestMessagesPage() {
   const t = useTranslations('guestMessages')
+  const th = useTranslations('hints')
   const params = useParams()
   const locale = (params.locale as string) || 'en'
   const [lang, setLang] = useState<GuestMessageLocale>(isGuestMessageLocale(locale) ? locale : 'en')
@@ -193,7 +195,7 @@ export default function GuestMessagesPage() {
                               )
                             })()}
                           </div>
-                          <button type="button" className="btn btn-secondary" data-testid={`gm-preview-${m.key}`} aria-expanded={isOpen}
+                          <button type="button" className="btn btn-secondary" data-testid={`gm-preview-${m.key}`} {...hint(th('stGmPreview'))} aria-expanded={isOpen}
                             onClick={() => toggle(m.key)} style={{ padding: '4px 12px', fontSize: '13px' }}>
                             {isOpen ? t('hide') : t('preview')}
                           </button>

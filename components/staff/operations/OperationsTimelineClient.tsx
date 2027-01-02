@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import OperationsBookingTimeline, { TimelineVehicleBlock, TimelineRequest } from './OperationsBookingTimeline'
 import type { OpsTimelineVehicle, OpsTimelineBooking } from '@/lib/staff/operations/getOpsBookingTimeline'
 import { screenPxPerCssPx } from '@/lib/ui/textSize'
@@ -65,6 +66,7 @@ export default function OperationsTimelineClient({ vehicles, bookings, vehicleBl
   const tBM = useTranslations('bookings.blockModal')
   const tBookings = useTranslations('bookings')
   const tBlockTypes = useTranslations('staff.operations.blockTypes')
+  const th = useTranslations('hints')
 
   const [blockModal, setBlockModal] = useState<BlockModalState | null>(null)
   const [blockSaving, setBlockSaving] = useState(false)
@@ -215,6 +217,7 @@ export default function OperationsTimelineClient({ vehicles, bookings, vehicleBl
               onMouseEnter={e => (e.currentTarget.style.background = 'rgb(var(--muted) / 0.1)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'none')}
               onClick={openCreateBlock}
+              {...hint(th('blockAddCell'))}
             >
               ⛔ {tBookings('addBlockedPeriod')}
             </button>
@@ -223,6 +226,7 @@ export default function OperationsTimelineClient({ vehicles, bookings, vehicleBl
               onMouseEnter={e => (e.currentTarget.style.background = 'rgb(var(--muted) / 0.1)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'none')}
               onClick={openNewBooking}
+              {...hint(th('opNewBookingCell'))}
             >
               + {tBookings('action.newBooking')}
             </button>
@@ -291,7 +295,7 @@ export default function OperationsTimelineClient({ vehicles, bookings, vehicleBl
                   <input
                     type="datetime-local"
                     className="input"
-                    value={blockModal.startAt}
+                    value={blockModal.startAt} data-date-range="block-dates"
                     onChange={e => setBlockModal(m => m && ({ ...m, startAt: e.target.value }))}
                     style={{ width: '100%' }}
                   />
@@ -301,7 +305,7 @@ export default function OperationsTimelineClient({ vehicles, bookings, vehicleBl
                   <input
                     type="datetime-local"
                     className="input"
-                    value={blockModal.endAt}
+                    value={blockModal.endAt} data-date-range="block-dates"
                     onChange={e => setBlockModal(m => m && ({ ...m, endAt: e.target.value }))}
                     style={{ width: '100%' }}
                   />
@@ -327,6 +331,7 @@ export default function OperationsTimelineClient({ vehicles, bookings, vehicleBl
                     type="button"
                     className="btn btn-danger"
                     onClick={handleBlockDelete}
+                    {...hint(th('blockDelete'))}
                     disabled={blockSaving}
                   >
                     {tBM('delete')}

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import { createClient } from '@/lib/supabase/client'
 import { useCanManage } from '@/components/staff/useCanManage'
 import { payMoney, payPeriod, parseRate, type JobPayAnswer, type JobPayRow } from '@/lib/staff/jobPay'
@@ -22,6 +23,7 @@ type Payout = { id: string; profile_id: string; amount: number; paid_on: string;
 
 export default function JobPayReport({ today: companyToday }: { today?: string } = {}) {
   const t = useTranslations('jobPay')
+  const th = useTranslations('hints')
   const lang = useLocale()
   const { company } = useTheme()
   const tz = company?.company_timezone || undefined
@@ -116,7 +118,7 @@ export default function JobPayReport({ today: companyToday }: { today?: string }
                 <tr key={r.profile_id} data-testid="job-pay-row" data-profile={r.profile_id}>
                   <td style={cell}>
                     <button type="button" className="btn-link" style={{ background: 'none', border: 'none', padding: 0, color: 'rgb(var(--brand))', cursor: 'pointer' }}
-                      data-testid="job-pay-open" aria-expanded={open === r.profile_id}
+                      data-testid="job-pay-open" {...hint(th('stJobPayOpen'))} aria-expanded={open === r.profile_id}
                       onClick={() => setOpen(open === r.profile_id ? null : r.profile_id)}>
                       {r.name ?? '–'}
                     </button>
@@ -130,7 +132,7 @@ export default function JobPayReport({ today: companyToday }: { today?: string }
                   <td style={{ ...cell, fontWeight: 600 }} data-testid="job-pay-left">{money(r.left)}</td>
                   <td style={cell}>{money(r.balance)}</td>
                   <td style={cell}>
-                    <button type="button" className="btn" disabled={busy} data-testid="job-pay-mark"
+                    <button type="button" className="btn" disabled={busy} data-testid="job-pay-mark" {...hint(th('stJobPayMark'))}
                       onClick={() => setPaying({ profile: r.profile_id, amount: r.left > 0 ? Number(r.left).toFixed(2) : '', paidOn: today, note: '' })}>
                       {t('markPaid')}
                     </button>
@@ -194,7 +196,7 @@ export default function JobPayReport({ today: companyToday }: { today?: string }
               <li key={p.id} data-testid="job-pay-payout">
                 {new Date(`${p.paid_on}T12:00:00Z`).toLocaleDateString(lang)} · {data.rows.find((r) => r.profile_id === p.profile_id)?.name ?? '–'} · {money(p.amount)}
                 {p.note ? ` · ${p.note}` : ''}{' '}
-                <button type="button" className="btn" style={{ padding: '2px 8px', fontSize: 12 }} disabled={busy} data-testid="job-pay-payout-delete"
+                <button type="button" className="btn" style={{ padding: '2px 8px', fontSize: 12 }} disabled={busy} data-testid="job-pay-payout-delete" {...hint(th('stJobPayRemove'))}
                   onClick={() => void removePayout(p.id)}>{t('remove')}</button>
               </li>
             ))}

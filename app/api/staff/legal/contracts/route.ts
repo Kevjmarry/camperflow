@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { checkTemplate } from '@/lib/contracts/template'
 import { CONTRACT_BOXES, CONTRACT_FIELDS } from '@/lib/contracts/fields'
 import { isTermsLocale } from '@/lib/legal/terms'
+import { profileCanSetup } from '@/lib/staff/setupPaths'
 
 // Digital contracts (migrations 107/108): a manager publishes a new contract template version.
 // Runs with the manager's own session; publish_contract_template() checks company and role again.
@@ -18,10 +19,10 @@ export async function POST(request: Request) {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('company_id, role, can_manage')
+    .select('company_id, role, can_manage, can_setup')
     .eq('auth_user_id', user.id)
     .maybeSingle()
-  if (!profile?.company_id || !(profile.role === 'admin' || profile.can_manage === true)) {
+  if (!profile?.company_id || !profileCanSetup(profile) /* 254: set-up rights */) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 })
   }
 

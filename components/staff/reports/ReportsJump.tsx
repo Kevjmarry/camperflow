@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import { useCanManage } from '@/components/staff/useCanManage'
 
 // Usability audit PR 5 (Kevin 2026-12-31): one row of tabs above the reports; each jumps to its
@@ -18,6 +19,7 @@ const TABS = [
 
 export default function ReportsJump() {
   const t = useTranslations('reports.jump')
+  const th = useTranslations('hints')
   const canManage = useCanManage()
   const [present, setPresent] = useState<Set<string>>(new Set(TABS.map((x) => x.target)))
 
@@ -40,7 +42,7 @@ export default function ReportsJump() {
     <nav aria-label={t('label')} data-testid="reports-jump"
       style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', marginBottom: 'var(--space-5)' }}>
       {TABS.filter((x) => present.has(x.target)).map((x) => (
-        <button key={x.key} type="button" className="btn" data-testid={`reports-jump-${x.key}`}
+        <button key={x.key} type="button" className="btn" data-testid={`reports-jump-${x.key}`} {...hint(th('stReportsJump'))}
           onClick={() => document.querySelector(`[data-testid="${x.target}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
           {t(x.key)}
         </button>

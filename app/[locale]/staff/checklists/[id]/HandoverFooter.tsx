@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 
 // Sticky finish bar (usability audit PR 3, Kevin 2026-12-31): the finish button of a handover or a
 // return stays at the bottom of the screen with "N left". Tapping "N left" jumps to the next thing
@@ -32,6 +33,7 @@ export default function HandoverFooter({
   errorTestId = 'handover-blocked-error',
 }: HandoverFooterProps) {
   const t = useTranslations('checklistDetail');
+  const th = useTranslations('hints');
 
   return (
     <>
@@ -80,6 +82,7 @@ export default function HandoverFooter({
                 type="button"
                 data-testid="checklist-left-jump"
                 onClick={onJumpToMissing}
+                {...hint(th('clLeftJump'))}
                 style={{
                   marginRight: 'auto',
                   minHeight: '44px',
@@ -101,6 +104,7 @@ export default function HandoverFooter({
               className="btn btn-primary"
               data-testid={testId}
               onClick={onComplete}
+              {...hint(th('clFinish'))}
               disabled={completing}
               style={{
                 padding: '12px 24px',

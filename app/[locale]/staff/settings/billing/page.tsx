@@ -354,7 +354,7 @@ export default function BillingPage() {
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  data-testid="billing-change-plan"
+                  data-testid="billing-change-plan" {...hint(tHint('stBillingChangePlan'))}
                   onClick={() => document.querySelector('[data-testid="your-plan-picker"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                 >
                   {t('actions.changePlan')}

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { hint } from '@/lib/ui/hint'
 import { createClient } from "@/lib/supabase/client";
 import MileageSettings from "@/components/staff/MileageSettings";
 
@@ -15,6 +16,7 @@ export default function DepositKmSection({ companyId, currency, isAdmin, locale,
   card: React.CSSProperties; cardHead: React.CSSProperties; cardBody: React.CSSProperties; h2: React.CSSProperties; helper: React.CSSProperties;
 }) {
   const t = useTranslations("staffPricing.depositKm");
+  const th = useTranslations('hints');
   const supabase = useMemo(() => createClient(), []);
   const [dep, setDep] = useState<Deposit | null>(null);
 
@@ -59,7 +61,7 @@ export default function DepositKmSection({ companyId, currency, isAdmin, locale,
           {dep && (
             <p style={{ margin: 0, fontSize: "13px", color: "rgb(var(--muted))" }} data-testid="deposit-km-vans">
               {dep.vansOwn > 0 ? t("vansOwn", { n: dep.vansOwn }) : t("vansNone")}{" "}
-              <a href={`/${locale}/staff/vehicles`} data-testid="deposit-km-vans-link">{t("vansLink")}</a>
+              <a href={`/${locale}/staff/vehicles`} data-testid="deposit-km-vans-link" {...hint(th('stVansLink'))}>{t("vansLink")}</a>
             </p>
           )}
           <a href={`/${locale}/staff/company#deposit-settings`} data-testid="deposit-km-change" style={{ fontSize: "14px" }}>{t("change")}</a>

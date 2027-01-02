@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -309,6 +310,7 @@ export default function ChecklistTemplateDetailsPanel({
   isDesktop,
   t,
 }: ChecklistTemplateDetailsPanelProps) {
+  const th = useTranslations('hints');
   return (
     <div style={{ padding: 'var(--space-5)', border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', background: 'rgb(var(--background))' }}>
       <h2 style={SECTION_HEADING}>{t('sectionTemplateDetails')}</h2>
@@ -428,6 +430,7 @@ export default function ChecklistTemplateDetailsPanel({
             <button
               className="btn btn-secondary"
               onClick={handleDelete}
+              {...hint(th('clTemplateDelete'))}
               disabled={saving || deleting}
               style={{ color: 'rgb(var(--error))', borderColor: 'rgb(var(--error) / 0.4)' }}
             >

@@ -10,6 +10,7 @@ import { tokenize, type AskQuestion } from '@/lib/contracts/template'
 import type { ContractValues } from '@/lib/contracts/fields'
 import { prepareScan } from '@/lib/contracts/scanImage'
 import { createClient } from '@/lib/supabase/client'
+import { hint } from '@/lib/ui/hint'
 
 // Digital contracts, tablet signing (PR C2): the full-screen signing flow at handover.
 //   1. staff check the values (prices, questions, any field)   2. ID check (type + last 4 characters)
@@ -53,6 +54,7 @@ export default function ContractSigningFlow({ bookingId, locale, onClose, paper 
   startAt?: 'upload'
 }) {
   const t = useTranslations('contractSigning')
+  const th = useTranslations('hints')
   const steps: readonly Step[] = paper ? PAPER_STEPS : STEPS
   const [data, setData] = useState<Loaded | null>(null)
   const [values, setValues] = useState<ContractValues>({})
@@ -306,7 +308,7 @@ export default function ContractSigningFlow({ bookingId, locale, onClose, paper 
             </section>
           )}
           <div>
-            <button type="button" className="btn btn-secondary" data-testid="contract-show-all" onClick={() => setShowAll((s) => !s)}>
+            <button type="button" className="btn btn-secondary" data-testid="contract-show-all" {...hint(th('bkContractShowAll'))} onClick={() => setShowAll((s) => !s)}>
               {showAll ? t('check.hideAll') : t('check.showAll')}
             </button>
           </div>

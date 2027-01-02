@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import type { OpsCompletedBooking } from '@/lib/staff/operations/getOpsCompletedBookings'
 
 interface Props {
@@ -25,6 +26,7 @@ export default function OperationsCompletedBookings({ bookings }: Props) {
   const { locale } = useParams<{ locale: string }>()
   const t = useTranslations('staff.operations.completedBookings')
   const tOps = useTranslations('staff.operations')
+  const th = useTranslations('hints')
   const [expanded, setExpanded] = useState(false)
 
   const visible = expanded ? bookings : bookings.slice(0, LIMIT)
@@ -45,6 +47,7 @@ export default function OperationsCompletedBookings({ bookings }: Props) {
         </h2>
         <Link
           href={`/${locale}/staff/bookings`}
+          {...hint(th('opAllBookings'))}
           style={{ fontSize: '14px', color: 'rgb(var(--brand))', textDecoration: 'none' }}
         >
           {t('viewAll')}
@@ -85,6 +88,7 @@ export default function OperationsCompletedBookings({ bookings }: Props) {
                   </span>
                   <Link
                     href={`/${locale}/staff/bookings/${b.id}`}
+                    {...hint(th('opsViewBooking'))}
                     style={{ fontSize: '13px', color: 'rgb(var(--brand))', textDecoration: 'none' }}
                   >
                     {t('view')}

@@ -4,6 +4,7 @@ import { extractText } from '@/lib/onboarding/extractText';
 import { importConfigured } from '@/lib/onboarding/extractSettings';
 import { contractDraft } from '@/lib/onboarding/contractDraft';
 import { DOCS_BUCKET } from '@/lib/onboarding/documents';
+import { profileCanSetup } from '@/lib/staff/setupPaths';
 
 // "Start from my contract" (Epic setup item 22): a contract template draft from one of the
 // company's stored documents (migration 168). Managers and admins only; the file is downloaded with
@@ -23,10 +24,10 @@ export async function POST(request: NextRequest) {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('company_id, role, can_manage, active')
+    .select('company_id, role, can_manage, can_setup, active')
     .eq('auth_user_id', user.id)
     .maybeSingle();
-  if (!profile || profile.active === false || (profile.role !== 'admin' && !profile.can_manage)) {
+  if (!profile || profile.active === false || !profileCanSetup(profile) /* 254: set-up rights */) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 

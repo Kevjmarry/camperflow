@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@/lib/supabase/server'
 import { isSupportSession } from '@/lib/staff/supportGuard'
+import { profileCanSetup } from '@/lib/staff/setupPaths'
 
 export async function GET(request: NextRequest) {
   try {
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest) {
 
     const { data: profile } = await supabase
       .from('staff_profiles')
-      .select('company_id, role, can_manage')
+      .select('company_id, role, can_manage, can_setup')
       .eq('auth_user_id', user.id)
       .maybeSingle()
 
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Staff profile not found' }, { status: 403 })
     }
 
-    if (profile.role !== 'admin' && !profile.can_manage) {
+    if (!profileCanSetup(profile) /* 254: set-up rights */) {
       return NextResponse.json({ error: 'Admin access required' }, { status: 403 })
     }
 

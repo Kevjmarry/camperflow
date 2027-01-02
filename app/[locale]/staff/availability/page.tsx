@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import PageContainer from '@/components/PageContainer'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
@@ -22,6 +23,7 @@ const linkStyle: React.CSSProperties = { color: 'rgb(var(--brand))', fontSize: 1
 
 export default function AvailabilityPage() {
   const t = useTranslations('staffAvailability')
+  const th = useTranslations('hints')
   const { locale } = useParams<{ locale: string }>()
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
@@ -60,8 +62,8 @@ export default function AvailabilityPage() {
             <h1 style={{ margin: 0, fontSize: 22 }}>{t('title')}</h1>
             {view === 'mine' && (
               <nav aria-label={t('moreLabel')} style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
-                {(!me || me.needs) && <Link href={`/${locale}/staff/time-off`} data-testid="jobs-link-time-off" style={linkStyle}>{t('linkTimeOff')}</Link>}
-                <Link href={`/${locale}/staff/pay`} data-testid="jobs-link-pay" style={linkStyle}>{t('linkPay')}</Link>
+                {(!me || me.needs) && <Link href={`/${locale}/staff/time-off`} data-testid="jobs-link-time-off" {...hint(th('opsMineTimeOff'))} style={linkStyle}>{t('linkTimeOff')}</Link>}
+                <Link href={`/${locale}/staff/pay`} data-testid="jobs-link-pay" {...hint(th('opsMinePay'))} style={linkStyle}>{t('linkPay')}</Link>
               </nav>
             )}
           </div>

@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import StaffMemberEditForm from "@/components/team/StaffMemberEditForm";
+import { useStaffKind } from "@/components/staff/useCanManage";
 import StaffPayRates from '@/components/team/StaffPayRates';
 import { useConfirm } from "@/components/ui/useConfirm";
 import { hint } from '@/lib/ui/hint'
@@ -26,6 +27,7 @@ interface StaffProfile {
   can_override_prices: boolean;
   is_trainee?: boolean;
   can_handover?: boolean;
+  can_setup?: boolean;
   photo_url: string | null;
   phone: string | null;
   email: string | null;
@@ -44,6 +46,7 @@ interface StaffFormData {
   can_override_prices: boolean;
   is_trainee?: boolean;
   can_handover?: boolean;
+  can_setup?: boolean;
   photo_url: string;
   phone: string;
   email: string;
@@ -62,6 +65,8 @@ export default function StaffMemberPage() {
   const [error, setError] = useState("");
   const [member, setMember] = useState<StaffProfile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [viewerRole, setViewerRole] = useState<string | null>(null); // deleting a person is for admins (the route refuses others)
+  const canSetup = useStaffKind()?.setup === true; // 251
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isViewingOwnProfile, setIsViewingOwnProfile] = useState(false);
@@ -126,11 +131,12 @@ export default function StaffMemberPage() {
         }
 
         setIsAdmin(currentUserProfile.role === "admin" || currentUserProfile.can_manage);
+        setViewerRole(currentUserProfile.role);
         setCompanyId(currentUserProfile.company_id);
 
         const { data, error } = await supabase
           .from("staff_profiles")
-          .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, is_trainee, can_handover, photo_url, phone, email, notes, active")
+          .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, is_trainee, can_handover, can_setup, photo_url, phone, email, notes, active")
           .eq("profile_id", staffId)
           .eq("company_id", currentUserProfile.company_id)
           .single();
@@ -154,6 +160,7 @@ export default function StaffMemberPage() {
           can_override_prices: data.can_override_prices || false,
           is_trainee: data.is_trainee || false,
           can_handover: data.can_handover !== false,
+          can_setup: data.can_setup !== false,
           photo_url: data.photo_url || "",
           phone: data.phone || "",
           email: data.email || "",
@@ -175,7 +182,7 @@ export default function StaffMemberPage() {
     const supabase = createClient();
     const { data } = await supabase
       .from("staff_profiles")
-      .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, is_trainee, can_handover, photo_url, phone, email, notes, active")
+      .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, is_trainee, can_handover, can_setup, photo_url, phone, email, notes, active")
       .eq("profile_id", staffId)
       .eq("company_id", companyId)
       .single();
@@ -303,6 +310,7 @@ export default function StaffMemberPage() {
         can_override_prices: member.can_override_prices || false,
         is_trainee: member.is_trainee || false,
         can_handover: member.can_handover !== false,
+        can_setup: member.can_setup !== false,
         photo_url: member.photo_url || "",
         phone: member.phone || "",
         email: member.email || "",
@@ -315,8 +323,9 @@ export default function StaffMemberPage() {
   const handleRoleChange = (newRole: string) => {
     setFormData({
       ...formData,
-      role: newRole,
-      can_manage: newRole === "admin",
+      // Three roles on the form (253): Staff, Manager (staff + can_manage, set-up tick optional), Admin.
+      role: newRole === "admin" ? "admin" : "staff",
+      can_manage: newRole !== "staff",
     });
   };
 
@@ -340,7 +349,7 @@ export default function StaffMemberPage() {
 
       if (!member) { setIsSaving(false); return; }
 
-      const canManageValue = formData.role === "admin";
+      const canManageValue = formData.role === "admin" || formData.can_manage === true;
       const fullName = `${firstName} ${lastName}`.trim();
 
       if (member.auth_user_id && formData.email !== (member.email ?? "")) {
@@ -371,6 +380,8 @@ export default function StaffMemberPage() {
           ...(isAdmin ? { is_trainee: formData.is_trainee === true } : {}),
           // Handovers (246): managers only (the database checks too).
           ...(isAdmin ? { can_handover: formData.can_handover !== false } : {}),
+          // Set-up tick (251): only from someone with set-up rights (the database checks too).
+          ...(canSetup ? { can_setup: formData.can_setup !== false } : {}),
           photo_url: formData.photo_url || null,
           phone: formData.phone || null,
           email: formData.email || null,
@@ -385,7 +396,8 @@ export default function StaffMemberPage() {
       await refetchMember();
       setIsEditing(false);
     } catch (err: any) {
-      setSaveError(err?.message || t('errors.saveFailed'));
+      // 42501 = a rule of the database said no (253: set-up rights): say it in the app's own words.
+      setSaveError(err?.code === '42501' ? t('errors.needsSetupRights') : err?.message || t('errors.saveFailed'));
     } finally {
       setIsSaving(false);
     }
@@ -429,7 +441,7 @@ export default function StaffMemberPage() {
 
       const { data } = await supabase
         .from("staff_profiles")
-        .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, is_trainee, can_handover, photo_url, phone, email, notes, active")
+        .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, is_trainee, can_handover, can_setup, photo_url, phone, email, notes, active")
         .eq("profile_id", staffId)
         .eq("company_id", companyId)
         .single();
@@ -442,7 +454,7 @@ export default function StaffMemberPage() {
       const errorMessage = newActiveState
         ? t('reactivateFailed')
         : t('errors.deactivateFailed');
-      setDeleteError(err?.message || errorMessage);
+      setDeleteError(err?.code === '42501' ? t('errors.needsSetupRights') : err?.message || errorMessage);
     } finally {
       setIsTogglingActive(false);
     }
@@ -591,7 +603,7 @@ export default function StaffMemberPage() {
                   </h1>
                   <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap", marginTop: 4 }}>
                     <p style={{ color: "rgb(var(--muted))", fontSize: "14px" }}>
-                      {t('roleLabel')} {member.role}
+                      {t('roleLabel')} {member.role === "admin" ? t('roles.admin') : member.can_manage ? t('roles.manager') : t('roles.staff')}
                     </p>
                     <span style={{
                       fontSize: "12px",
@@ -667,7 +679,7 @@ export default function StaffMemberPage() {
                       {isTogglingActive ? t('reactivating') : t('reactivate')}
                     </button>
                   )}
-                  {!isViewingOwnProfile && member.active === false && (
+                  {!isViewingOwnProfile && member.active === false && viewerRole === "admin" && (
                     <button {...hint(tHint('staffDelete'))}
                       onClick={handleDelete}
                       disabled={isDeleting}
@@ -841,7 +853,7 @@ export default function StaffMemberPage() {
                               {recoveryLink}
                             </code>
                             <button
-                              onClick={handleCopyLink}
+                              onClick={handleCopyLink} {...hint(tHint('tmCopyRecoveryLink'))}
                               style={{
                                 alignSelf: "flex-start",
                                 padding: "6px 14px",
@@ -892,6 +904,7 @@ export default function StaffMemberPage() {
                 onRoleChange={handleRoleChange}
                 onFileUpload={handleFileUpload}
                 canEditPricePermission={isAdmin}
+                canEditSetup={canSetup}
               />
             )}
           </div>

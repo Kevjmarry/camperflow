@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, DragEvent, ChangeEvent } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import BackLink from "@/components/staff/BackLink";
+import { hint } from "@/lib/ui/hint";
 import PageContainer from "@/components/PageContainer";
 import { detectSourceType } from "@/lib/bookings/import/detectSourceType";
 import { buildImportPreview } from "@/lib/bookings/import/buildImportPreview";
@@ -262,6 +263,7 @@ export default function BookingImportPage() {
   const { locale } = useParams<{ locale: string }>();
   const searchParams = useSearchParams();
   const t = useTranslations("bookingsImport");
+  const th = useTranslations("hints");
 
   const prefillVehicleId = searchParams.get("vehicleId") ?? "";
   const prefillICalUrl   = searchParams.get("iCalUrl")   ?? "";
@@ -710,7 +712,7 @@ export default function BookingImportPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={handleRemove}
+                    onClick={handleRemove} {...hint(th('bkImportRemove'))}
                     style={{
                       background: "none",
                       border: "none",
@@ -808,7 +810,7 @@ export default function BookingImportPage() {
                 <button
                   type="button"
                   className="btn btn-primary"
-                  onClick={handleFetchIcal}
+                  onClick={handleFetchIcal} {...hint(th('bkImportFetch'))}
                   disabled={!icalUrl.trim() || !icalVehicleId || isFetchingIcal}
                   style={{ fontSize: "14px" }}
                 >
@@ -894,7 +896,7 @@ export default function BookingImportPage() {
                   type="button"
                   className="btn btn-primary"
                   disabled={rowsReady === 0 || isImporting || importResult !== null}
-                  onClick={handleImport}
+                  onClick={handleImport} {...hint(th('bkImportApply'))}
                   style={{ fontSize: "14px", minWidth: "160px" }}
                 >
                   {isImporting ? (

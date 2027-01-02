@@ -4,12 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import PageContainer from '@/components/PageContainer'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 import IssueOwner, { loadIssueOwnerShared, type IssueOwnerShared } from '@/components/staff/jobs/IssueOwner'
 import FixProblem, { canFixProblem } from '@/components/staff/jobs/FixProblem'
 import type { Problem } from '@/components/staff/jobs/JobBoard'
+import WorkshopJobs from '@/components/staff/jobs/WorkshopJobs'
 
 // Problems (Cowork staff plan, Kevin 2027-01-01): every open van problem in one list, mine first,
 // then the ones nobody is fixing, then the rest. Each row says who is fixing it and when; mechanics
@@ -26,6 +28,7 @@ const FIXED_DAYS = 14
 
 export default function ProblemsPage() {
   const t = useTranslations('staffJobs')
+  const th = useTranslations('hints')
   const { locale } = useParams<{ locale: string }>()
   const supabase = useMemo(() => createClient(), [])
   const companyId = useTheme().company?.id
@@ -102,7 +105,7 @@ export default function ProblemsPage() {
                   style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 'var(--space-3)', borderRadius: 10, border: `1px solid ${p.blocking ? 'rgb(var(--error) / 0.5)' : 'rgb(var(--border))'}` }}>
                   <span style={{ fontSize: 14, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
                     <strong>{p.title || t('problem.untitled')}</strong>
-                    <Link href={`/${locale}/staff/vehicles/${p.vehicle_id}#issues`} data-testid="problems-van" style={{ color: 'rgb(var(--brand))', textDecoration: 'none' }}>{van(p)}</Link>
+                    <Link href={`/${locale}/staff/vehicles/${p.vehicle_id}#issues`} data-testid="problems-van" {...hint(th('tmProblemVan'))} style={{ color: 'rgb(var(--brand))', textDecoration: 'none' }}>{van(p)}</Link>
                     {p.blocking && <span style={{ fontSize: 12, fontWeight: 600, color: 'rgb(var(--error))' }}>{t('problem.blocking')}</span>}
                   </span>
                   <IssueOwner key={`${p.id}:${p.assigned_profile_id ?? ''}:${p.planned_at ?? ''}`} issueId={p.id} locale={locale} onChange={reload}
@@ -134,12 +137,14 @@ export default function ProblemsPage() {
                   </span>
                   {f.fix_note && <span data-testid="problems-fix-note" style={{ ...muted, display: 'block' }}>{t('fix.note', { note: f.fix_note })}</span>}
                 </span>
-                <button type="button" className="btn" disabled={reopening === f.id} data-testid="problems-reopen" onClick={() => reopen(f.id)}>{t('fix.reopen')}</button>
+                <button type="button" className="btn" disabled={reopening === f.id} data-testid="problems-reopen" {...hint(th('tmProblemReopen'))} onClick={() => reopen(f.id)}>{t('fix.reopen')}</button>
                 {reopenFailed === f.id && <span role="alert" style={{ fontSize: 13, color: 'rgb(var(--error))' }}>{t('fix.errors.failed')}</span>}
               </div>
             ))}
           </section>
         )}
+        {/* Workshop jobs (252): own and customers' vehicles; only when the company switched it on. */}
+        {problems && companyId && <WorkshopJobs companyId={companyId} locale={locale} shared={shared} />}
       </div>
     </PageContainer>
   )

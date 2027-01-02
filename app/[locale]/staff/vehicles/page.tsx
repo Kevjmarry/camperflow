@@ -6,6 +6,7 @@ import { appNow } from '@/lib/time/appNow'
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { hint } from '@/lib/ui/hint'
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import { staffBookings } from "@/lib/supabase/staffBookings";
@@ -35,6 +36,7 @@ const isActive = (v: Vehicle) => (v.lifecycle_status ?? 'active') === 'active';
 export default function VehiclesPage() {
   const { locale } = useParams<{ locale: string }>();
   const t = useTranslations("staffVehicles");
+  const th = useTranslations('hints');
   const supabase = createClient();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [canManage, setCanManage] = useState<boolean | null>(null);
@@ -337,7 +339,7 @@ export default function VehiclesPage() {
               flexWrap: 'wrap',
             }}>
               {t("overLimitBanner")}{' '}
-              <Link href={`/${locale}/staff/settings/billing`} style={{ color: 'inherit', fontWeight: 600, textDecoration: 'underline' }}>
+              <Link {...hint(th('vnUpgradePlan'))} href={`/${locale}/staff/settings/billing`} style={{ color: 'inherit', fontWeight: 600, textDecoration: 'underline' }}>
                 {t("overLimitBannerLink")}
               </Link>
             </div>
@@ -374,7 +376,7 @@ export default function VehiclesPage() {
             <FoundVans companyId={companyIdRef.current} existing={[...vehicles, ...retired].map((v) => v.name)} onAdded={() => { void fetchVehicles(); }} />
           ) : (
             <details data-testid="found-vans-fold">
-              <summary style={{ cursor: 'pointer', fontSize: '14px', color: 'rgb(var(--brand))', fontWeight: 600 }}>{t("foundFold")}</summary>
+              <summary {...hint(th('vnFoundFold'))} style={{ cursor: 'pointer', fontSize: '14px', color: 'rgb(var(--brand))', fontWeight: 600 }}>{t("foundFold")}</summary>
               <div style={{ marginTop: 'var(--space-2)' }}>
                 <FoundVans companyId={companyIdRef.current} existing={[...vehicles, ...retired].map((v) => v.name)} onAdded={() => { void fetchVehicles(); }} />
               </div>
@@ -577,7 +579,7 @@ export default function VehiclesPage() {
                           </span>
                         )}
                         {liveStatusOf(vehicle) === 'preparing' && vehicle.cleaningChecklistId ? (
-                          <Link href={`/${locale}/staff/checklists/${vehicle.cleaningChecklistId}`}
+                          <Link {...hint(th('vnNeedsCleaning'))} href={`/${locale}/staff/checklists/${vehicle.cleaningChecklistId}`}
                             data-testid={`vehicle-needs-cleaning-${vehicle.id}`} data-status="preparing"
                             style={{ ...getStatusChipStyle('preparing'), textDecoration: 'none', minHeight: 32, display: 'inline-flex', alignItems: 'center' }}>
                             {t("status.needsCleaningStart")}
@@ -592,7 +594,7 @@ export default function VehiclesPage() {
                     )}
 
                     {vehicle.isExcess && (
-                      <Link href={`/${locale}/staff/settings/billing`} style={{
+                      <Link {...hint(th('vnUpgradePlan'))} href={`/${locale}/staff/settings/billing`} style={{
                         display: 'inline-flex',
                         alignItems: 'center',
                         padding: '2px 8px',
@@ -610,7 +612,7 @@ export default function VehiclesPage() {
                     )}
 
                     <Link
-                      href={`/${locale}/staff/vehicles/${vehicle.id}`}
+                      href={`/${locale}/staff/vehicles/${vehicle.id}`} {...hint(th('opsVan'))}
                       className="btn btn-secondary"
                       style={{
                         padding: 'var(--space-2) var(--space-4)',
@@ -622,7 +624,7 @@ export default function VehiclesPage() {
                     </Link>
                     {canManage && (
                       <Link
-                        href={`/${locale}/staff/vehicles/${vehicle.id}/edit`}
+                        href={`/${locale}/staff/vehicles/${vehicle.id}/edit`} {...hint(th('vnEdit'))}
                         className="btn btn-secondary"
                         style={{
                           padding: 'var(--space-2) var(--space-4)',

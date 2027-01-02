@@ -142,10 +142,10 @@ export default function PhotoGalleryEditor({ companyId, ownerId, table, isAdmin,
             onBlur={() => void saveCaption(i)} />
           {isAdmin && (
             <span style={{ display: 'flex', gap: 4 }}>
-              <button type="button" className="btn btn-secondary" disabled={busy || i === 0} aria-label={t('up')} title={t('up')}
-                data-testid="gallery-up" onClick={() => void move(i, -1)}>↑</button>
-              <button type="button" className="btn btn-secondary" disabled={busy || i === gallery.length - 1} aria-label={t('down')} title={t('down')}
-                data-testid="gallery-down" onClick={() => void move(i, 1)}>↓</button>
+              <button type="button" className="btn btn-secondary" disabled={busy || i === 0} aria-label={t('up')}
+                data-testid="gallery-up" {...hint(tHint('stGalleryUp'))} onClick={() => void move(i, -1)}>↑</button>
+              <button type="button" className="btn btn-secondary" disabled={busy || i === gallery.length - 1} aria-label={t('down')}
+                data-testid="gallery-down" {...hint(tHint('stGalleryDown'))} onClick={() => void move(i, 1)}>↓</button>
               <button type="button" className="btn btn-secondary" disabled={busy} data-testid="gallery-remove" {...hint(tHint('galleryRemove'))}
                 onClick={() => void remove(i)}>{t('remove')}</button>
             </span>

@@ -402,7 +402,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
                   onChange={(e) => setPending((list) => list.map((x) => (x.key === p.key ? { ...x, locale: e.target.value as DocLocale } : x)))}>
                   {DOC_LOCALES.map((l) => <option key={l} value={l}>{t(`languages.${l}`)}</option>)}
                 </select>
-                <button type="button" aria-label={t('removeFile', { name: p.file.name })} data-testid="your-docs-pending-remove"
+                <button type="button" aria-label={t('removeFile', { name: p.file.name })} data-testid="your-docs-pending-remove" {...hint(tHint('stDocsPendingRemove'))}
                   onClick={() => setPending((list) => list.filter((x) => x.key !== p.key))}
                   style={{ background: 'none', border: 0, fontSize: 20, lineHeight: 1, cursor: 'pointer', color: 'rgb(var(--danger))', padding: '0 6px' }}>×</button>
               </li>
@@ -414,7 +414,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
             <button type="button" className="btn btn-primary" onClick={upload} disabled={!!busy} data-testid="your-docs-upload" {...hint(tHint('docsUpload'))}>
               {busy === 'upload' ? t('uploading') : t('upload', { count: pending.length })}
             </button>
-            <button type="button" className="btn btn-secondary" onClick={() => setPending([])} disabled={!!busy} data-testid="your-docs-clear">{t('startAgain')}</button>
+            <button type="button" className="btn btn-secondary" onClick={() => setPending([])} disabled={!!busy} data-testid="your-docs-clear" {...hint(tHint('stDocsStartAgain'))}>{t('startAgain')}</button>
           </div>
         )}
         <p style={small}>{t('privacy')}</p>
@@ -492,7 +492,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
                 <span aria-hidden style={{ minWidth: 18, fontWeight: 700, color: done ? 'rgb(var(--success))' : 'rgb(var(--muted))' }}>{done ? '✓' : done === false ? '○' : '→'}</span>
                 <span style={{ minWidth: 0 }}>
                   {t(`next.${key}.${done ? 'done' : 'todo'}`)}
-                  {href && <>{' '}<a href={href} data-testid={`your-docs-next-${key}-link`} style={{ color: 'rgb(var(--brand))' }}>{t(`next.${key}.link`)}</a></>}
+                  {href && <>{' '}<a href={href} data-testid={`your-docs-next-${key}-link`} {...hint(tHint('stDocsNextLink'))} style={{ color: 'rgb(var(--brand))' }}>{t(`next.${key}.link`)}</a></>}
                 </span>
               </li>
             ))}
@@ -529,10 +529,10 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center', justifyContent: 'space-between' }}>
                   <label htmlFor={`ydoc-value-${s.field}`} style={{ fontWeight: 600 }}>{tf(s.field)}</label>
                   <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-                    <button type="button" aria-pressed={d === 'keep'} aria-label={t('keepLabel', { field: tf(s.field) })} title={t('keep')}
-                      data-testid={`your-docs-keep-${s.field}`} onClick={() => keep(s.field)} style={tick(d === 'keep', 'success')}>✓</button>
-                    <button type="button" aria-pressed={d === 'fix'} aria-label={t('wrongLabel', { field: tf(s.field) })} title={t('wrong')}
-                      data-testid={`your-docs-wrong-${s.field}`} onClick={() => wrong(s.field)} style={tick(d === 'fix', 'danger')}>✗</button>
+                    <button type="button" aria-pressed={d === 'keep'} aria-label={t('keepLabel', { field: tf(s.field) })}
+                      data-testid={`your-docs-keep-${s.field}`} {...hint(tHint('stDocsKeep'))} onClick={() => keep(s.field)} style={tick(d === 'keep', 'success')}>✓</button>
+                    <button type="button" aria-pressed={d === 'fix'} aria-label={t('wrongLabel', { field: tf(s.field) })}
+                      data-testid={`your-docs-wrong-${s.field}`} {...hint(tHint('stDocsWrong'))} onClick={() => wrong(s.field)} style={tick(d === 'fix', 'danger')}>✗</button>
                   </div>
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)', alignItems: 'center', fontSize: '14px' }}>
@@ -569,7 +569,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
                     </span>
                     <span style={{ color: 'rgb(var(--muted))' }}>{t('website.clashHelp')}</span>
                     <div>
-                      <button type="button" className="btn btn-secondary" data-testid={`your-docs-use-alt-${s.field}`} style={{ fontSize: 13, minHeight: 32 }}
+                      <button type="button" className="btn btn-secondary" data-testid={`your-docs-use-alt-${s.field}`} {...hint(tHint('stDocsUseSite'))} style={{ fontSize: 13, minHeight: 32 }}
                         onClick={() => { setValues((x) => ({ ...x, [s.field]: String(s.alt!.value) })); keep(s.field) }}>
                         {t('website.useSite')}
                       </button>

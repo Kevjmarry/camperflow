@@ -284,10 +284,10 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
                     )}
                   <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
                     <label style={field}>{t('pickupFrom')}
-                      <input className="input" type="date" value={draft.pickup_from} data-testid="discount-pickup-from" onChange={(e) => set({ pickup_from: e.target.value })} />
+                      <input className="input" type="date" value={draft.pickup_from} data-testid="discount-pickup-from" data-date-range="discount-pickup" onChange={(e) => set({ pickup_from: e.target.value })} />
                     </label>
                     <label style={field}>{t('pickupTo')}
-                      <input className="input" type="date" value={draft.pickup_to} data-testid="discount-pickup-to" onChange={(e) => set({ pickup_to: e.target.value })} />
+                      <input className="input" type="date" value={draft.pickup_to} data-testid="discount-pickup-to" data-date-range="discount-pickup" onChange={(e) => set({ pickup_to: e.target.value })} />
                     </label>
                   </div>
                 </fieldset>
@@ -296,10 +296,10 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
             {draft.kind === 'dates' && (
               <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
                 <label style={field}>{t('pickupFrom')}
-                  <input className="input" type="date" value={draft.pickup_from} data-testid="discount-pickup-from" onChange={(e) => set({ pickup_from: e.target.value })} />
+                  <input className="input" type="date" value={draft.pickup_from} data-testid="discount-pickup-from" data-date-range="discount-pickup" onChange={(e) => set({ pickup_from: e.target.value })} />
                 </label>
                 <label style={field}>{t('pickupTo')}
-                  <input className="input" type="date" value={draft.pickup_to} data-testid="discount-pickup-to" onChange={(e) => set({ pickup_to: e.target.value })} />
+                  <input className="input" type="date" value={draft.pickup_to} data-testid="discount-pickup-to" data-date-range="discount-pickup" onChange={(e) => set({ pickup_to: e.target.value })} />
                 </label>
               </div>
             )}
@@ -320,10 +320,10 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
 
             <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
               <label style={field}>{t('validFrom')}
-                <input className="input" type="date" value={draft.valid_from} data-testid="discount-valid-from" onChange={(e) => set({ valid_from: e.target.value })} />
+                <input className="input" type="date" value={draft.valid_from} data-testid="discount-valid-from" data-date-range="discount-valid" onChange={(e) => set({ valid_from: e.target.value })} />
               </label>
               <label style={field}>{t('validTo')}
-                <input className="input" type="date" value={draft.valid_to} data-testid="discount-valid-to" onChange={(e) => set({ valid_to: e.target.value })} />
+                <input className="input" type="date" value={draft.valid_to} data-testid="discount-valid-to" data-date-range="discount-valid" onChange={(e) => set({ valid_to: e.target.value })} />
               </label>
             </div>
             <span style={{ fontSize: 13, color: 'rgb(var(--muted))', marginTop: -8 }}>{t('validHelper')}</span>

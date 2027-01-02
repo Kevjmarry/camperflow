@@ -120,7 +120,7 @@ export default function ContractCard({ bookingId, onDriversBlocked, showLocked =
         <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }}>
           {s.pdfUrl && <a className="btn btn-secondary" href={s.pdfUrl} target="_blank" rel="noopener" data-testid="contract-card-pdf">{t('card.openPdf')}</a>}
           {s.scanUrls.map((u, i) => (
-            <a key={u} className="btn btn-secondary" href={u} target="_blank" rel="noopener" data-testid="contract-card-scan">{t('card.signedPage', { n: i + 1 })}</a>
+            <a key={u} className="btn btn-secondary" href={u} target="_blank" rel="noopener" data-testid="contract-card-scan" {...hint(th('bkContractScan'))}>{t('card.signedPage', { n: i + 1 })}</a>
           ))}
           <button type="button" className="btn btn-secondary" data-testid="contract-card-email" {...hint(th('contractEmail'))} disabled={busy} onClick={sendAgain}>{t('card.sendAgain')}</button>
           {s.canManage && !voiding && (
@@ -134,7 +134,7 @@ export default function ContractCard({ bookingId, onDriversBlocked, showLocked =
           <input className="input" data-testid="contract-card-void-reason" value={voidReason} maxLength={500} placeholder={t('card.voidReason')}
             onChange={(e) => setVoidReason(e.target.value)} />
           <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
-            <button type="button" className="btn btn-primary" data-testid="contract-card-void-confirm" disabled={busy || voidReason.trim().length < 3} onClick={voidContract}>{t('card.voidConfirm')}</button>
+            <button type="button" className="btn btn-primary" data-testid="contract-card-void-confirm" {...hint(th('contractVoid'))} disabled={busy || voidReason.trim().length < 3} onClick={voidContract}>{t('card.voidConfirm')}</button>
             <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => { setVoiding(false); setVoidReason('') }}>{t('cancel')}</button>
           </div>
         </div>

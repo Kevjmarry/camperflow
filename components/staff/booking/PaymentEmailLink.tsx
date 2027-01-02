@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 
 // Kevin 2026-12-29: each e-mail line on a payment ("Payment request", "Reminder", "Tax invoice") has a
 // View link: the e-mail exactly as the guest gets (or got) it, for this booking, built by the sending
@@ -12,6 +13,7 @@ export type EmailType = 'request' | 'reminder' | 'invoice' | 'received'
 
 export default function PaymentEmailLink({ paymentId, type, label }: { paymentId: string; type: EmailType; label: string }) {
   const t = useTranslations('bookingPayments.preview')
+  const th = useTranslations('hints')
   const [open, setOpen] = useState(false)
   const [mail, setMail] = useState<Mail | null>(null)
   const [failed, setFailed] = useState(false)
@@ -31,7 +33,7 @@ export default function PaymentEmailLink({ paymentId, type, label }: { paymentId
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} data-testid={`payment-email-view-${type}`}
+      <button type="button" onClick={() => setOpen(true)} data-testid={`payment-email-view-${type}`} {...hint(th('bkEmailView'))}
         style={{ background: 'none', border: 'none', padding: 0, color: 'rgb(var(--brand))', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>
         {label}
       </button>

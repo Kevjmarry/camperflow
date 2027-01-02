@@ -195,7 +195,7 @@ export default function CustomersPage() {
     </span>
   ) : null;
   const editButton = (c: Customer) => editing !== c.id && (
-    <button type="button" data-testid={`customer-edit-${c.id}`} aria-label={t("edit.open", { name: cleanName(c.full_name) || "—" })} title={t("edit.open", { name: cleanName(c.full_name) || "—" })}
+    <button type="button" data-testid={`customer-edit-${c.id}`} {...hint(tHint('cuEditInline'))} aria-label={t("edit.open", { name: cleanName(c.full_name) || "—" })}
       onClick={() => setEditing(c.id)}
       style={{ background: "none", border: "1px solid rgb(var(--border))", borderRadius: 6, cursor: "pointer", padding: "2px 8px", fontSize: "13px", color: "rgb(var(--muted))", minHeight: 28, flexShrink: 0 }}>
       ✎
@@ -332,7 +332,7 @@ export default function CustomersPage() {
             style={{ opacity: flagged(r.customer) ? 0.6 : 1, border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-3)", display: "flex", flexDirection: "column", gap: 4 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-2)", alignItems: "baseline" }}>
               {pick(r.customer.id, cleanName(r.customer.full_name))}
-              <Link href={`/${locale}/staff/customers/${r.customer.id}`} style={{ fontWeight: 600, color: "rgb(var(--accent))", textDecoration: "none", minWidth: 0, overflowWrap: "anywhere" }}>
+              <Link {...hint(tHint('cuOpenProfile'))} href={`/${locale}/staff/customers/${r.customer.id}`} style={{ fontWeight: 600, color: "rgb(var(--accent))", textDecoration: "none", minWidth: 0, overflowWrap: "anywhere" }}>
                 {cleanName(r.customer.full_name) || "—"}
               </Link>
               <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
@@ -380,7 +380,7 @@ export default function CustomersPage() {
                 ) : (<>
                 <td style={td}>
                   {pick(r.customer.id, cleanName(r.customer.full_name))}{picking && " "}
-                  <Link href={`/${locale}/staff/customers/${r.customer.id}`} style={{ color: "rgb(var(--accent))", textDecoration: "none", fontWeight: 500 }}>
+                  <Link {...hint(tHint('cuOpenProfile'))} href={`/${locale}/staff/customers/${r.customer.id}`} style={{ color: "rgb(var(--accent))", textDecoration: "none", fontWeight: 500 }}>
                     {cleanName(r.customer.full_name) || "—"}
                   </Link>{" "}
                   {familyBadge(r.customer)}{" "}
@@ -502,9 +502,9 @@ export default function CustomersPage() {
             )}
             {canManage && (
               <details ref={moreRef} data-testid="customers-more" style={{ position: "relative" }}>
-                <summary aria-label={t("moreMenu")} className="btn btn-secondary" style={{ listStyle: "none", cursor: "pointer", minWidth: 44, justifyContent: "center" }}>⋯</summary>
+                <summary aria-label={t("moreMenu")} {...hint(tHint('cuMore'))} className="btn btn-secondary" style={{ listStyle: "none", cursor: "pointer", minWidth: 44, justifyContent: "center" }}>⋯</summary>
                 <div role="menu" style={{ position: "absolute", right: 0, top: "calc(100% + 6px)", zIndex: 50, minWidth: 220, display: "flex", flexDirection: "column", gap: 6, padding: "var(--space-2)", background: "rgb(var(--surface))", border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", boxShadow: "0 8px 24px rgb(0 0 0 / 0.12)" }}>
-                  <Link href={`/${locale}/staff/customers/import`} data-testid="customers-import" role="menuitem" className="btn btn-secondary" style={{ justifyContent: "flex-start" }}>
+                  <Link href={`/${locale}/staff/customers/import`} data-testid="customers-import" {...hint(tHint('cuImport'))} role="menuitem" className="btn btn-secondary" style={{ justifyContent: "flex-start" }}>
                     {t("importButton")}
                   </Link>
                   {customers.length > 0 && !grouping && groupButton}
@@ -529,7 +529,7 @@ export default function CustomersPage() {
             <div data-testid="offer-presets" style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
               <span style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{t("offer.presets")}</span>
               {PRESETS.map((k) => (
-                <button key={k} type="button" className="btn btn-secondary" data-testid={`offer-preset-${k}`} onClick={() => applyPreset(k)}
+                <button key={k} type="button" className="btn btn-secondary" data-testid={`offer-preset-${k}`} {...hint(tHint('cuPreset'))} onClick={() => applyPreset(k)}
                   style={{ fontSize: "13px", padding: "4px 12px", minHeight: 32 }}>{t(`offer.preset.${k}`)}</button>
               ))}
             </div>
@@ -549,7 +549,7 @@ export default function CustomersPage() {
                 </button>
               ))}
               {!showTidy && CONTACT_FILTERS.some((f) => TIDY_FILTERS.has(f) && f !== filter && filterCount[f] > 0) && (
-                <button type="button" data-testid="customers-tidy" onClick={() => setShowTidy(true)} className="btn btn-secondary"
+                <button type="button" data-testid="customers-tidy" {...hint(tHint('cuTidy'))} onClick={() => setShowTidy(true)} className="btn btn-secondary"
                   style={{ fontSize: "13px", padding: "4px 12px", minHeight: 32, borderStyle: "dashed" }}>{t("filter.tidy")} ›</button>
               )}
             </div>

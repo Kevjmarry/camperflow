@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 import { createClient } from '@/lib/supabase/client';
 import { getStaffProfileShared, getUserShared } from '@/lib/supabase/staffMe';
 
@@ -21,6 +22,7 @@ export default function JobClaimNotice({ instanceId, jobType, completed, locale 
   locale: string;
 }) {
   const t = useTranslations('checklistDetail.job');
+  const th = useTranslations('hints');
   const supabase = useMemo(() => createClient(), []);
   const [state, setState] = useState<State | null>(null);
   // The pay trigger stamps counted_at when the "completed" write lands, which can be after this
@@ -70,7 +72,7 @@ export default function JobClaimNotice({ instanceId, jobType, completed, locale 
         {pay && <p data-testid="job-done-pay" style={{ margin: 0 }}>{t(`pay.${pay}`)}</p>}
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <Link href={`${base}/operations`} className="btn btn-primary" data-testid="job-done-today" style={{ textDecoration: 'none' }}>{t('backToToday')}</Link>
-          {state.mine && <Link href={`${base}/pay`} className="btn btn-secondary" data-testid="job-done-pay-link" style={{ textDecoration: 'none' }}>{t('openPay')}</Link>}
+          {state.mine && <Link href={`${base}/pay`} className="btn btn-secondary" data-testid="job-done-pay-link" {...hint(th('opsMinePay'))} style={{ textDecoration: 'none' }}>{t('openPay')}</Link>}
         </div>
       </div>
     );
@@ -82,7 +84,7 @@ export default function JobClaimNotice({ instanceId, jobType, completed, locale 
       style={{ padding: '12px 14px', borderRadius: 'var(--radius)', fontSize: '14px', lineHeight: 1.5, display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-start',
         background: 'rgb(var(--warning) / 0.1)', border: '1px solid rgb(var(--warning) / 0.35)' }}>
       <span>{t(state.assignMode ? 'notYoursAssign' : 'notYours')}</span>
-      {!state.assignMode && <Link href={`${base}/availability`} className="btn btn-secondary" data-testid="job-not-yours-link" style={{ textDecoration: 'none' }}>{t('openJobs')}</Link>}
+      {!state.assignMode && <Link href={`${base}/availability`} className="btn btn-secondary" data-testid="job-not-yours-link" {...hint(th('opsOpenJobs'))} style={{ textDecoration: 'none' }}>{t('openJobs')}</Link>}
     </div>
   );
 }

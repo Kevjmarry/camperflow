@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import type { OpsUpcomingPickup } from '@/lib/staff/operations/getOpsUpcomingPickups'
 
 interface Props {
@@ -192,6 +193,7 @@ function MetaBadges({
 export default function OperationsUpcomingPickups({ pickups, companyTimezone }: Props) {
   const { locale } = useParams<{ locale: string }>()
   const t = useTranslations('staff.operations')
+  const th = useTranslations('hints')
   const [expanded, setExpanded] = useState(false)
 
   const countdownLabels = {
@@ -265,6 +267,7 @@ export default function OperationsUpcomingPickups({ pickups, companyTimezone }: 
         </h2>
         <Link
           href={`/${locale}/staff/bookings`}
+          {...hint(th('opAllBookings'))}
           style={{ fontSize: '14px', color: 'rgb(var(--brand))', textDecoration: 'none' }}
         >
           {t('upcomingPickups.viewAll')}
@@ -309,7 +312,7 @@ export default function OperationsUpcomingPickups({ pickups, companyTimezone }: 
                       {p.hasAttentionIssue && <StatusChip label={t('status.attentionIssue')} severity="warning" />}
                       {!p.hasUrgentIssue && !p.hasAttentionIssue && p.hasBlockingIssue && <StatusChip label={t('status.blockingChecklistIssue')} severity="critical" />}
                       {p.hasExpiredCompliance && (p.vehicleId
-                        ? <Link href={`/${locale}/staff/vehicles/${p.vehicleId}#compliance`} style={{ textDecoration: 'none' }}><StatusChip label={t('status.expiredCompliance')} severity="critical" /></Link>
+                        ? <Link href={`/${locale}/staff/vehicles/${p.vehicleId}#compliance`} {...hint(th('opsAttentionTag'))} style={{ textDecoration: 'none' }}><StatusChip label={t('status.expiredCompliance')} severity="critical" /></Link>
                         : <StatusChip label={t('status.expiredCompliance')} severity="critical" />
                       )}
                       {p.hasOpenVehicleIssue && (() => {
@@ -317,7 +320,7 @@ export default function OperationsUpcomingPickups({ pickups, companyTimezone }: 
                           ? `/${locale}/staff/checklists/${p.openVehicleIssueChecklistInstanceId}`
                           : p.vehicleId ? `/${locale}/staff/vehicles/${p.vehicleId}` : null
                         return href
-                          ? <Link href={href} style={{ textDecoration: 'none' }}><StatusChip label={t('status.openVehicleIssue')} severity="warning" /></Link>
+                          ? <Link href={href} {...hint(th('opsAttentionTag'))} style={{ textDecoration: 'none' }}><StatusChip label={t('status.openVehicleIssue')} severity="warning" /></Link>
                           : <StatusChip label={t('status.openVehicleIssue')} severity="warning" />
                       })()}
                     </div>
@@ -345,6 +348,7 @@ export default function OperationsUpcomingPickups({ pickups, companyTimezone }: 
                   </div>
                   <Link
                     href={`/${locale}/staff/bookings/${p.id}`}
+                    {...hint(th('opsViewBooking'))}
                     style={{ fontSize: '13px', color: 'rgb(var(--brand))', textDecoration: 'none' }}
                   >
                     {t('upcomingPickups.view')}

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 import { createClient } from '@/lib/supabase/client'
 
 // Guest portal PR 6b (migration 125): the returning-guest discount on the Pricing page. Each
@@ -11,6 +12,7 @@ import { createClient } from '@/lib/supabase/client'
 
 export default function RebookDiscountSettings({ companyId, isAdmin }: { companyId: string; isAdmin: boolean }) {
   const t = useTranslations('rebookSettings')
+  const th = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
   const [enabled, setEnabled] = useState(false)
   const [percent, setPercent] = useState('10')
@@ -93,7 +95,7 @@ export default function RebookDiscountSettings({ companyId, isAdmin }: { company
                   onChange={(e) => { const v = e.target.value; setTiers((ts) => ts.map((y, j) => (j === i ? { ...y, percent: v } : y))); setMsg(null) }} data-testid="rebook-tier-percent" />
               </label>
               <button type="button" className="btn btn-secondary" disabled={disabled} aria-label={t('tiers.remove')} style={{ minHeight: 44 }}
-                onClick={() => { setTiers((ts) => ts.filter((_, j) => j !== i)); setMsg(null) }} data-testid="rebook-tier-remove">✕</button>
+                onClick={() => { setTiers((ts) => ts.filter((_, j) => j !== i)); setMsg(null) }} data-testid="rebook-tier-remove" {...hint(th('stRebookTierRemove'))}>✕</button>
             </div>
           ))}
           {isAdmin && tiers.length < 10 && (

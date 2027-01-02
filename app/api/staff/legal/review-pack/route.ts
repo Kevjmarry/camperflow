@@ -7,6 +7,7 @@ import { buildContractValues } from '@/lib/contracts/fields'
 import { renderContractPdf } from '@/lib/contracts/renderPdf'
 import { companySampleSource } from '@/lib/contracts/sampleSource'
 import { CHECK_COLUMNS, CHECK_FIELDS } from '@/lib/onboarding/consistency'
+import { profileCanSetup } from '@/lib/staff/setupPaths'
 
 // Lawyer review pack: one ZIP with the company's published T&Cs (PDF), its current contract
 // templates (text) with a sample filled in from a made-up booking (PDF), its CamperFlow settings,
@@ -29,10 +30,10 @@ export async function GET(request: NextRequest) {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('company_id, role, can_manage, active')
+    .select('company_id, role, can_manage, can_setup, active')
     .eq('auth_user_id', user.id)
     .maybeSingle()
-  if (!profile?.company_id || profile.active === false || (profile.role !== 'admin' && !profile.can_manage)) {
+  if (!profile?.company_id || profile.active === false || !profileCanSetup(profile) /* 254: set-up rights */) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 })
   }
   const companyId = profile.company_id as string

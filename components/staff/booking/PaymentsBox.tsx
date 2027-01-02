@@ -322,7 +322,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                 + (p.method !== 'cash' ? p.reminder_count : 0) + (p.invoice_emailed_at ? 1 : 0)
               const isEmailsOpen = emailsOpen.has(p.id)
               return (
-                <button type="button" data-testid="payment-emails-toggle" aria-expanded={isEmailsOpen} data-sent={sent}
+                <button type="button" data-testid="payment-emails-toggle" {...hint(th('bkPayEmails'))} aria-expanded={isEmailsOpen} data-sent={sent}
                   onClick={() => setEmailsOpen((all) => { const n = new Set(all); if (n.has(p.id)) n.delete(p.id); else n.add(p.id); return n })}
                   style={{ ...muted, background: 'none', border: 'none', padding: '4px 0', textAlign: 'left', cursor: 'pointer', alignSelf: 'flex-start' }}>
                   {t('emails.fold', { count: sent })} {isEmailsOpen ? '▴' : '›'}
@@ -372,7 +372,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                           ? t('emails.invoiceUnknown', { when: p.invoice_sent_at ? when(p.invoice_sent_at) : '–' })
                           : t('emails.invoiceSavedOnly', { when: p.invoice_sent_at ? when(p.invoice_sent_at) : '–' })}
                     {p.invoice_emailed_at && <>{' · '}<PaymentEmailLink paymentId={p.id} type="invoice" label={t('emails.view')} /></>}
-                    {p.invoice_path && <>{' · '}<button type="button" onClick={() => void openPdf(p.invoice_path!)} data-testid="payment-invoice-pdf"
+                    {p.invoice_path && <>{' · '}<button type="button" onClick={() => void openPdf(p.invoice_path!)} data-testid="payment-invoice-pdf" {...hint(th('bkPayInvoicePdf'))}
                       style={{ background: 'none', border: 'none', padding: 0, color: 'rgb(var(--brand))', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t('emails.pdf')}</button></>}
                   </p>
                 )}
@@ -457,7 +457,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                   // 249: a deposit kept in full (damage, cleaning) is closed without a refund, so it stops waiting.
                   if (canManage && p.kind === 'deposit' && p.status === 'paid' && p.refund_status !== 'refunded') more.push(
                     <button key="keep" type="button" className="btn" disabled={busy} onClick={() => void keepDeposit(p)}
-                      data-testid="payment-keep-deposit">{t('keepDeposit')}</button>)
+                      data-testid="payment-keep-deposit" {...hint(th('bkKeepDeposit'))}>{t('keepDeposit')}</button>)
                   // 238: a cancelled booking's paid rental money can be refunded too.
                   if (canManage && cancelledBooking && p.kind !== 'deposit' && p.kind !== 'voucher' && p.status !== 'cancelled' && p.paid_amount > 0 && !p.refund_status) more.push(
                     <button key="due-cancel" type="button" className="btn" disabled={busy} onClick={() => void act(p, 'refund_due', {}, 'saved')}
@@ -466,7 +466,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                   const isMore = moreOpen.has(p.id)
                   return (
                     <>
-                      <button type="button" className="btn" data-testid="payment-more" aria-expanded={isMore}
+                      <button type="button" className="btn" data-testid="payment-more" {...hint(th('bkPayMore'))} aria-expanded={isMore}
                         onClick={() => setMoreOpen((all) => { const n = new Set(all); if (n.has(p.id)) n.delete(p.id); else n.add(p.id); return n })}>
                         {t('more')} {isMore ? '▴' : '⋯'}
                       </button>
@@ -497,7 +497,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                       </div>
                     ) : (
                       <div style={row}>
-                        <label className="btn" style={{ cursor: busy ? 'default' : 'pointer' }} data-testid="payment-invoice-upload">
+                        <label className="btn" style={{ cursor: busy ? 'default' : 'pointer' }} data-testid="payment-invoice-upload" {...hint(th('bkInvoiceUpload'))}>
                           {t('uploadInvoice')}
                           <input type="file" accept="application/pdf" hidden disabled={busy} data-testid="payment-invoice-input"
                             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { setInvoiceSend(true); setInvoiceFile({ id: p.id, file: f }) } }} />
@@ -555,7 +555,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
               <input className="input" inputMode="decimal" value={amount} onChange={(e) => { voucherTyped.current = true; setAmount(e.target.value.replace(',', '.')) }}
                 style={{ width: 130 }} data-testid="voucher-amount" required />
             </label>
-            <button type="submit" className="btn btn-primary" disabled={busy} data-testid="voucher-apply">{t('applyVoucher')}</button>
+            <button type="submit" className="btn btn-primary" disabled={busy} data-testid="voucher-apply" {...hint(th('bkVoucherApply'))}>{t('applyVoucher')}</button>
           </div>
           {voucherLeft != null && <p style={muted} data-testid="voucher-left">{t('voucherLeft', { amount: money(voucherLeft, currency) })}</p>}
           <p style={muted}>{t('voucherHelp')}</p>
@@ -593,7 +593,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
               <option value="cash">{t('method.cash')}</option>
             </select>
           </label>
-          <button type="submit" className="btn btn-primary" disabled={busy} data-testid="custom-send">{t('sendRequest')}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy} data-testid="custom-send" {...hint(th('bkCustomSend'))}>{t('sendRequest')}</button>
         </form>
       )}
 

@@ -138,9 +138,9 @@ export default function StayLinks({ companyId, isAdmin, vehicles, pricing, local
                   {copied === made ? t("copied") : t("copy")}
                 </button>
                 <WhatsAppLink href={`https://wa.me/?text=${encodeURIComponent(shareText(made))}`} testId="stay-whatsapp">{t("whatsapp")}</WhatsAppLink>
-                <a className="btn btn-secondary" data-testid="stay-email"
+                <a className="btn btn-secondary" data-testid="stay-email" {...hint(tHint('bkStayEmail'))}
                   href={`mailto:?subject=${encodeURIComponent(t("emailSubject"))}&body=${encodeURIComponent(shareText(made))}`}>{t("email")}</a>
-                <button type="button" className="btn btn-secondary" data-testid="stay-done" onClick={reset}>{t("done")}</button>
+                <button type="button" className="btn btn-secondary" data-testid="stay-done" {...hint(tHint('bkStayDone'))} onClick={reset}>{t("done")}</button>
               </div>
             </div>
           ) : (
@@ -153,11 +153,11 @@ export default function StayLinks({ companyId, isAdmin, vehicles, pricing, local
                   </select>
                 </label>
                 <label style={label}>{t("pickup")}
-                  <input className="input" type="date" data-testid="stay-pickup" min={todayIso()} value={pickup}
+                  <input className="input" type="date" data-testid="stay-pickup" data-date-range="stay-link" min={todayIso()} value={pickup}
                     onChange={(e) => { setPickup(e.target.value); if (ret && e.target.value >= ret) setRet(""); }} />
                 </label>
                 <label style={label}>{t("return")}
-                  <input className="input" type="date" data-testid="stay-return" min={pickup || todayIso()} value={ret} onChange={(e) => setRet(e.target.value)} />
+                  <input className="input" type="date" data-testid="stay-return" data-date-range="stay-link" min={pickup || todayIso()} value={ret} onChange={(e) => setRet(e.target.value)} />
                 </label>
                 <label style={label}>{t(perDay ? "priceDay" : "priceNight")}
                   <input className="input" inputMode="decimal" data-testid="stay-price" value={price}

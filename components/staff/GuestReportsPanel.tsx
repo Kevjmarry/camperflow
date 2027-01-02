@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { GUEST_REPORT_BUCKET, isVehiclePhotos, type ReportKind, type ReportStatus } from '@/lib/guest/reports'
 import WhatsAppLink from '@/components/WhatsAppLink'
 import { whatsappLink } from '@/lib/customers/whatsapp'
+import { hint } from '@/lib/ui/hint'
 
 // Guest portal PR 5 (migration 123): what the guest sent from the trip page (problems, out-of-hours
 // return, lost items), on the staff booking page and the return checklist. Read-only evidence: the
@@ -32,6 +33,7 @@ export default function GuestReportsPanel({ bookingId, companyId, canManage = tr
   onOpenReports?: (open: number) => void
 }) {
   const t = useTranslations('guestReports')
+  const th = useTranslations('hints')
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [rows, setRows] = useState<Row[]>([])
@@ -142,7 +144,7 @@ export default function GuestReportsPanel({ bookingId, companyId, canManage = tr
             {r.photos.length > 0 && (
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }} data-testid="guest-report-photos" data-count={r.photos.length}>
                 {r.photos.map((p) => urls[p] ? (
-                  <a key={p} href={urls[p]} target="_blank" rel="noopener noreferrer">
+                  <a key={p} href={urls[p]} target="_blank" rel="noopener noreferrer" {...hint(th('bkPhotoOpen'))}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- signed storage URL, short-lived */}
                     <img src={urls[p]} alt="" style={{ width: 88, height: 88, objectFit: 'cover', borderRadius: 6, border: '1px solid rgb(var(--border))' }} />
                   </a>
@@ -159,20 +161,20 @@ export default function GuestReportsPanel({ bookingId, companyId, canManage = tr
                   {r.kind === 'lost_item' ? (
                     <>
                       <button type="button" className={r.status === 'open' ? 'btn btn-primary' : 'btn btn-secondary'} disabled={busy === r.id}
-                        onClick={() => save(r, 'found')} data-testid="guest-report-found">{t('markFound')}</button>
+                        onClick={() => save(r, 'found')} data-testid="guest-report-found" {...hint(th('bkReportFound'))}>{t('markFound')}</button>
                       <button type="button" className="btn btn-secondary" disabled={busy === r.id}
-                        onClick={() => save(r, 'not_found')} data-testid="guest-report-not-found">{t('markNotFound')}</button>
+                        onClick={() => save(r, 'not_found')} data-testid="guest-report-not-found" {...hint(th('bkReportNotFound'))}>{t('markNotFound')}</button>
                     </>
                   ) : r.status === 'open' ? (
                     <button type="button" className="btn btn-primary" disabled={busy === r.id}
-                      onClick={() => save(r, 'handled')} data-testid="guest-report-handled">{t('markHandled')}</button>
+                      onClick={() => save(r, 'handled')} data-testid="guest-report-handled" {...hint(th('bkReportHandled'))}>{t('markHandled')}</button>
                   ) : (
                     <button type="button" className="btn btn-secondary" disabled={busy === r.id}
                       onClick={() => save(r, r.status)} data-testid="guest-report-save">{t('saveReply')}</button>
                   )}
                   {vehicleId !== undefined && (
                     <button type="button" className="btn btn-secondary" disabled={busy === r.id || !vehicleId || issued.has(r.id)}
-                      title={!vehicleId ? t('issueNoVan') : undefined} data-testid="guest-report-add-issue" data-added={issued.has(r.id) ? 'true' : 'false'}
+                      title={!vehicleId ? t('issueNoVan') : undefined} data-testid="guest-report-add-issue" {...hint(th('bkReportAddIssue'))} data-added={issued.has(r.id) ? 'true' : 'false'}
                       onClick={() => void addIssue(r)}>{issued.has(r.id) ? `✓ ${t('issueOnList')}` : t('addIssue')}</button>
                   )}
                 </div>

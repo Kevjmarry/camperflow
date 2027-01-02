@@ -110,7 +110,7 @@ export default function DriverRequirementsSection({ companyId, isAdmin, reloadTo
       <p className="label" style={{ margin: 'var(--space-4) 0 var(--space-2)' }}>{t('insurer')}</p>
       <div style={grid}>{(['insurer_min_age', 'insurer_max_age', 'insurer_min_licence_years'] as Key[]).map(input)}</div>
       {hint && (
-        <p data-testid="driver-req-hint" data-hint={hint} style={{ margin: 'var(--space-3) 0 0', fontSize: 14, color: 'rgb(var(--warning))' }}>
+        <p data-testid="driver-req-hint" data-rule-hint={hint} style={{ margin: 'var(--space-3) 0 0', fontSize: 14, color: 'rgb(var(--warning))' }}>
           {t(hint === 'company_only' ? 'hintCompanyOnly' : 'hintInsurerOnly')}
         </p>
       )}

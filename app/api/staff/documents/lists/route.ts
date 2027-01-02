@@ -5,6 +5,7 @@ import { importConfigured } from '@/lib/onboarding/extractSettings';
 import { extractLists, LIST_KINDS, type ListKind } from '@/lib/onboarding/extractLists';
 import { fetchPublicPage } from '@/lib/onboarding/fetchPage';
 import { DOCS_BUCKET, DOC_MAX_READ } from '@/lib/onboarding/documents';
+import { profileCanSetup } from '@/lib/staff/setupPaths';
 
 // Epic setup items 20 + 32b: lists found in the company's stored documents (FAQ, extras, prices) or
 // in its public FAQ web page (FAQ only). Managers and admins only. Stored files are downloaded with
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('company_id, role, can_manage, active')
+    .select('company_id, role, can_manage, can_setup, active')
     .eq('auth_user_id', user.id)
     .maybeSingle();
   if (!profile || profile.active === false || (profile.role !== 'admin' && !profile.can_manage)) {
@@ -36,7 +37,10 @@ export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => null)) as { source?: unknown; kinds?: unknown; url?: unknown } | null;
   if (!importConfigured()) return NextResponse.json({ error: 'not_configured' }, { status: 503 });
 
+  // 254: price, extra and FAQ lists feed the set-up pages; the van list (Vehicles page) stays manager-level.
+  const canSetup = profileCanSetup(profile);
   if (body?.source === 'url') {
+    if (!canSetup) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
     if (typeof body.url !== 'string' || body.url.length > 500) return NextResponse.json({ error: 'bad_url' }, { status: 400 });
     const page = await fetchPublicPage(body.url);
     if ('error' in page) return NextResponse.json({ error: page.error }, { status: page.error === 'bad_url' || page.error === 'blocked_url' ? 400 : 422 });
@@ -52,6 +56,7 @@ export async function POST(request: NextRequest) {
   if (body?.source !== 'docs') return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
   const kinds = (Array.isArray(body.kinds) ? body.kinds : []).filter((k): k is ListKind => (LIST_KINDS as readonly unknown[]).includes(k));
   if (kinds.length === 0) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+  if (!canSetup && kinds.some((k) => k !== 'vans')) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
 
   const { data: all, error } = await supabase
     .from('company_documents')

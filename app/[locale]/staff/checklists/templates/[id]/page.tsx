@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation';
 import PageContainer from '@/components/PageContainer';
 import BackLink from '@/components/staff/BackLink';
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 import ChecklistTemplateDetailsPanel from '@/components/checklists/ChecklistTemplateDetailsPanel';
 import ChecklistTemplateItemsPanel from '@/components/checklists/ChecklistTemplateItemsPanel';
 import ChecklistItemsEditor from '@/components/checklists/ChecklistItemsEditor';
@@ -36,6 +37,7 @@ export default function ChecklistTemplateDetailPage() {
 
   const t = useTranslations('staffChecklistTemplateDetail');
   const typeT = useTranslations('checklistTypeLabels');
+  const th = useTranslations('hints');
   const [confirmDialog, askConfirm] = useConfirm();
 
   const [isDesktop, setIsDesktop] = useState(false);
@@ -1348,7 +1350,7 @@ export default function ChecklistTemplateDetailPage() {
                         ) : (
                           <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
                             <input className="input" type="text" placeholder={t('newSectionNamePlaceholder')} value={newItemNewSectionNameVehicle} onChange={(e) => setNewItemNewSectionNameVehicle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && newItemNewSectionNameVehicle.trim()) handleAddItemVehicleData(); if (e.key === 'Escape') { setNewItemSectionChoiceVehicle(GENERAL_SENTINEL); setNewItemNewSectionNameVehicle(''); } }} disabled={addingItem} style={{ fontSize: '13px', flex: '1 1 160px', minWidth: 0 }} autoFocus />
-                            <button className="btn btn-primary" onClick={handleAddItemVehicleData} disabled={addingItem || !newItemNewSectionNameVehicle.trim()} style={{ fontSize: '13px', padding: '5px 14px', height: '32px', whiteSpace: 'nowrap' }}>{addingItem ? t('btnSaving') : t('btnAddItem')}</button>
+                            <button className="btn btn-primary" onClick={handleAddItemVehicleData} {...hint(th('clSectionAdd'))} disabled={addingItem || !newItemNewSectionNameVehicle.trim()} style={{ fontSize: '13px', padding: '5px 14px', height: '32px', whiteSpace: 'nowrap' }}>{addingItem ? t('btnSaving') : t('btnAddItem')}</button>
                             <button className="btn" onClick={() => { setNewItemSectionChoiceVehicle(GENERAL_SENTINEL); setNewItemNewSectionNameVehicle(''); }} disabled={addingItem} style={{ fontSize: '13px', padding: '5px 14px', height: '32px' }}>{t('btnCancel')}</button>
                           </div>
                         )
@@ -1400,7 +1402,7 @@ export default function ChecklistTemplateDetailPage() {
                         ) : (
                           <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
                             <input className="input" type="text" placeholder={t('newSectionNamePlaceholder')} value={newItemNewSectionNameActions} onChange={(e) => setNewItemNewSectionNameActions(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && newItemNewSectionNameActions.trim()) handleAddItemActions(); if (e.key === 'Escape') { setNewItemSectionChoiceActions(GENERAL_SENTINEL); setNewItemNewSectionNameActions(''); } }} disabled={addingItem} style={{ fontSize: '13px', flex: '1 1 160px', minWidth: 0 }} autoFocus />
-                            <button className="btn btn-primary" onClick={handleAddItemActions} disabled={addingItem || !newItemNewSectionNameActions.trim()} style={{ fontSize: '13px', padding: '5px 14px', height: '32px', whiteSpace: 'nowrap' }}>{addingItem ? t('btnSaving') : t('btnAddItem')}</button>
+                            <button className="btn btn-primary" onClick={handleAddItemActions} {...hint(th('clSectionAdd'))} disabled={addingItem || !newItemNewSectionNameActions.trim()} style={{ fontSize: '13px', padding: '5px 14px', height: '32px', whiteSpace: 'nowrap' }}>{addingItem ? t('btnSaving') : t('btnAddItem')}</button>
                             <button className="btn" onClick={() => { setNewItemSectionChoiceActions(GENERAL_SENTINEL); setNewItemNewSectionNameActions(''); }} disabled={addingItem} style={{ fontSize: '13px', padding: '5px 14px', height: '32px' }}>{t('btnCancel')}</button>
                           </div>
                         )
@@ -1452,7 +1454,7 @@ export default function ChecklistTemplateDetailPage() {
                         ) : (
                           <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
                             <input className="input" type="text" placeholder={t('newSectionNamePlaceholder')} value={newItemNewSectionNameOffice} onChange={(e) => setNewItemNewSectionNameOffice(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && newItemNewSectionNameOffice.trim()) handleAddItemOffice(); if (e.key === 'Escape') { setNewItemSectionChoiceOffice(GENERAL_SENTINEL); setNewItemNewSectionNameOffice(''); } }} disabled={addingItem} style={{ fontSize: '13px', flex: '1 1 160px', minWidth: 0 }} autoFocus />
-                            <button className="btn btn-primary" onClick={handleAddItemOffice} disabled={addingItem || !newItemNewSectionNameOffice.trim()} style={{ fontSize: '13px', padding: '5px 14px', height: '32px', whiteSpace: 'nowrap' }}>{addingItem ? t('btnSaving') : t('btnAddItem')}</button>
+                            <button className="btn btn-primary" onClick={handleAddItemOffice} {...hint(th('clSectionAdd'))} disabled={addingItem || !newItemNewSectionNameOffice.trim()} style={{ fontSize: '13px', padding: '5px 14px', height: '32px', whiteSpace: 'nowrap' }}>{addingItem ? t('btnSaving') : t('btnAddItem')}</button>
                             <button className="btn" onClick={() => { setNewItemSectionChoiceOffice(GENERAL_SENTINEL); setNewItemNewSectionNameOffice(''); }} disabled={addingItem} style={{ fontSize: '13px', padding: '5px 14px', height: '32px' }}>{t('btnCancel')}</button>
                           </div>
                         )
@@ -1549,7 +1551,7 @@ export default function ChecklistTemplateDetailPage() {
                         ) : (
                           <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
                             <input className="input" type="text" placeholder={t('newSectionNamePlaceholder')} value={newItemNewSectionNameVehicle} onChange={(e) => setNewItemNewSectionNameVehicle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && newItemNewSectionNameVehicle.trim()) handleAddItemVehicleData(); if (e.key === 'Escape') { setNewItemSectionChoiceVehicle(GENERAL_SENTINEL); setNewItemNewSectionNameVehicle(''); } }} disabled={addingItem} style={{ fontSize: '13px', flex: '1 1 160px', minWidth: 0 }} autoFocus />
-                            <button className="btn btn-primary" onClick={handleAddItemVehicleData} disabled={addingItem || !newItemNewSectionNameVehicle.trim()} style={{ fontSize: '13px', padding: '5px 14px', height: '32px', whiteSpace: 'nowrap' }}>{addingItem ? t('btnSaving') : t('btnAddItem')}</button>
+                            <button className="btn btn-primary" onClick={handleAddItemVehicleData} {...hint(th('clSectionAdd'))} disabled={addingItem || !newItemNewSectionNameVehicle.trim()} style={{ fontSize: '13px', padding: '5px 14px', height: '32px', whiteSpace: 'nowrap' }}>{addingItem ? t('btnSaving') : t('btnAddItem')}</button>
                             <button className="btn" onClick={() => { setNewItemSectionChoiceVehicle(GENERAL_SENTINEL); setNewItemNewSectionNameVehicle(''); }} disabled={addingItem} style={{ fontSize: '13px', padding: '5px 14px', height: '32px' }}>{t('btnCancel')}</button>
                           </div>
                         )
@@ -1601,7 +1603,7 @@ export default function ChecklistTemplateDetailPage() {
                         ) : (
                           <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
                             <input className="input" type="text" placeholder={t('newSectionNamePlaceholder')} value={newItemNewSectionNameActions} onChange={(e) => setNewItemNewSectionNameActions(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && newItemNewSectionNameActions.trim()) handleAddItemActions(); if (e.key === 'Escape') { setNewItemSectionChoiceActions(GENERAL_SENTINEL); setNewItemNewSectionNameActions(''); } }} disabled={addingItem} style={{ fontSize: '13px', flex: '1 1 160px', minWidth: 0 }} autoFocus />
-                            <button className="btn btn-primary" onClick={handleAddItemActions} disabled={addingItem || !newItemNewSectionNameActions.trim()} style={{ fontSize: '13px', padding: '5px 14px', height: '32px', whiteSpace: 'nowrap' }}>{addingItem ? t('btnSaving') : t('btnAddItem')}</button>
+                            <button className="btn btn-primary" onClick={handleAddItemActions} {...hint(th('clSectionAdd'))} disabled={addingItem || !newItemNewSectionNameActions.trim()} style={{ fontSize: '13px', padding: '5px 14px', height: '32px', whiteSpace: 'nowrap' }}>{addingItem ? t('btnSaving') : t('btnAddItem')}</button>
                             <button className="btn" onClick={() => { setNewItemSectionChoiceActions(GENERAL_SENTINEL); setNewItemNewSectionNameActions(''); }} disabled={addingItem} style={{ fontSize: '13px', padding: '5px 14px', height: '32px' }}>{t('btnCancel')}</button>
                           </div>
                         )

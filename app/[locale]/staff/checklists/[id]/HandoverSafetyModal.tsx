@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 
 type FlaggedItem = {
   id: string;
@@ -27,15 +28,18 @@ export default function HandoverSafetyModal({
   isReturn = false,
 }: HandoverSafetyModalProps) {
   const t = useTranslations('checklistDetail');
+  const th = useTranslations('hints');
 
   if (!isOpen) return null;
 
   const hasUrgent = flaggedItems.some((it) => it.issue_blocking === true);
 
-  // Return checklist + urgent items → notification choice modal (both complete)
+  // Return checklist + urgent items: a notice with one button. Managers were pushed when each problem
+  // was flagged (126), so there is nothing to choose here (Kevin 2027-01-02).
   if (isReturn && hasUrgent) {
     return (
       <div
+        data-testid="return-urgent-dialog"
         style={{
           position: 'fixed',
           inset: 0,
@@ -97,26 +101,10 @@ export default function HandoverSafetyModal({
               type="button"
               onClick={onConfirm}
               className="btn btn-primary"
+              data-testid="return-urgent-finish"
               style={{ width: '100%', padding: '10px', fontSize: '14px', fontWeight: 600 }}
             >
               {t('returnNotifyNow')}
-            </button>
-            <button
-              type="button"
-              onClick={onConfirm}
-              style={{
-                width: '100%',
-                padding: '10px',
-                fontSize: '14px',
-                fontWeight: 500,
-                borderRadius: '6px',
-                border: '1px solid rgb(var(--border))',
-                backgroundColor: 'rgb(var(--surface))',
-                color: 'rgb(var(--text))',
-                cursor: 'pointer',
-              }}
-            >
-              {t('returnNotifyLogOnly')}
             </button>
           </div>
         </div>
@@ -212,12 +200,14 @@ export default function HandoverSafetyModal({
               onClick={onConfirm}
               className="btn btn-primary"
               style={{ width: '100%', padding: '10px', fontSize: '14px', fontWeight: 600 }}
+              {...hint(th('clSafeConfirm'))}
             >
               {t('safetyModalConfirm')}
             </button>
             <button
               type="button"
               onClick={onMarkUrgent}
+              {...hint(th('clSafeUrgent'))}
               style={{
                 width: '100%',
                 padding: '10px',

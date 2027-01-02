@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { getStaffProfileShared, getUserShared } from '@/lib/supabase/staffMe'
+import { profileCanSetup } from '@/lib/staff/setupPaths'
 
 // Whether the signed-in staff member is a manager (admin role or can_manage). Used only to decide
 // which menu links to show; the pages and the database enforce the real permissions.
@@ -25,15 +26,16 @@ function askCanManage(): Promise<boolean> {
 
 // Menus per type (Cowork staff plan, Kevin 2027-01-01): managers keep the full menus; other staff
 // get their own bar, with Problems for mechanics. null while loading.
-export type StaffKind = { manager: boolean; mechanic: boolean }
+// setup (251): may see and edit the set-up pages (admin, or a manager with the set-up tick).
+export type StaffKind = { manager: boolean; mechanic: boolean; setup: boolean }
 let kindShared: { at: number; answer: Promise<StaffKind> } | null = null
 function askKind(): Promise<StaffKind> {
   if (kindShared && Date.now() - kindShared.at < 15_000) return kindShared.answer
   const answer = (async () => {
     const { data: { user } } = await getUserShared()
-    if (!user) return { manager: false, mechanic: false }
+    if (!user) return { manager: false, mechanic: false, setup: false }
     const { data } = await getStaffProfileShared(user.id)
-    return { manager: !!data && (data.role === 'admin' || data.can_manage === true), mechanic: data?.can_mechanical === true }
+    return { manager: !!data && (data.role === 'admin' || data.can_manage === true), mechanic: data?.can_mechanical === true, setup: profileCanSetup(data) }
   })()
   answer.catch(() => { kindShared = null })
   kindShared = { at: Date.now(), answer }
@@ -44,7 +46,7 @@ export function useStaffKind(): StaffKind | null {
   const [kind, setKind] = useState<StaffKind | null>(null)
   useEffect(() => {
     let alive = true
-    askKind().then((v) => { if (alive) setKind(v) }, () => { if (alive) setKind({ manager: false, mechanic: false }) })
+    askKind().then((v) => { if (alive) setKind(v) }, () => { if (alive) setKind({ manager: false, mechanic: false, setup: false }) })
     return () => { alive = false }
   }, [])
   return kind

@@ -25,7 +25,7 @@ async function manager() {
   if (!user) return { error: NextResponse.json({ error: 'unauthorized' }, { status: 401 }) }
   const [{ data: profile }, { data: canManage }] = await Promise.all([
     supabase.from('staff_profiles').select('company_id').eq('auth_user_id', user.id).maybeSingle(),
-    supabase.rpc('current_staff_can_manage'),
+    supabase.rpc('current_staff_can_setup'), // 253: the e-mail sender is company set-up
   ])
   const companyId = profile?.company_id as string | undefined
   if (!companyId) return { error: NextResponse.json({ error: 'unauthorized' }, { status: 401 }) }

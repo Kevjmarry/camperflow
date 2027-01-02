@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { hint } from '@/lib/ui/hint';
 import type { SyncError } from './types';
 
 type ChecklistBannersProps = {
@@ -33,6 +34,7 @@ export default function ChecklistBanners({
   isReturn,
 }: ChecklistBannersProps) {
   const t = useTranslations('checklistDetail');
+  const th = useTranslations('hints');
 
   return (
     <>
@@ -197,6 +199,7 @@ export default function ChecklistBanners({
               <button
                 type="button"
                 onClick={onReopen}
+                {...hint(th('clReopen'))}
                 style={{
                   padding: '6px 14px',
                   fontSize: '14px',

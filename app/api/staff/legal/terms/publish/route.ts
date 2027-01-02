@@ -2,6 +2,7 @@ import { createHash } from 'crypto'
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { LEGAL_BUCKET, MAX_TERMS_TITLE, MAX_TERMS_UPLOAD_BYTES, isPdfBytes, isTermsLocale, termsPath } from '@/lib/legal/terms'
+import { profileCanSetup } from '@/lib/staff/setupPaths'
 
 // "Publish a new version" on Setup → Terms & contracts. The browser has already uploaded the PDF
 // to legal-documents under its fingerprint ({company}/terms/{lang}/{sha256}.pdf). Here, with the
@@ -22,11 +23,11 @@ export async function POST(request: Request) {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('company_id, role, can_manage')
+    .select('company_id, role, can_manage, can_setup')
     .eq('auth_user_id', user.id)
     .maybeSingle()
   const companyId = profile?.company_id as string | undefined
-  if (!companyId || !(profile?.role === 'admin' || profile?.can_manage === true)) return fail('forbidden', 403)
+  if (!companyId || !profileCanSetup(profile) /* 254: set-up rights */) return fail('forbidden', 403)
 
   const body = (await request.json().catch(() => null)) as { locale?: unknown; title?: unknown; sha256?: unknown } | null
   const locale = body?.locale

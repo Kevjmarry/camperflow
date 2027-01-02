@@ -13,6 +13,7 @@ import { createClient } from '@/lib/supabase/client'
 import { appNow } from '@/lib/time/appNow'
 import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
 import { isHandoverStage } from '@/lib/checklists/handoverStage'
+import { hint } from '@/lib/ui/hint'
 
 type StepState = 'done' | 'todo' | 'skip'
 type Pay = { kind: string; status: string; refund_status?: string | null; refunded_amount?: number | null; paid_amount?: number | null; paid_at: string | null; emailed_at: string | null; reminded_at: string | null; created_at: string }
@@ -63,6 +64,7 @@ const muted: React.CSSProperties = { fontSize: 13, color: 'rgb(var(--muted))', m
 
 export default function BookingSteps(p: BookingStepsProps) {
   const t = useTranslations('bookingSteps')
+  const th = useTranslations('hints')
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const contractsOn = useCompanyAddon('digital_contracts')
@@ -263,7 +265,7 @@ export default function BookingSteps(p: BookingStepsProps) {
           const color = s.state === 'done' ? 'var(--success)' : isCurrent ? 'var(--primary)' : 'var(--muted)'
           return (
             <li key={s.key}>
-              <button type="button" data-testid={`step-${s.key}`} data-state={s.state} data-current={isCurrent ? 'true' : undefined}
+              <button type="button" data-testid={`step-${s.key}`} data-state={s.state} data-current={isCurrent ? 'true' : undefined} {...hint(th('bkStepShow'))}
                 aria-pressed={isShown} onClick={() => setPicked(s.key)}
                 style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 999, cursor: 'pointer', fontSize: 13,
                   border: `1px solid rgb(${color} / ${isShown ? 0.9 : 0.4})`, background: isShown ? `rgb(${color} / 0.12)` : 'transparent',
@@ -287,9 +289,9 @@ export default function BookingSteps(p: BookingStepsProps) {
           {shown.extra}
           {(shown.action || shown.action2) && (
             <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-              {shown.action && <button type="button" className="btn btn-secondary" data-testid="step-action" style={{ fontSize: 14 }}
+              {shown.action && <button type="button" className="btn btn-secondary" data-testid="step-action" {...hint(th('bkStepJump'))} style={{ fontSize: 14 }}
                 onClick={() => p.onJump(shown.action!.target)}>{shown.action.label} ↓</button>}
-              {shown.action2 && <button type="button" className="btn btn-secondary" data-testid="step-action-2" style={{ fontSize: 14 }}
+              {shown.action2 && <button type="button" className="btn btn-secondary" data-testid="step-action-2" {...hint(th('bkStepJump'))} style={{ fontSize: 14 }}
                 onClick={() => p.onJump(shown.action2!.target)}>{shown.action2.label} ↓</button>}
             </div>
           )}

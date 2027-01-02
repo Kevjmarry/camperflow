@@ -133,6 +133,7 @@ function NextCard({
   children: React.ReactNode
 }) {
   const showNav = total > 1
+  const th = useTranslations('hints')
   const swipe = useSwipeHandlers(onPrev, onNext)
 
   return (
@@ -164,7 +165,7 @@ function NextCard({
       {badge && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
           {showNav && (
-            <button className="tap-area"
+            <button className="tap-area" {...hint(th('opCardPrev'))}
               onClick={onPrev}
               aria-label={prevLabel}
               style={{
@@ -199,7 +200,7 @@ function NextCard({
             {badge}
           </span>
           {showNav && (
-            <button className="tap-area"
+            <button className="tap-area" {...hint(th('opCardNext'))}
               onClick={onNext}
               aria-label={nextLabel}
               style={{
@@ -426,7 +427,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                     <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.blockingChecklistIssue')}</span>
                   )}
                   {pickup.hasExpiredCompliance && (pickup.vehicleId
-                    ? <Link href={`/${locale}/staff/vehicles/${pickup.vehicleId}#compliance`} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span></Link>
+                    ? <Link href={`/${locale}/staff/vehicles/${pickup.vehicleId}#compliance`} {...hint(th('opsAttentionTag'))} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span></Link>
                     : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span>
                   )}
                   {pickup.hasOpenVehicleIssue && (() => {
@@ -434,7 +435,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                       ? `/${locale}/staff/checklists/${pickup.openVehicleIssueChecklistInstanceId}`
                       : pickup.vehicleId ? `/${locale}/staff/vehicles/${pickup.vehicleId}#issues` : null
                     return href
-                      ? <Link href={href} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span></Link>
+                      ? <Link href={href} {...hint(th('opsAttentionTag'))} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span></Link>
                       : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span>
                   })()}
                   {preArrivalReminder && (
@@ -514,7 +515,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                     <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.blockedVehicle')}</span>
                   )}
                   {ret.hasExpiredCompliance && (ret.vehicleId
-                    ? <Link href={`/${locale}/staff/vehicles/${ret.vehicleId}#compliance`} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span></Link>
+                    ? <Link href={`/${locale}/staff/vehicles/${ret.vehicleId}#compliance`} {...hint(th('opsAttentionTag'))} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span></Link>
                     : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span>
                   )}
                   {ret.hasOpenVehicleIssue && (() => {
@@ -522,7 +523,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                       ? `/${locale}/staff/checklists/${ret.openVehicleIssueChecklistInstanceId}`
                       : ret.vehicleId ? `/${locale}/staff/vehicles/${ret.vehicleId}#issues` : null
                     return href
-                      ? <Link href={href} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span></Link>
+                      ? <Link href={href} {...hint(th('opsAttentionTag'))} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span></Link>
                       : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span>
                   })()}
                   {returnPrepReminder && (
@@ -618,7 +619,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                           {p.vehicleBlocked && <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.blockedVehicle')}</span>}
                           {p.hasBlockingIssue && <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.blockingChecklistIssue')}</span>}
                           {p.hasExpiredCompliance && (p.vehicleId
-                            ? <Link href={`/${locale}/staff/vehicles/${p.vehicleId}#compliance`} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span></Link>
+                            ? <Link href={`/${locale}/staff/vehicles/${p.vehicleId}#compliance`} {...hint(th('opsAttentionTag'))} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span></Link>
                             : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span>
                           )}
                           {p.hasOpenVehicleIssue && (() => {
@@ -626,7 +627,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                               ? `/${locale}/staff/checklists/${p.openVehicleIssueChecklistInstanceId}`
                               : p.vehicleId ? `/${locale}/staff/vehicles/${p.vehicleId}#issues` : null
                             return href
-                              ? <Link href={href} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span></Link>
+                              ? <Link href={href} {...hint(th('opsAttentionTag'))} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span></Link>
                               : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span>
                           })()}
                         </div>
@@ -710,7 +711,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                           {rtn.vehicleBlocked && <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.blockedVehicle')}</span>}
                           {rtn.hasExpiredCompliance && (rtn.vehicleId
-                            ? <Link href={`/${locale}/staff/vehicles/${rtn.vehicleId}#compliance`} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span></Link>
+                            ? <Link href={`/${locale}/staff/vehicles/${rtn.vehicleId}#compliance`} {...hint(th('opsAttentionTag'))} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span></Link>
                             : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span>
                           )}
                           {rtn.hasOpenVehicleIssue && (() => {
@@ -718,7 +719,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                               ? `/${locale}/staff/checklists/${rtn.openVehicleIssueChecklistInstanceId}`
                               : rtn.vehicleId ? `/${locale}/staff/vehicles/${rtn.vehicleId}#issues` : null
                             return href
-                              ? <Link href={href} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span></Link>
+                              ? <Link href={href} {...hint(th('opsAttentionTag'))} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span></Link>
                               : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span>
                           })()}
                         </div>

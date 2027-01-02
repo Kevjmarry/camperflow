@@ -89,7 +89,7 @@ export default function OpsTileOrder({ companyId, tiles, children }: { companyId
             ))}
           </ol>
           <div>
-            <button type="button" className="btn btn-secondary tap-area" data-testid="ops-arrange-reset" disabled={!order} onClick={() => save(null)} style={small}>
+            <button type="button" className="btn btn-secondary tap-area" data-testid="ops-arrange-reset" {...hint(th('opArrangeReset'))} disabled={!order} onClick={() => save(null)} style={small}>
               {t('reset')}
             </button>
           </div>
